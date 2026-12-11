@@ -1,0 +1,464 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  appendOriginCoopToNotes,
+  calculateAgeDays,
+  calculateFeedForecasts,
+  calculateFeedingLogsFlockDeltas,
+  calculateFinanceSummary,
+  calculateFlockEconomics,
+  estimateDailyFeedByCoops,
+  getEggAvailableCount,
+  getHatchDateFromAgeDays,
+  getIncubatorBatchRemaining,
+  getIncubatorCountdown,
+  getIndukanFeedingRecommendation,
+  getRecommendedCoopType,
+  groupIncubatorBatchesByPeriod,
+  isHarvestReady,
+  reconcileFeedStockDeltasKg,
+  reconcileFeedingLogFlockDeltas,
+  resolveFlockOriginCoopName,
+  sanitizeReportFilename,
+} from './farmCalculations';
+import {
+  Coop,
+  DEFAULT_PRICE_REFERENCES,
+  EggLog,
+  FEED_DEFAULTS,
+  FeedingLog,
+  FeedStock,
+  FinanceTransaction,
+  FlockBatch,
+  FlockMovement,
+  IncubatorBatch,
+} from '../types/farm';
+import { buildAndhikaSeedData } from '../data/andhikaPresetSeed';
+
+test('calculateAgeDays and harvest readiness at 100 days', () => {
+  assert.equal(calculateAgeDays('2026-09-01', '2026-12-09'), 99);
+  assert.equal(isHarvestReady(99), false);
+
+  assert.equal(calculateAgeDays('2026-08-31', '2026-12-09'), 100);
+  assert.equal(isHarvestReady(100), true);
+  assert.equal(getRecommendedCoopType(10), 'DOC');
+  assert.equal(getRecommendedCoopType(25), 'PEMBESARAN');
+  assert.equal(getRecommendedCoopType(45), 'UMBARAN');
+  assert.equal(getRecommendedCoopType(85), 'PANEN');
+  assert.equal(getRecommendedCoopType(120), 'INDUKAN');
+});
+
+test('calculateFlockEconomics computes HPP, BEP, and projected margin accurately', () => {
+  const flock: FlockBatch = {
+    id: 'f1',
+    ownerId: 'u1',
+    coopId: 'c1',
+    breed: 'Gatotkaca',
+    sex: 'Campuran',
+    hatchDate: '2026-09-05', // 95 days on 2026-12-09
+    quantity: 50,
+    initialQuantity: 50,
+    source: 'beli_peternak',
+    acquisitionCostPerBird: 8500,
+    allocatedFeedCost: 650000,
+    allocatedOpsCost: 75000,
+    notes: '',
+  };
+
+  const econ = calculateFlockEconomics(flock, DEFAULT_PRICE_REFERENCES, '2026-12-09');
+  assert.equal(econ.ageDays, 95);
+  assert.equal(econ.harvestReady, false);
+  // Total cost = 50 * 8500 (425000) + 650000 + 75000 = 1150000
+  assert.equal(econ.totalBatchCost, 1150000);
+  // HPP per bird = 1150000 / 50 = 23000
+  assert.equal(econ.hppPerBird, 23000);
+  assert.equal(econ.bepPricePerBird, 23000);
+  // 81-100 days market min = 31000 -> margin = 8000
+  assert.equal(econ.referenceMinPrice, 31000);
+  assert.equal(econ.projectedMarginPerBird, 8000);
+});
+
+test('calculateFlockEconomics uses cumulative feeding standards when coops and stocks are provided', () => {
+  const seed = buildAndhikaSeedData('u1', '2026-12-09');
+  const doc01Gatot = seed.flocks.find((f) => f.id === 'fl_doc01_gk')!;
+  const pemb01Gatot = seed.flocks.find((f) => f.id === 'fl_pmb01_gk')!;
+  const umb01Gatot = seed.flocks.find((f) => f.id === 'fl_umb01_gk')!;
+  const indukan1Betina = seed.flocks.find((f) => f.id === 'fl_ind1_b_gk')!;
+
+  const econOpts = {
+    coops: seed.coops,
+    allFlocks: seed.flocks,
+    feedStocks: seed.feedStocks,
+    indukanSessionsPerDay: 1 as const,
+  };
+
+  // DOC 01 (usia 5 hr, total 14 ekor): 5 hari * 300g * Rp 9.7/g = 14550 / 14 = 1039 per ekor
+  const docEcon = calculateFlockEconomics(doc01Gatot, DEFAULT_PRICE_REFERENCES, '2026-12-09', econOpts);
+  assert.equal(docEcon.colonySize, 14);
+  assert.equal(docEcon.standardFeedCostPerBird, 1039);
+  assert.equal(docEcon.hppPerBird, 1039);
+
+  // Pembesaran 01 (usia 22 hr, total 26 ekor): (21*300 + 1*440)*9.7 / 26 = 2515 per ekor
+  const pembEcon = calculateFlockEconomics(pemb01Gatot, DEFAULT_PRICE_REFERENCES, '2026-12-09', econOpts);
+  assert.equal(pembEcon.colonySize, 26);
+  assert.equal(pembEcon.standardFeedCostPerBird, 2515);
+
+  // Umbaran 01 (usia 40 hr, total 17 ekor): (21*300 + 19*440)*9.7 / 17 = 142202 / 17 = 8365 per ekor
+  const umbEcon = calculateFlockEconomics(umb01Gatot, DEFAULT_PRICE_REFERENCES, '2026-12-09', econOpts);
+  assert.equal(umbEcon.colonySize, 17);
+  assert.equal(umbEcon.standardFeedCostPerBird, 8365);
+
+  // Indukan 1 (32 total indukan across all Indukan coops): should be > 0 and reflect sessionsPerDay
+  const ind1Session = calculateFlockEconomics(indukan1Betina, DEFAULT_PRICE_REFERENCES, '2026-12-09', econOpts);
+  const ind2Sessions = calculateFlockEconomics(indukan1Betina, DEFAULT_PRICE_REFERENCES, '2026-12-09', {
+    ...econOpts,
+    indukanSessionsPerDay: 2,
+  });
+  assert.equal(ind1Session.colonySize, 32);
+  assert.ok(ind2Sessions.hppPerBird > ind1Session.hppPerBird);
+});
+
+test('origin coop helpers tag notes and resolve moved flocks from notes or movements', () => {
+  const tagged = appendOriginCoopToNotes('Batch unggulan', 'Kandang DOC 01');
+  assert.equal(tagged, '[Asal: Kandang DOC 01] Batch unggulan');
+
+  const retagged = appendOriginCoopToNotes(tagged, 'Kandang Pembesaran 01');
+  assert.equal(retagged, '[Asal: Kandang Pembesaran 01] Batch unggulan');
+
+  const coops: Coop[] = [
+    { id: 'c_doc', ownerId: 'u1', name: 'Kandang DOC 01', type: 'DOC', capacity: 50, notes: '' },
+    { id: 'c_pmb', ownerId: 'u1', name: 'Kandang Pembesaran 01', type: 'PEMBESARAN', capacity: 50, notes: '' },
+  ];
+  const movedFlock: FlockBatch = {
+    id: 'f_mov',
+    ownerId: 'u1',
+    coopId: 'c_pmb',
+    breed: 'Gatotkaca',
+    sex: 'Campuran',
+    hatchDate: '2026-11-20',
+    quantity: 8,
+    initialQuantity: 8,
+    source: 'pindah_kandang',
+    acquisitionCostPerBird: 0,
+    allocatedFeedCost: 0,
+    allocatedOpsCost: 0,
+    notes: tagged,
+  };
+  assert.equal(resolveFlockOriginCoopName(movedFlock, [], coops), 'Kandang DOC 01');
+
+  const fallbackMovements: FlockMovement[] = [
+    {
+      id: 'm1',
+      ownerId: 'u1',
+      date: '2026-12-09',
+      type: 'pindah',
+      flockId: 'f_legacy',
+      fromCoopId: 'c_doc',
+      toCoopId: 'c_pmb',
+      quantity: 5,
+      unitPrice: 0,
+      reason: 'Pindah',
+    },
+  ];
+  assert.equal(
+    resolveFlockOriginCoopName({ ...movedFlock, id: 'f_legacy', notes: '' }, fallbackMovements, coops),
+    'Kandang DOC 01'
+  );
+  // Original flock remaining in fromCoopId must NOT show "Pindahan dari: Kandang DOC 01"
+  assert.equal(
+    resolveFlockOriginCoopName(
+      { ...movedFlock, id: 'f_legacy', coopId: 'c_doc', source: 'tetas_sendiri', notes: '' },
+      fallbackMovements,
+      coops
+    ),
+    null
+  );
+});
+
+test('groupIncubatorBatchesByPeriod unites same entryDate batches and computes hatch downtime', () => {
+  const seed = buildAndhikaSeedData('u1', '2026-12-09');
+  assert.equal(seed.incubatorBatches.length, 8);
+
+  const groups = groupIncubatorBatchesByPeriod(seed.incubatorBatches, seed.incubators, '2026-12-09');
+  assert.equal(groups.length, 4);
+
+  // Periode 1: 2026-11-22 -> est hatch 2026-12-13 (4 days remaining)
+  assert.equal(groups[0].entryDate, '2026-11-22');
+  assert.equal(groups[0].totalEggs, 21);
+  assert.equal(groups[0].breedBreakdown.length, 2);
+  assert.equal(groups[0].countdown.daysRemaining, 4);
+  assert.equal(groups[0].countdown.statusLevel, 'segera_siapkan_doc');
+
+  // Periode 2: 2026-11-25 -> 7 days remaining
+  assert.equal(groups[1].totalEggs, 10);
+  assert.equal(groups[1].countdown.daysRemaining, 7);
+  assert.equal(groups[1].countdown.statusLevel, 'siapkan_doc');
+
+  // Day-of hatch check
+  assert.equal(getIncubatorCountdown('2026-11-18', '2026-12-09').statusLevel, 'menetas_hari_ini');
+  assert.equal(getIncubatorCountdown('2026-11-16', '2026-12-09').statusLevel, 'lewat_jadwal');
+});
+
+test('Indukan feeding recommendation toggles 1x/day on tight stock vs 2x/day on ample stock', () => {
+  const seed = buildAndhikaSeedData('u1', '2026-12-09');
+  const tightRec = getIndukanFeedingRecommendation(seed.feedStocks);
+  assert.equal(tightRec.isStockTight, true);
+  assert.equal(tightRec.recommendedSessionsPerDay, 1);
+
+  const ampleStocks: FeedStock[] = [
+    { ...FEED_DEFAULTS['New Hope 623'], id: 'new_hope_623', ownerId: 'u1', feedType: 'New Hope 623', stockKg: 50 },
+    { ...FEED_DEFAULTS['Dedak Padi'], id: 'dedak_padi', ownerId: 'u1', feedType: 'Dedak Padi', stockKg: 45 },
+  ];
+  const ampleRec = getIndukanFeedingRecommendation(ampleStocks);
+  assert.equal(ampleRec.isStockTight, false);
+  assert.equal(ampleRec.recommendedSessionsPerDay, 2);
+
+  // Indukan shares 1 colony dose (1.29 kg NH623 + 1.2 kg Dedak per session) across all Indukan coops
+  const usage1x = estimateDailyFeedByCoops(seed.coops, seed.flocks, '2026-12-09', 1);
+  // 5 Indukan coops count once (1.29 kg NH623, 1.20 kg Dedak); DOC 01-03 = 3*0.30=0.90; Pemb01 = 0.44; Umb01(40h) = 0.44 -> total NH811 = 1.78
+  assert.equal(Number(usage1x['New Hope 811'].toFixed(2)), 1.78);
+  assert.equal(Number(usage1x['New Hope 623'].toFixed(2)), 1.29);
+  assert.equal(Number(usage1x['Dedak Padi'].toFixed(2)), 1.2);
+});
+
+test('egg availability and incubator batch remaining math', () => {
+  const egg: EggLog = {
+    id: 'e1',
+    ownerId: 'u1',
+    harvestDate: '2026-12-01',
+    coopId: 'c_induk',
+    breed: 'Kuntara',
+    totalCollected: 40,
+    damagedBroken: 2,
+    eatenByRat: 1,
+    badQuality: 3,
+    transferredToIncubator: 20,
+    soldQuantity: 5,
+    notes: '',
+  };
+  assert.equal(getEggAvailableCount(egg), 9);
+
+  const batch: IncubatorBatch = {
+    id: 'b1',
+    ownerId: 'u1',
+    incubatorId: 'inc1',
+    eggLogId: 'e1',
+    sourceCoopId: 'c_induk',
+    breed: 'Kuntara',
+    entryDate: '2026-11-18',
+    totalEggs: 20,
+    infertileCount: 2,
+    crackedCount: 1,
+    hatchedTotal: 10,
+    transitLossCount: 0,
+    status: 'aktif',
+    notes: '',
+  };
+  assert.equal(getIncubatorBatchRemaining(batch), 7);
+});
+
+test('calculateFeedForecasts predicts days remaining and restock warning', () => {
+  const stocks: FeedStock[] = [
+    {
+      id: 'new_hope_811',
+      ownerId: 'u1',
+      feedType: 'New Hope 811',
+      stockKg: 3,
+      unitPricePerKg: 9700,
+      bagWeightKg: 50,
+      bagPrice: 485000,
+    },
+  ];
+  const logs: FeedingLog[] = [
+    {
+      id: 'l1',
+      ownerId: 'u1',
+      date: '2026-12-08',
+      session: 'Pagi',
+      coopId: 'c1',
+      ageGroup: '0-21',
+      feedType: 'New Hope 811',
+      gramsUsed: 500,
+      cost: 4850,
+      containerNote: '1 cepuk',
+      notes: '',
+    },
+    {
+      id: 'l2',
+      ownerId: 'u1',
+      date: '2026-12-08',
+      session: 'Sore',
+      coopId: 'c1',
+      ageGroup: '0-21',
+      feedType: 'New Hope 811',
+      gramsUsed: 500,
+      cost: 4850,
+      containerNote: '1 cepuk',
+      notes: '',
+    },
+  ];
+  const coops: Coop[] = [];
+  const flocks: FlockBatch[] = [];
+
+  const forecasts = calculateFeedForecasts(stocks, logs, coops, flocks, '2026-12-09');
+  const nh811 = forecasts.find((f) => f.feedType === 'New Hope 811')!;
+  assert.equal(nh811.dailyUsageKg, 1);
+  assert.equal(nh811.daysRemaining, 3);
+  assert.equal(nh811.status, 'Perlu Restok');
+});
+
+test('calculateFinanceSummary tracks modal pribadi, sales, and expenses', () => {
+  const txs: FinanceTransaction[] = [
+    {
+      id: 't1',
+      ownerId: 'u1',
+      date: '2026-12-01',
+      kind: 'pemasukan',
+      category: 'Modal Pribadi',
+      subCategory: '',
+      description: 'Modal awal peternakan',
+      amount: 5000000,
+    },
+    {
+      id: 't2',
+      ownerId: 'u1',
+      date: '2026-12-02',
+      kind: 'pengeluaran',
+      category: 'Lainnya',
+      subCategory: '',
+      description: 'Beli terpal penutup kandang',
+      amount: 250000,
+    },
+    {
+      id: 't3',
+      ownerId: 'u1',
+      date: '2026-12-05',
+      kind: 'pemasukan',
+      category: 'Hasil Penjualan',
+      subCategory: 'DOC',
+      description: 'Penjualan 30 DOC',
+      amount: 270000,
+    },
+  ];
+  const summary = calculateFinanceSummary(txs);
+  assert.equal(summary.modalPribadi, 5000000);
+  assert.equal(summary.pemasukanPenjualan, 270000);
+  assert.equal(summary.totalPengeluaran, 250000);
+  assert.equal(summary.saldoModal, 5020000);
+});
+
+test('sanitizeReportFilename follows Laporan_NamaPeternakan_Bulan_Tahun.pdf', () => {
+  assert.equal(
+    sanitizeReportFilename('Berkah Jaya Farm', 12, 2026),
+    'Laporan_Berkah_Jaya_Farm_Desember_2026.pdf'
+  );
+});
+
+test('getHatchDateFromAgeDays converts age days back to exact hatchDate', () => {
+  const hatch = getHatchDateFromAgeDays(25, '2026-12-09');
+  assert.equal(hatch, '2026-11-14');
+  assert.equal(calculateAgeDays(hatch, '2026-12-09'), 25);
+});
+
+test('feeding log edit and deletion recalculate feed stock and flock HPP cost deltas accurately', () => {
+  const coops: Coop[] = [
+    { id: 'c_doc', ownerId: 'u1', name: 'Kandang DOC 01', type: 'DOC', capacity: 50, notes: '' },
+    { id: 'c_ind1', ownerId: 'u1', name: 'Indukan 1', type: 'INDUKAN', capacity: 20, notes: '' },
+    { id: 'c_ind2', ownerId: 'u1', name: 'Indukan 2', type: 'INDUKAN', capacity: 20, notes: '' },
+  ];
+  const flocks: FlockBatch[] = [
+    {
+      id: 'f1',
+      ownerId: 'u1',
+      coopId: 'c_doc',
+      breed: 'Gatotkaca',
+      sex: 'Campuran',
+      hatchDate: '2026-12-01',
+      quantity: 10,
+      initialQuantity: 10,
+      source: 'tetas_sendiri',
+      acquisitionCostPerBird: 0,
+      allocatedFeedCost: 0,
+      allocatedOpsCost: 0,
+      notes: '',
+    },
+    {
+      id: 'f2',
+      ownerId: 'u1',
+      coopId: 'c_doc',
+      breed: 'Kuntara',
+      sex: 'Campuran',
+      hatchDate: '2026-12-01',
+      quantity: 30,
+      initialQuantity: 30,
+      source: 'tetas_sendiri',
+      acquisitionCostPerBird: 0,
+      allocatedFeedCost: 0,
+      allocatedOpsCost: 0,
+      notes: '',
+    },
+    {
+      id: 'f_ind',
+      ownerId: 'u1',
+      coopId: 'c_ind2',
+      breed: 'Sengkuni 1',
+      sex: 'Betina',
+      hatchDate: '2026-01-01',
+      quantity: 10,
+      initialQuantity: 10,
+      source: 'beli_peternak',
+      acquisitionCostPerBird: 50000,
+      allocatedFeedCost: 0,
+      allocatedOpsCost: 0,
+      notes: '',
+    },
+  ];
+
+  // Add feeding log: 1000g NH811 -> Rp 10.000 split 25% (f1) / 75% (f2)
+  const log1 = {
+    coopId: 'c_doc',
+    ageGroup: '0-21' as const,
+    feedType: 'New Hope 811' as const,
+    gramsUsed: 1000,
+    cost: 10000,
+    notes: '',
+  };
+  const addDeltas = calculateFeedingLogsFlockDeltas([log1], coops, flocks);
+  assert.equal(addDeltas.get('f1'), 2500);
+  assert.equal(addDeltas.get('f2'), 7500);
+
+  // Edit feeding log: 1000g NH811 (Rp 10.000) -> 2000g Dedak Padi (Rp 9.000)
+  const editedLog = {
+    coopId: 'c_doc',
+    ageGroup: '0-21' as const,
+    feedType: 'Dedak Padi' as const,
+    gramsUsed: 2000,
+    cost: 9000,
+    notes: '',
+  };
+  const stockEditDeltas = reconcileFeedStockDeltasKg([log1], [editedLog]);
+  assert.equal(stockEditDeltas.get('New Hope 811'), 1);
+  assert.equal(stockEditDeltas.get('Dedak Padi'), -2);
+
+  const costEditDeltas = reconcileFeedingLogFlockDeltas([log1], [editedLog], coops, flocks);
+  // Old: f1=2500, f2=7500; New: f1=2250, f2=6750 -> net: f1=-250, f2=-750
+  assert.equal(costEditDeltas.get('f1'), -250);
+  assert.equal(costEditDeltas.get('f2'), -750);
+
+  // Delete Indukan whole-colony log distributes refund across all INDUKAN coops
+  const indukanLog = {
+    coopId: 'c_ind1',
+    ageGroup: 'Indukan' as const,
+    feedType: 'New Hope 623' as const,
+    gramsUsed: 1290,
+    cost: 12000,
+    notes: 'Seluruh koloni indukan (2x/hari)',
+  };
+  const stockDeleteDeltas = reconcileFeedStockDeltasKg([indukanLog], []);
+  assert.equal(stockDeleteDeltas.get('New Hope 623'), 1.29);
+
+  const costDeleteDeltas = reconcileFeedingLogFlockDeltas([indukanLog], [], coops, flocks);
+  assert.equal(costDeleteDeltas.get('f_ind'), -12000);
+});
+
+

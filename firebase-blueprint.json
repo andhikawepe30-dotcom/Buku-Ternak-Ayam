@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "FarmProfile": {
+      "title": "FarmProfile",
+      "description": "Profil peternakan milik pengguna",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "farmName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "farmName", "createdAt", "updatedAt"]
+    },
+    "Coop": {
+      "title": "Coop",
+      "description": "Kandang ayam kampung berdasarkan fase usia atau indukan",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["DOC", "PEMBESARAN", "UMBARAN", "PANEN", "INDUKAN"] },
+        "capacity": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "type", "capacity", "notes", "createdAt", "updatedAt"]
+    },
+    "FlockBatch": {
+      "title": "FlockBatch",
+      "description": "Kelompok ayam berdasarkan tanggal menetas, jenis, kelamin, dan kandang",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "coopId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "breed": { "type": "string", "enum": ["Sengkuni 1", "Gatotkaca", "Kuntara", "Golden Permud"] },
+        "sex": { "type": "string", "enum": ["Jantan", "Betina", "Campuran"] },
+        "hatchDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "quantity": { "type": "integer" },
+        "initialQuantity": { "type": "integer" },
+        "source": { "type": "string", "enum": ["tetas_sendiri", "beli_peternak", "pindah_kandang", "impor_excel"] },
+        "acquisitionCostPerBird": { "type": "number" },
+        "allocatedFeedCost": { "type": "number" },
+        "allocatedOpsCost": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "coopId", "breed", "sex", "hatchDate", "quantity",
+        "initialQuantity", "source", "acquisitionCostPerBird",
+        "allocatedFeedCost", "allocatedOpsCost", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "FlockMovement": {
+      "title": "FlockMovement",
+      "description": "Catatan mutasi ayam (tambah, pindah kandang, mati, dijual)",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "type": { "type": "string", "enum": ["tambah", "pindah", "mati", "jual"] },
+        "flockId": { "type": "string", "maxLength": 128 },
+        "fromCoopId": { "type": "string", "maxLength": 128 },
+        "toCoopId": { "type": "string", "maxLength": 128 },
+        "quantity": { "type": "integer" },
+        "unitPrice": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "type", "flockId", "fromCoopId", "toCoopId", "quantity", "unitPrice", "reason", "createdAt"]
+    },
+    "EggLog": {
+      "title": "EggLog",
+      "description": "Catatan panen telur harian per kandang indukan",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "harvestDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "coopId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "breed": { "type": "string", "enum": ["Sengkuni 1", "Gatotkaca", "Kuntara", "Golden Permud", "Campuran"] },
+        "totalCollected": { "type": "integer" },
+        "damagedBroken": { "type": "integer" },
+        "eatenByRat": { "type": "integer" },
+        "badQuality": { "type": "integer" },
+        "transferredToIncubator": { "type": "integer" },
+        "soldQuantity": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "harvestDate", "coopId", "breed", "totalCollected",
+        "damagedBroken", "eatenByRat", "badQuality", "transferredToIncubator",
+        "soldQuantity", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "IncubatorUnit": {
+      "title": "IncubatorUnit",
+      "description": "Unit mesin penetas telur kapasitas standar 100 butir",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "capacity": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "capacity", "notes", "createdAt", "updatedAt"]
+    },
+    "IncubatorBatch": {
+      "title": "IncubatorBatch",
+      "description": "Batch telur masuk ke mesin penetas",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "incubatorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eggLogId": { "type": "string", "maxLength": 128 },
+        "sourceCoopId": { "type": "string", "maxLength": 128 },
+        "breed": { "type": "string", "enum": ["Sengkuni 1", "Gatotkaca", "Kuntara", "Golden Permud", "Campuran"] },
+        "entryDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "totalEggs": { "type": "integer" },
+        "infertileCount": { "type": "integer" },
+        "crackedCount": { "type": "integer" },
+        "hatchedTotal": { "type": "integer" },
+        "transitLossCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["aktif", "selesai"] },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "incubatorId", "eggLogId", "sourceCoopId", "breed",
+        "entryDate", "totalEggs", "infertileCount", "crackedCount",
+        "hatchedTotal", "transitLossCount", "status", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "FeedingLog": {
+      "title": "FeedingLog",
+      "description": "Riwayat pemberian pakan harian pagi dan sore",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "session": { "type": "string", "enum": ["Pagi", "Sore"] },
+        "coopId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ageGroup": { "type": "string", "enum": ["0-21", "21-45", "46-90", "Indukan"] },
+        "feedType": { "type": "string", "enum": ["New Hope 811", "New Hope 623", "Dedak Padi", "Jagung Giling"] },
+        "gramsUsed": { "type": "number" },
+        "cost": { "type": "number" },
+        "containerNote": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "session", "coopId", "ageGroup", "feedType", "gramsUsed", "cost", "containerNote", "notes", "createdAt"]
+    },
+    "FeedStock": {
+      "title": "FeedStock",
+      "description": "Stok dan harga pakan di gudang pakan",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "feedType": { "type": "string", "enum": ["New Hope 811", "New Hope 623", "Dedak Padi", "Jagung Giling"] },
+        "stockKg": { "type": "number" },
+        "unitPricePerKg": { "type": "number" },
+        "bagWeightKg": { "type": "number" },
+        "bagPrice": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "feedType", "stockKg", "unitPricePerKg", "bagWeightKg", "bagPrice", "updatedAt"]
+    },
+    "FinanceTransaction": {
+      "title": "FinanceTransaction",
+      "description": "Transaksi modal, pemasukan penjualan, dan pengeluaran operasional peternakan",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "kind": { "type": "string", "enum": ["pemasukan", "pengeluaran"] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subCategory": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "amount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "kind", "category", "subCategory", "description", "amount", "createdAt"]
+    },
+    "SaleRecord": {
+      "title": "SaleRecord",
+      "description": "Catatan penjualan telur, DOC, pullet, ayam panen, atau afkir",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "category": { "type": "string", "enum": ["Telur", "DOC", "Ayam Muda (Pullet)", "Ayam Panen", "Ayam Afkir", "Lainnya"] },
+        "ageBracket": { "type": "string", "maxLength": 60 },
+        "quantity": { "type": "integer" },
+        "weightKg": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "buyer": { "type": "string", "maxLength": 120 },
+        "addedToModal": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "date", "category", "ageBracket", "quantity", "weightKg",
+        "unitPrice", "totalAmount", "buyer", "addedToModal", "notes", "createdAt"
+      ]
+    },
+    "FarmSettings": {
+      "title": "FarmSettings",
+      "description": "Pengaturan harga acuan lokal ayam kampung per usia",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "references": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "references", "updatedAt"]
+    },
+    "FarmSeedMeta": {
+      "title": "FarmSeedMeta",
+      "description": "Penanda inisialisasi data preset agar hanya terisi sekali per akun",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "presetKey": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "presetKey", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/farms/{userId}": {
+      "schema": { "$ref": "#/entities/FarmProfile" },
+      "description": "Profil peternakan pribadi milik user"
+    },
+    "/farms/{userId}/coops/{coopId}": {
+      "schema": { "$ref": "#/entities/Coop" },
+      "description": "Daftar kandang di peternakan user"
+    },
+    "/farms/{userId}/flocks/{flockId}": {
+      "schema": { "$ref": "#/entities/FlockBatch" },
+      "description": "Data kelompok ayam per kandang dan tanggal menetas"
+    },
+    "/farms/{userId}/movements/{movementId}": {
+      "schema": { "$ref": "#/entities/FlockMovement" },
+      "description": "Log mutasi tambah, pindah, mati, dan jual ayam"
+    },
+    "/farms/{userId}/eggLogs/{eggLogId}": {
+      "schema": { "$ref": "#/entities/EggLog" },
+      "description": "Catatan panen telur harian kandang indukan"
+    },
+    "/farms/{userId}/incubators/{incubatorId}": {
+      "schema": { "$ref": "#/entities/IncubatorUnit" },
+      "description": "Mesin penetas telur milik peternakan"
+    },
+    "/farms/{userId}/incubatorBatches/{batchId}": {
+      "schema": { "$ref": "#/entities/IncubatorBatch" },
+      "description": "Batch telur dalam mesin penetas"
+    },
+    "/farms/{userId}/feedingLogs/{logId}": {
+      "schema": { "$ref": "#/entities/FeedingLog" },
+      "description": "Riwayat pemberian pakan pagi dan sore"
+    },
+    "/farms/{userId}/feedStocks/{feedKey}": {
+      "schema": { "$ref": "#/entities/FeedStock" },
+      "description": "Stok gudang pakan per jenis pakan"
+    },
+    "/farms/{userId}/finances/{txId}": {
+      "schema": { "$ref": "#/entities/FinanceTransaction" },
+      "description": "Buku kas modal, pemasukan, dan pengeluaran"
+    },
+    "/farms/{userId}/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/SaleRecord" },
+      "description": "Catatan penjualan produk peternakan"
+    },
+    "/farms/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/FarmSettings" },
+      "description": "Pengaturan harga acuan lokal"
+    }
+  }
+}

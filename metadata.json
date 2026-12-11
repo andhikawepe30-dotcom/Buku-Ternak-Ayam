@@ -1,0 +1,6 @@
+{
+  "name": "TernakKampung — Manajemen Peternakan Ayam Kampung",
+  "description": "Aplikasi pengelolaan peternakan ayam kampung terpadu: kandang bertingkat, data ayam & HPP/BEP, penetasan telur, pakan & prediksi stok, keuangan, ekspor Excel .xls dan laporan PDF ke Google Drive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
