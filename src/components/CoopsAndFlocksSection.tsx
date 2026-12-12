@@ -562,10 +562,10 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
       {/* 1. Manajemen Kandang */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold text-stone-900">
+          <h2 className="text-xl font-bold text-slate-900">
             Kandang Ayam Kampung
           </h2>
-          <p className="text-xs text-stone-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Tambah atau kurangi kandang sesuai kebutuhan fase usia (DOC 1–21h, Pembesaran 22–32h,
             Umbaran 33–60h, Panen 61–100h, dan Indukan).
           </p>
@@ -574,16 +574,16 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={handleCreateCoop}
-            className="lg:col-span-4 bg-white border border-stone-200 rounded-xl p-5 space-y-3.5"
+            className="lg:col-span-4 bg-white border border-slate-200/90 shadow-xs rounded-xl p-5 space-y-3.5"
           >
-            <h3 className="text-sm font-bold text-stone-900">Tambah Kandang Baru</h3>
+            <h3 className="text-sm font-bold text-slate-900">Tambah Kandang Baru</h3>
             {coopError && (
               <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
                 {coopError}
               </div>
             )}
             <div>
-              <label htmlFor="coop-name" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="coop-name" className="block text-xs font-medium text-slate-700 mb-1">
                 Nama Kandang
               </label>
               <input
@@ -592,12 +592,12 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 value={coopName}
                 onChange={(e) => setCoopName(e.target.value)}
                 placeholder="Contoh: Kandang DOC 1"
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-700"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label htmlFor="coop-type" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="coop-type" className="block text-xs font-medium text-slate-700 mb-1">
                   Jenis Kandang
                 </label>
                 <select
@@ -608,7 +608,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                     setCoopType(nextType);
                     setCoopCapacity(String(getCoopDefaultCapacity(nextType)));
                   }}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-700"
                 >
                   {(Object.keys(COOP_TYPE_META) as CoopType[]).map((key) => (
                     <option key={key} value={key}>
@@ -618,7 +618,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 </select>
               </div>
               <div>
-                <label htmlFor="coop-cap" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="coop-cap" className="block text-xs font-medium text-slate-700 mb-1">
                   Kapasitas (ekor)
                 </label>
                 <input
@@ -628,17 +628,17 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                   max={getCoopMaxCapacity(coopType) ?? undefined}
                   value={coopCapacity}
                   onChange={(e) => setCoopCapacity(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-teal-700"
                 />
                 {getCoopMaxCapacity(coopType) !== null && (
-                  <p className="text-[11px] text-stone-500 mt-1">
+                  <p className="text-[11px] text-slate-500 mt-1">
                     Maksimal {getCoopMaxCapacity(coopType)} ekor
                   </p>
                 )}
               </div>
             </div>
             <div>
-              <label htmlFor="coop-notes" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="coop-notes" className="block text-xs font-medium text-slate-700 mb-1">
                 Catatan (opsional)
               </label>
               <input
@@ -647,22 +647,22 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 value={coopNotes}
                 onChange={(e) => setCoopNotes(e.target.value)}
                 placeholder="Contoh: Lampu pemanas 40W"
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-700"
               />
             </div>
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-2 px-4 bg-emerald-700 text-white text-xs font-medium rounded-lg hover:bg-emerald-800 transition-colors flex items-center justify-center gap-1.5"
+              className="w-full py-2 px-4 bg-teal-700 text-white text-xs font-medium rounded-lg hover:bg-teal-800 transition-colors flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               Simpan Kandang
             </button>
           </form>
 
-          <div className="lg:col-span-8 bg-white border border-stone-200 rounded-xl overflow-hidden">
+          <div className="lg:col-span-8 bg-white border border-slate-200/90 shadow-xs rounded-xl overflow-hidden">
             {coops.length === 0 ? (
-              <div className="p-8 text-center text-sm text-stone-500">
+              <div className="p-8 text-center text-sm text-slate-500">
                 Belum ada kandang terdaftar. Tambahkan kandang di sebelah kiri untuk mulai
                 mencatat ayam.
               </div>
@@ -670,7 +670,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+                    <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
                       <th className="py-3 px-4 font-medium">Nama Kandang</th>
                       <th className="py-3 px-4 font-medium">Fase / Jenis</th>
                       <th className="py-3 px-4 font-medium text-right">Terisi / Kapasitas</th>
@@ -678,29 +678,29 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                       <th className="py-3 px-4 font-medium text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100 text-sm">
+                  <tbody className="divide-y divide-slate-100 text-sm">
                     {sortedCoops.map((c) => {
                       const filled = flocks
                         .filter((f) => f.coopId === c.id && f.quantity > 0)
                         .reduce((s, f) => s + f.quantity, 0);
                       const meta = COOP_TYPE_META[c.type];
                       return (
-                        <tr key={c.id} className="hover:bg-stone-50/70">
-                          <td className="py-3 px-4 font-semibold text-stone-900">{c.name}</td>
-                          <td className="py-3 px-4 text-xs text-stone-600">
+                        <tr key={c.id} className="hover:bg-slate-50/70">
+                          <td className="py-3 px-4 font-semibold text-slate-900">{c.name}</td>
+                          <td className="py-3 px-4 text-xs text-slate-600">
                             {meta.label} · {meta.ageRange}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono-tabular text-stone-900 whitespace-nowrap">
+                          <td className="py-3 px-4 text-right font-mono-tabular text-slate-900 whitespace-nowrap">
                             {filled} / {c.capacity} ekor
                           </td>
-                          <td className="py-3 px-4 text-xs text-stone-500">{c.notes || '-'}</td>
+                          <td className="py-3 px-4 text-xs text-slate-500">{c.notes || '-'}</td>
                           <td className="py-3 px-4 text-right">
                             <div className="inline-flex items-center justify-end gap-1">
                               <button
                                 type="button"
                                 aria-label={`Edit kandang ${c.name}`}
                                 onClick={() => openEditCoopModal(c)}
-                                className="px-2 py-1 text-xs border border-stone-300 rounded-md hover:bg-stone-100 text-stone-700 inline-flex items-center gap-1 whitespace-nowrap"
+                                className="px-2 py-1 text-xs border border-slate-300 rounded-md hover:bg-slate-100 text-slate-700 inline-flex items-center gap-1 whitespace-nowrap"
                               >
                                 <Pencil className="w-3 h-3" />
                                 Edit
@@ -709,7 +709,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                                 type="button"
                                 aria-label={`Hapus ${c.name}`}
                                 onClick={() => handleDeleteCoop(c)}
-                                className="p-1.5 text-stone-400 hover:text-red-600 rounded-md transition-colors"
+                                className="p-1.5 text-slate-400 hover:text-red-600 rounded-md transition-colors"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -730,10 +730,10 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
       <section className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-stone-900">
+            <h2 className="text-xl font-bold text-slate-900">
               Rekap Ayam per Kandang &amp; HPP/BEP
             </h2>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Setiap kartu menampilkan isi kandang beserta jenis, jumlah, usia ayam, dan tombol
               edit atau mutasi langsung.
             </p>
@@ -743,7 +743,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
               aria-label="Filter kandang"
               value={filterCoop}
               onChange={(e) => setFilterCoop(e.target.value)}
-              className="px-3 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
+              className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
             >
               <option value="ALL">Semua Kandang</option>
               {sortedCoops.map((c) => (
@@ -756,7 +756,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
               aria-label="Filter jenis ayam"
               value={filterBreed}
               onChange={(e) => setFilterBreed(e.target.value)}
-              className="px-3 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
+              className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
             >
               <option value="ALL">Semua Jenis Ayam</option>
               {BREEDS.map((b) => (
@@ -771,7 +771,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
               className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
                 onlyHarvestReady
                   ? 'bg-amber-700 text-white border-amber-700'
-                  : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50'
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
               }`}
             >
               Siap Panen (&ge; 100 Hari)
@@ -782,10 +782,10 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
         {/* Form Tambah Kelompok Ayam */}
         <form
           onSubmit={handleCreateFlock}
-          className="bg-white border border-stone-200 rounded-xl p-5 space-y-4"
+          className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-5 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-stone-900">
+            <h3 className="text-sm font-bold text-slate-900">
               Tambah Ayam (Dari Kandang Sendiri atau Beli Peternak Lain)
             </h3>
           </div>
@@ -796,14 +796,14 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div>
-              <label htmlFor="fl-coop" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="fl-coop" className="block text-xs font-medium text-slate-700 mb-1">
                 Kandang Tujuan
               </label>
               <select
                 id="fl-coop"
                 value={effectiveCoopId}
                 onChange={(e) => setFlockCoopId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
               >
                 {sortedCoops.length === 0 ? (
                   <option value="">-- Buat kandang dahulu --</option>
@@ -821,14 +821,14 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
               </select>
             </div>
             <div>
-              <label htmlFor="fl-breed" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="fl-breed" className="block text-xs font-medium text-slate-700 mb-1">
                 Jenis Ayam Kampung
               </label>
               <select
                 id="fl-breed"
                 value={flockBreed}
                 onChange={(e) => setFlockBreed(e.target.value as BreedType)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
               >
                 {BREEDS.map((b) => (
                   <option key={b.name} value={b.name}>
@@ -838,14 +838,14 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
               </select>
             </div>
             <div>
-              <label htmlFor="fl-sex" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="fl-sex" className="block text-xs font-medium text-slate-700 mb-1">
                 Jenis Kelamin
               </label>
               <select
                 id="fl-sex"
                 value={flockSex}
                 onChange={(e) => setFlockSex(e.target.value as SexType)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
               >
                 <option value="Campuran">Campuran (Unsexed)</option>
                 <option value="Jantan">Jantan</option>
@@ -853,7 +853,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
               </select>
             </div>
             <div>
-              <label htmlFor="fl-hatch" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="fl-hatch" className="block text-xs font-medium text-slate-700 mb-1">
                 Tanggal Menetas
               </label>
               <input
@@ -861,11 +861,11 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 type="date"
                 value={flockHatchDate}
                 onChange={(e) => setFlockHatchDate(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
               />
             </div>
             <div>
-              <label htmlFor="fl-qty" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="fl-qty" className="block text-xs font-medium text-slate-700 mb-1">
                 Jumlah Ekor
               </label>
               <input
@@ -874,25 +874,25 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 min={1}
                 value={flockQty}
                 onChange={(e) => setFlockQty(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
               />
             </div>
             <div>
-              <label htmlFor="fl-source" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="fl-source" className="block text-xs font-medium text-slate-700 mb-1">
                 Asal Ayam
               </label>
               <select
                 id="fl-source"
                 value={flockSource}
                 onChange={(e) => setFlockSource(e.target.value as FlockSource)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
               >
                 <option value="beli_peternak">Beli dari Peternak Lain</option>
                 <option value="tetas_sendiri">Dari Kandang / Tetas Sendiri</option>
               </select>
             </div>
             <div>
-              <label htmlFor="fl-cost" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="fl-cost" className="block text-xs font-medium text-slate-700 mb-1">
                 Harga / HPP Awal per Ekor (Rp)
               </label>
               <input
@@ -901,11 +901,11 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 min={0}
                 value={flockCost}
                 onChange={(e) => setFlockCost(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
               />
             </div>
             <div>
-              <label htmlFor="fl-notes" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="fl-notes" className="block text-xs font-medium text-slate-700 mb-1">
                 Catatan
               </label>
               <input
@@ -914,18 +914,18 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 value={flockNotes}
                 onChange={(e) => setFlockNotes(e.target.value)}
                 placeholder="Keterangan batch"
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             {flockSource === 'beli_peternak' ? (
-              <label className="inline-flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={flockRecordExpense}
                   onChange={(e) => setFlockRecordExpense(e.target.checked)}
-                  className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
+                  className="rounded border-slate-300 text-teal-700 focus:ring-teal-700"
                 />
                 Catat pembelian ini sebagai pengeluaran Modal Peternakan
               </label>
@@ -935,7 +935,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 bg-emerald-700 text-white text-xs font-medium rounded-lg hover:bg-emerald-800 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="px-4 py-2 bg-teal-700 text-white text-xs font-medium rounded-lg hover:bg-teal-800 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               Tambahkan Ayam ke Kandang
@@ -945,7 +945,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
 
         {/* Daftar Rekap per Kandang */}
         {coopRecapGroups.length === 0 ? (
-          <div className="bg-white border border-stone-200 rounded-xl p-8 text-center text-sm text-stone-500">
+          <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-8 text-center text-sm text-slate-500">
             Belum ada kandang atau data ayam yang sesuai filter.
           </div>
         ) : (
@@ -960,37 +960,37 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
               return (
                 <div
                   key={coop.id}
-                  className="bg-white border border-stone-200 rounded-xl overflow-hidden"
+                  className="bg-white border border-slate-200/90 shadow-xs rounded-xl overflow-hidden"
                 >
-                  <div className="px-4 py-3 bg-stone-50 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm sm:text-base font-bold text-stone-900">
+                        <h3 className="text-sm sm:text-base font-bold text-slate-900">
                           {coop.name}
                         </h3>
-                        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-stone-200/70 text-stone-700">
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-200/70 text-slate-700">
                           {meta.label} · {meta.ageRange}
                         </span>
                       </div>
                       {coop.notes && (
-                        <p className="text-xs text-stone-500 mt-0.5">{coop.notes}</p>
+                        <p className="text-xs text-slate-500 mt-0.5">{coop.notes}</p>
                       )}
                       {ageSummaryMap.size > 1 && (
-                        <p className="text-[11px] font-medium text-emerald-800 mt-0.5 font-mono-tabular">
+                        <p className="text-[11px] font-medium text-teal-800 mt-0.5 font-mono-tabular">
                           Kelompok usia: {Array.from(ageSummaryMap.entries()).map(([k, q]) => `${k}: ${q} ekor`).join(' · ')}
                         </p>
                       )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-xs font-mono-tabular font-semibold text-stone-800 bg-white border border-stone-200 rounded-lg px-2.5 py-1">
+                      <span className="text-xs font-mono-tabular font-semibold text-slate-800 bg-white border border-slate-200 rounded-lg px-2.5 py-1">
                         Total: {totalBirds} / {coop.capacity} ekor
                       </span>
                       <button
                         type="button"
                         aria-label={`Edit info kandang ${coop.name}`}
                         onClick={() => openEditCoopModal(coop)}
-                        className="px-2.5 py-1 text-xs font-medium border border-stone-300 bg-white rounded-lg hover:bg-stone-100 text-stone-700 inline-flex items-center gap-1 whitespace-nowrap"
+                        className="px-2.5 py-1 text-xs font-medium border border-slate-300 bg-white rounded-lg hover:bg-slate-100 text-slate-700 inline-flex items-center gap-1 whitespace-nowrap"
                       >
                         <Pencil className="w-3 h-3" />
                         Edit Info Kandang
@@ -999,14 +999,14 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                   </div>
 
                   {items.length === 0 ? (
-                    <div className="px-4 py-5 text-xs text-stone-500">
+                    <div className="px-4 py-5 text-xs text-slate-500">
                       Belum ada ayam di kandang ini.
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse">
                         <thead>
-                          <tr className="border-b border-stone-200 bg-white text-xs text-stone-500">
+                          <tr className="border-b border-slate-200 bg-white text-xs text-slate-500">
                             <th className="py-2.5 px-4 font-medium">Jenis Ayam</th>
                             <th className="py-2.5 px-4 font-medium text-right">Jumlah</th>
                             <th className="py-2.5 px-4 font-medium">Usia &amp; Menetas</th>
@@ -1015,41 +1015,41 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                             <th className="py-2.5 px-4 font-medium text-right">Aksi</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
+                        <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                           {items.map(
                             ({ flock, originCoopName, isIndukan, harvestReady, econ }) => (
-                              <tr key={flock.id} className="hover:bg-stone-50/70">
+                              <tr key={flock.id} className="hover:bg-slate-50/70">
                                 <td className="py-3 px-4">
-                                  <div className="font-semibold text-stone-900">
+                                  <div className="font-semibold text-slate-900">
                                     {flock.breed}
                                   </div>
-                                  <div className="text-xs text-stone-500">{flock.sex}</div>
+                                  <div className="text-xs text-slate-500">{flock.sex}</div>
                                   {originCoopName && (
                                     <div className="text-[11px] font-medium text-amber-800 mt-0.5">
                                       Pindahan dari: {originCoopName}
                                     </div>
                                   )}
                                   {flock.notes && !flock.notes.startsWith('[Asal:') && (
-                                    <div className="text-[11px] text-stone-500 mt-0.5">
+                                    <div className="text-[11px] text-slate-500 mt-0.5">
                                       {flock.notes}
                                     </div>
                                   )}
                                 </td>
-                                <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-stone-900 whitespace-nowrap">
+                                <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-slate-900 whitespace-nowrap">
                                   {flock.quantity} ekor
                                 </td>
                                 <td className="py-3 px-4 whitespace-nowrap">
-                                  <div className="font-mono-tabular font-semibold text-stone-900">
+                                  <div className="font-mono-tabular font-semibold text-slate-900">
                                     {formatChickenAge(econ.ageDays)}{' '}
-                                    <span className="text-xs font-normal text-stone-500">
+                                    <span className="text-xs font-normal text-slate-500">
                                       ({econ.ageDays} hr)
                                     </span>
                                   </div>
-                                  <div className="text-[11px] font-mono-tabular text-stone-500">
+                                  <div className="text-[11px] font-mono-tabular text-slate-500">
                                     Menetas: {flock.hatchDate}
                                   </div>
                                   {isIndukan ? (
-                                    <div className="text-[11px] font-medium text-emerald-700">
+                                    <div className="text-[11px] font-medium text-teal-700">
                                       {econ.ageDays >= 180 ? 'Indukan Aktif' : 'Calon Indukan'}
                                     </div>
                                   ) : harvestReady ? (
@@ -1059,14 +1059,14 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                                   ) : null}
                                 </td>
                                 <td className="py-3 px-4 text-right whitespace-nowrap">
-                                  <div className="font-mono-tabular font-semibold text-emerald-800">
+                                  <div className="font-mono-tabular font-semibold text-teal-800">
                                     {formatRupiah(econ.hppPerBird)}
                                   </div>
-                                  <div className="text-[11px] text-stone-500">
+                                  <div className="text-[11px] text-slate-500">
                                     Std pakan {econ.ageDays} hr
                                   </div>
                                 </td>
-                                <td className="py-3 px-4 text-right font-mono-tabular text-xs text-stone-600 whitespace-nowrap">
+                                <td className="py-3 px-4 text-right font-mono-tabular text-xs text-slate-600 whitespace-nowrap">
                                   {formatRupiah(econ.referenceMinPrice)}–
                                   {formatRupiah(econ.referenceMaxPrice)}
                                 </td>
@@ -1076,7 +1076,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                                       type="button"
                                       aria-label={`Edit ${flock.breed} (${flock.hatchDate}) di ${coop.name}`}
                                       onClick={() => openEditFlockModal(flock)}
-                                      className="px-2 py-1 text-xs border border-stone-300 rounded-md hover:bg-stone-100 text-stone-700 inline-flex items-center gap-1 whitespace-nowrap"
+                                      className="px-2 py-1 text-xs border border-slate-300 rounded-md hover:bg-slate-100 text-slate-700 inline-flex items-center gap-1 whitespace-nowrap"
                                     >
                                       <Pencil className="w-3 h-3" />
                                       Edit
@@ -1097,7 +1097,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                                         setMoveToCoopId(firstWithSpace?.id ?? flock.coopId);
                                         setMoveQty(String(flock.quantity));
                                       }}
-                                      className="px-2 py-1 text-xs border border-stone-300 rounded-md hover:bg-stone-100 text-stone-700 inline-flex items-center gap-1 whitespace-nowrap"
+                                      className="px-2 py-1 text-xs border border-slate-300 rounded-md hover:bg-slate-100 text-slate-700 inline-flex items-center gap-1 whitespace-nowrap"
                                     >
                                       <ArrowRightLeft className="w-3 h-3" />
                                       Pindah
@@ -1110,7 +1110,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                                         setMortTarget(flock);
                                         setMortQty('1');
                                       }}
-                                      className="px-2 py-1 text-xs border border-stone-300 rounded-md hover:bg-red-50 text-red-700 inline-flex items-center gap-1 whitespace-nowrap"
+                                      className="px-2 py-1 text-xs border border-slate-300 rounded-md hover:bg-red-50 text-red-700 inline-flex items-center gap-1 whitespace-nowrap"
                                     >
                                       <Skull className="w-3 h-3" />
                                       Mati
@@ -1124,7 +1124,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                                         setSellQty(String(flock.quantity));
                                         setSellPrice(String(econ.referenceMinPrice || 35000));
                                       }}
-                                      className="px-2 py-1 text-xs bg-emerald-700 text-white rounded-md hover:bg-emerald-800 inline-flex items-center gap-1 whitespace-nowrap"
+                                      className="px-2 py-1 text-xs bg-teal-700 text-white rounded-md hover:bg-teal-800 inline-flex items-center gap-1 whitespace-nowrap"
                                     >
                                       <ShoppingBag className="w-3 h-3" />
                                       Jual
@@ -1148,19 +1148,19 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
       {/* 3. Matriks HPP & BEP Berdasarkan Usia Ayam */}
       <section className="space-y-3">
         <div>
-          <h3 className="text-lg font-bold text-stone-900">
+          <h3 className="text-lg font-bold text-slate-900">
             Ringkasan HPP &amp; BEP per Kelompok Usia Ayam
           </h3>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-slate-500">
             Perbandingan biaya pokok rata-rata (HPP), titik impas harga jual (BEP), dan harga pasar
             sekitar.
           </p>
         </div>
-        <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
+        <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+                <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
                   <th className="py-3 px-4 font-medium">Kelompok Usia</th>
                   <th className="py-3 px-4 font-medium text-right">Populasi</th>
                   <th className="py-3 px-4 font-medium text-right">HPP Rata-rata</th>
@@ -1169,25 +1169,25 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                   <th className="py-3 px-4 font-medium text-right">Est. Laba Minimum</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
+              <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                 {ageHppMatrix.map((row) => (
-                  <tr key={row.id} className="hover:bg-stone-50/70">
-                    <td className="py-3 px-4 font-medium text-stone-900">{row.label}</td>
+                  <tr key={row.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 px-4 font-medium text-slate-900">{row.label}</td>
                     <td className="py-3 px-4 text-right font-mono-tabular">
                       {row.liveCount} ekor
                     </td>
                     <td className="py-3 px-4 text-right font-mono-tabular">
                       {row.liveCount > 0 ? formatRupiah(row.avgHppPerBird) : '-'}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-800">
+                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-teal-800">
                       {row.liveCount > 0 ? formatRupiah(row.bepHargaJual) : '-'}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular text-stone-600">
+                    <td className="py-3 px-4 text-right font-mono-tabular text-slate-600">
                       {row.marketRefRange}
                     </td>
                     <td
                       className={`py-3 px-4 text-right font-mono-tabular font-medium ${
-                        row.estProfitPerBird >= 0 ? 'text-emerald-700' : 'text-red-700'
+                        row.estProfitPerBird >= 0 ? 'text-teal-700' : 'text-red-700'
                       }`}
                     >
                       {row.liveCount > 0 ? `${formatRupiah(row.estProfitPerBird)} / ekor` : '-'}
@@ -1203,27 +1203,27 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
       {/* 4. Riwayat Mutasi Ayam */}
       {movements.length > 0 && (
         <section className="space-y-3">
-          <h3 className="text-lg font-bold text-stone-900">Riwayat Mutasi Populasi Terbaru</h3>
-          <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
+          <h3 className="text-lg font-bold text-slate-900">Riwayat Mutasi Populasi Terbaru</h3>
+          <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
                     <th className="py-2.5 px-4 font-medium">Tanggal</th>
                     <th className="py-2.5 px-4 font-medium">Jenis Mutasi</th>
                     <th className="py-2.5 px-4 font-medium text-right">Jumlah</th>
                     <th className="py-2.5 px-4 font-medium">Keterangan</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 text-xs">
+                <tbody className="divide-y divide-slate-100 text-xs">
                   {movements.slice(0, 12).map((m) => (
                     <tr key={m.id}>
-                      <td className="py-2.5 px-4 font-mono-tabular text-stone-600">{m.date}</td>
-                      <td className="py-2.5 px-4 font-medium capitalize text-stone-900">
+                      <td className="py-2.5 px-4 font-mono-tabular text-slate-600">{m.date}</td>
+                      <td className="py-2.5 px-4 font-medium capitalize text-slate-900">
                         {m.type}
                       </td>
                       <td className="py-2.5 px-4 text-right font-mono-tabular">{m.quantity} ekor</td>
-                      <td className="py-2.5 px-4 text-stone-600">{m.reason}</td>
+                      <td className="py-2.5 px-4 text-slate-600">{m.reason}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1243,9 +1243,9 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
         >
           <form
             onSubmit={submitMove}
-            className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4"
+            className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-md w-full p-6 space-y-4"
           >
-            <h3 className="text-base font-bold text-stone-900">
+            <h3 className="text-base font-bold text-slate-900">
               Pindah Kandang ({moveTarget.breed})
             </h3>
             {modalError && (
@@ -1253,19 +1253,19 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 {modalError}
               </div>
             )}
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-slate-500">
               Tanggal menetas awal ({moveTarget.hatchDate}) tetap tersimpan otomatis agar usia ayam
               tetap akurat.
             </p>
             <div>
-              <label htmlFor="mv-coop" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="mv-coop" className="block text-xs font-medium text-slate-700 mb-1">
                 Kandang Tujuan
               </label>
               <select
                 id="mv-coop"
                 value={moveToCoopId}
                 onChange={(e) => setMoveToCoopId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
               >
                 {sortedCoops
                   .filter((c) => c.id !== moveTarget.coopId)
@@ -1282,7 +1282,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
               </select>
             </div>
             <div>
-              <label htmlFor="mv-qty" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="mv-qty" className="block text-xs font-medium text-slate-700 mb-1">
                 Jumlah Pindah (maks {moveTarget.quantity} ekor)
               </label>
               <input
@@ -1292,11 +1292,11 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 max={moveTarget.quantity}
                 value={moveQty}
                 onChange={(e) => setMoveQty(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
               />
             </div>
             <div>
-              <label htmlFor="mv-reason" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="mv-reason" className="block text-xs font-medium text-slate-700 mb-1">
                 Alasan Pemindahan
               </label>
               <input
@@ -1304,21 +1304,21 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 type="text"
                 value={moveReason}
                 onChange={(e) => setMoveReason(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setMoveTarget(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="px-4 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
+                className="px-4 py-2 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800"
               >
                 Simpan Pemindahan
               </button>
@@ -1337,9 +1337,9 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
         >
           <form
             onSubmit={submitMortality}
-            className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4"
+            className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-md w-full p-6 space-y-4"
           >
-            <h3 className="text-base font-bold text-stone-900">
+            <h3 className="text-base font-bold text-slate-900">
               Catat Ayam Mati ({mortTarget.breed})
             </h3>
             {modalError && (
@@ -1348,7 +1348,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
               </div>
             )}
             <div>
-              <label htmlFor="mt-qty" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="mt-qty" className="block text-xs font-medium text-slate-700 mb-1">
                 Jumlah Ekor Mati (maks {mortTarget.quantity})
               </label>
               <input
@@ -1358,11 +1358,11 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 max={mortTarget.quantity}
                 value={mortQty}
                 onChange={(e) => setMortQty(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
               />
             </div>
             <div>
-              <label htmlFor="mt-reason" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="mt-reason" className="block text-xs font-medium text-slate-700 mb-1">
                 Penyebab / Catatan
               </label>
               <input
@@ -1370,14 +1370,14 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 type="text"
                 value={mortReason}
                 onChange={(e) => setMortReason(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setMortTarget(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>
@@ -1403,9 +1403,9 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
         >
           <form
             onSubmit={submitQuickSell}
-            className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4"
+            className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-md w-full p-6 space-y-4"
           >
-            <h3 className="text-base font-bold text-stone-900">
+            <h3 className="text-base font-bold text-slate-900">
               Jual Ayam ({sellTarget.breed})
             </h3>
             {modalError && (
@@ -1413,12 +1413,12 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 {modalError}
               </div>
             )}
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-slate-500">
               Hasil penjualan otomatis mengurangi populasi kandang dan masuk ke Modal Peternakan.
             </p>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="sl-qty" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="sl-qty" className="block text-xs font-medium text-slate-700 mb-1">
                   Jumlah Jual (maks {sellTarget.quantity})
                 </label>
                 <input
@@ -1428,11 +1428,11 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                   max={sellTarget.quantity}
                   value={sellQty}
                   onChange={(e) => setSellQty(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="sl-price" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="sl-price" className="block text-xs font-medium text-slate-700 mb-1">
                   Harga per Ekor (Rp)
                 </label>
                 <input
@@ -1441,12 +1441,12 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                   min={0}
                   value={sellPrice}
                   onChange={(e) => setSellPrice(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
             </div>
             <div>
-              <label htmlFor="sl-buyer" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="sl-buyer" className="block text-xs font-medium text-slate-700 mb-1">
                 Nama Pembeli (opsional)
               </label>
               <input
@@ -1455,24 +1455,24 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 value={sellBuyer}
                 onChange={(e) => setSellBuyer(e.target.value)}
                 placeholder="Contoh: Pak Budi / Pasar Desa"
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
-            <div className="text-xs font-medium text-stone-800 font-mono-tabular">
+            <div className="text-xs font-medium text-slate-800 font-mono-tabular">
               Total Pendapatan: {formatRupiah((Number(sellQty) || 0) * (Number(sellPrice) || 0))}
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setSellTarget(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="px-4 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
+                className="px-4 py-2 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800"
               >
                 Konfirmasi Penjualan
               </button>
@@ -1491,9 +1491,9 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
         >
           <form
             onSubmit={submitEditCoop}
-            className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4"
+            className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-md w-full p-6 space-y-4"
           >
-            <h3 className="text-base font-bold text-stone-900">
+            <h3 className="text-base font-bold text-slate-900">
               Edit Info Kandang ({editCoopTarget.name})
             </h3>
             {modalError && (
@@ -1502,7 +1502,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
               </div>
             )}
             <div>
-              <label htmlFor="ed-cp-name" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="ed-cp-name" className="block text-xs font-medium text-slate-700 mb-1">
                 Nama Kandang
               </label>
               <input
@@ -1510,12 +1510,12 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 type="text"
                 value={editCoopName}
                 onChange={(e) => setEditCoopName(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="ed-cp-type" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-cp-type" className="block text-xs font-medium text-slate-700 mb-1">
                   Jenis / Fase Kandang
                 </label>
                 <select
@@ -1530,7 +1530,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                       setEditCoopCap(String(maxCap));
                     }
                   }}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   {(Object.keys(COOP_TYPE_META) as CoopType[]).map((key) => (
                     <option key={key} value={key}>
@@ -1540,7 +1540,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 </select>
               </div>
               <div>
-                <label htmlFor="ed-cp-cap" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-cp-cap" className="block text-xs font-medium text-slate-700 mb-1">
                   Kapasitas (ekor)
                 </label>
                 <input
@@ -1550,17 +1550,17 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                   max={getCoopMaxCapacity(editCoopType) ?? undefined}
                   value={editCoopCap}
                   onChange={(e) => setEditCoopCap(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
                 {getCoopMaxCapacity(editCoopType) !== null && (
-                  <p className="text-[11px] text-stone-500 mt-1">
+                  <p className="text-[11px] text-slate-500 mt-1">
                     Maksimal {getCoopMaxCapacity(editCoopType)} ekor
                   </p>
                 )}
               </div>
             </div>
             <div>
-              <label htmlFor="ed-cp-notes" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="ed-cp-notes" className="block text-xs font-medium text-slate-700 mb-1">
                 Catatan Kandang
               </label>
               <input
@@ -1568,21 +1568,21 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 type="text"
                 value={editCoopNotes}
                 onChange={(e) => setEditCoopNotes(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setEditCoopTarget(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="px-4 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 disabled:opacity-50"
+                className="px-4 py-2 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800 disabled:opacity-50"
               >
                 Simpan Info Kandang
               </button>
@@ -1601,13 +1601,13 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
         >
           <form
             onSubmit={submitEditFlock}
-            className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto"
           >
             <div>
-              <h3 className="text-base font-bold text-stone-900">
+              <h3 className="text-base font-bold text-slate-900">
                 Edit Data Ayam ({editFlockTarget.breed})
               </h3>
-              <p className="text-xs text-stone-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Koreksi jenis, kelamin, jumlah ekor, atau usia / tanggal menetas apabila ada
                 kesalahan hitung.
               </p>
@@ -1619,14 +1619,14 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="ed-fl-breed" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-fl-breed" className="block text-xs font-medium text-slate-700 mb-1">
                   Jenis Ayam Kampung
                 </label>
                 <select
                   id="ed-fl-breed"
                   value={editFlockBreed}
                   onChange={(e) => setEditFlockBreed(e.target.value as BreedType)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   {BREEDS.map((b) => (
                     <option key={b.name} value={b.name}>
@@ -1636,14 +1636,14 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 </select>
               </div>
               <div>
-                <label htmlFor="ed-fl-sex" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-fl-sex" className="block text-xs font-medium text-slate-700 mb-1">
                   Jenis Kelamin
                 </label>
                 <select
                   id="ed-fl-sex"
                   value={editFlockSex}
                   onChange={(e) => setEditFlockSex(e.target.value as SexType)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   <option value="Campuran">Campuran</option>
                   <option value="Jantan">Jantan</option>
@@ -1651,7 +1651,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 </select>
               </div>
               <div>
-                <label htmlFor="ed-fl-qty" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-fl-qty" className="block text-xs font-medium text-slate-700 mb-1">
                   Jumlah Ayam (ekor)
                 </label>
                 <input
@@ -1660,11 +1660,11 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                   min={0}
                   value={editFlockQty}
                   onChange={(e) => setEditFlockQty(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="ed-fl-age" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-fl-age" className="block text-xs font-medium text-slate-700 mb-1">
                   Usia Ayam (hari)
                 </label>
                 <input
@@ -1680,11 +1680,11 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                       setEditFlockHatchDate(getHatchDateFromAgeDays(parsed, today));
                     }
                   }}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="ed-fl-hatch" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-fl-hatch" className="block text-xs font-medium text-slate-700 mb-1">
                   Tanggal Menetas
                 </label>
                 <input
@@ -1698,11 +1698,11 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                       setEditFlockAgeDays(String(calculateAgeDays(val, today)));
                     }
                   }}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="ed-fl-cost" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-fl-cost" className="block text-xs font-medium text-slate-700 mb-1">
                   HPP Awal / Ekor (Rp)
                 </label>
                 <input
@@ -1711,12 +1711,12 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                   min={0}
                   value={editFlockCost}
                   onChange={(e) => setEditFlockCost(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
             </div>
             <div>
-              <label htmlFor="ed-fl-notes" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="ed-fl-notes" className="block text-xs font-medium text-slate-700 mb-1">
                 Catatan Batch
               </label>
               <input
@@ -1724,21 +1724,21 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 type="text"
                 value={editFlockNotes}
                 onChange={(e) => setEditFlockNotes(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setEditFlockTarget(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="px-4 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 disabled:opacity-50"
+                className="px-4 py-2 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800 disabled:opacity-50"
               >
                 Simpan Data Ayam
               </button>

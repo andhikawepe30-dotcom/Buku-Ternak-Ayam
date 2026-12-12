@@ -725,31 +725,31 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
       <section className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-stone-900">
+            <h2 className="text-xl font-bold text-slate-900">
               Menu Simpel Pemberian Pakan
             </h2>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Pilih tanggal dan sesi (Pagi / Sore), lalu klik langsung tombol standar untuk mencatat
               pemberian pakan &amp; memotong stok gudang otomatis.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 bg-white border border-stone-200 rounded-xl px-3 py-2">
+          <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200/90 shadow-xs rounded-xl px-3 py-2">
             <input
               type="date"
               aria-label="Tanggal pemberian pakan cepat"
               value={feedDate}
               onChange={(e) => setFeedDate(e.target.value)}
-              className="px-2 py-1 text-xs border border-stone-300 rounded-md font-mono-tabular bg-white"
+              className="px-2 py-1 text-xs border border-slate-300 rounded-md font-mono-tabular bg-white"
             />
-            <div className="inline-flex rounded-lg border border-stone-300 overflow-hidden text-xs font-medium">
+            <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs font-medium">
               <button
                 type="button"
                 onClick={() => setSession('Pagi')}
                 className={`px-3 py-1.5 transition-colors ${
                   session === 'Pagi'
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-white text-stone-700 hover:bg-stone-50'
+                    ? 'bg-teal-700 text-white'
+                    : 'bg-white text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 Sesi Pagi
@@ -759,8 +759,8 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                 onClick={() => setSession('Sore')}
                 className={`px-3 py-1.5 transition-colors ${
                   session === 'Sore'
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-white text-stone-700 hover:bg-stone-50'
+                    ? 'bg-teal-700 text-white'
+                    : 'bg-white text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 Sesi Sore
@@ -775,21 +775,21 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
           </div>
         )}
         {feedSuccess && (
-          <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-1.5">
+          <div className="p-3 rounded-lg bg-teal-50 border border-teal-200 text-xs text-teal-800 flex items-center gap-1.5">
             <Check className="w-4 h-4 shrink-0" />
             {feedSuccess}
           </div>
         )}
 
         {/* Analisa Standar Pemberian Pakan Anakan (Berdasarkan Usia & Jumlah Ekor) */}
-        <div className="bg-white border border-stone-200 rounded-xl p-4 sm:p-5 space-y-3">
+        <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-4 sm:p-5 space-y-3">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-sm font-bold text-stone-900">
-                <Calculator className="w-4 h-4 text-emerald-700 shrink-0" />
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <Calculator className="w-4 h-4 text-teal-700 shrink-0" />
                 Analisa Standar Pakan Anakan (DOC s/d Umbaran)
               </div>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-slate-500">
                 Dihitung otomatis dari jumlah ekor dan usia hari setiap kelompok ayam (1–7 hr: 10g,
                 8–14 hr: 18g, 15–21 hr: 26g, 22–28 hr: 35g, 29–35 hr: 45g, 36–45 hr: 55g, 46–60 hr:
                 68g, 61–90 hr: 82g per ekor/hari dibagi 2 sesi).
@@ -800,7 +800,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                 type="button"
                 disabled={busy}
                 onClick={handleBatchStandardGrowerFeed}
-                className="px-3.5 py-2 text-xs font-medium bg-stone-900 text-white rounded-lg hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
+                className="px-3.5 py-2 text-xs font-medium bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
               >
                 Catat Semua Anakan Sesuai Standar ({session})
               </button>
@@ -808,43 +808,43 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-            <div className="bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5">
-              <div className="text-[11px] text-stone-500">Populasi Anakan</div>
-              <div className="font-mono-tabular text-base font-bold text-stone-900">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2.5">
+              <div className="text-[11px] text-slate-500">Populasi Anakan</div>
+              <div className="font-mono-tabular text-base font-bold text-slate-900">
                 {growerSummary.totalGrowerBirds} ekor
               </div>
-              <div className="text-[11px] text-stone-500">
+              <div className="text-[11px] text-slate-500">
                 di {growerSummary.activeCoopsCount} kandang aktif
               </div>
             </div>
-            <div className="bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5">
-              <div className="text-[11px] text-stone-500">Standar Harian Total</div>
-              <div className="font-mono-tabular text-base font-bold text-emerald-800">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2.5">
+              <div className="text-[11px] text-slate-500">Standar Harian Total</div>
+              <div className="font-mono-tabular text-base font-bold text-teal-800">
                 {growerSummary.totalDailyGrams} g/hari
               </div>
-              <div className="text-[11px] text-stone-500 font-mono-tabular">
+              <div className="text-[11px] text-slate-500 font-mono-tabular">
                 {(growerSummary.totalDailyGrams / 1000).toFixed(2)} kg/hari
               </div>
             </div>
-            <div className="bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5">
-              <div className="text-[11px] text-stone-500">Standar per Sesi ({session})</div>
-              <div className="font-mono-tabular text-base font-bold text-stone-900">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2.5">
+              <div className="text-[11px] text-slate-500">Standar per Sesi ({session})</div>
+              <div className="font-mono-tabular text-base font-bold text-slate-900">
                 {growerSummary.totalSessionGrams} g/sesi
               </div>
-              <div className="text-[11px] text-stone-500 truncate">
+              <div className="text-[11px] text-slate-500 truncate">
                 {growerSummary.sessionNeedsByFeed
                   .map((i) => `${i.feedType === 'New Hope 811' ? 'NH 811' : i.feedType} ${i.grams}g`)
                   .join(' · ') || '-'}
               </div>
             </div>
-            <div className="bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5">
-              <div className="text-[11px] text-stone-500">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2.5">
+              <div className="text-[11px] text-slate-500">
                 Progres (<span className="font-mono-tabular whitespace-nowrap">{feedDate}</span>)
               </div>
-              <div className="font-mono-tabular text-base font-bold text-stone-900">
+              <div className="font-mono-tabular text-base font-bold text-slate-900">
                 {growerSummary.loggedTodayCoopsCount} / {growerSummary.activeCoopsCount} kandang
               </div>
-              <div className="text-[11px] text-stone-500">Sudah tercatat pada tanggal ini</div>
+              <div className="text-[11px] text-slate-500">Sudah tercatat pada tanggal ini</div>
             </div>
           </div>
         </div>
@@ -852,16 +852,16 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
         {/* Input Pemberian Pakan Anakan Satu per Satu (DOC -> Pembesaran -> Umbaran -> Panen) */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-stone-900">
+            <h3 className="text-sm font-bold text-slate-900">
               Pemberian Pakan Anak Ayam per Kandang (DOC s/d Umbaran)
             </h3>
-            <span className="text-xs text-stone-500 font-mono-tabular whitespace-nowrap shrink-0">
+            <span className="text-xs text-slate-500 font-mono-tabular whitespace-nowrap shrink-0">
               {growerAnalyses.length} kandang anakan
             </span>
           </div>
 
           {growerAnalyses.length === 0 ? (
-            <div className="bg-white border border-stone-200 rounded-xl p-6 text-center text-sm text-stone-500">
+            <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-6 text-center text-sm text-slate-500">
               Belum ada Kandang DOC, Pembesaran, atau Umbaran terdaftar.
             </div>
           ) : (
@@ -877,12 +877,12 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
 
                 const statusBadgeClass =
                   analysis.complianceStatus === 'sesuai'
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    ? 'bg-teal-50 text-teal-800 border-teal-200'
                     : analysis.complianceStatus === 'kurang'
                     ? 'bg-amber-50 text-amber-800 border-amber-200'
                     : analysis.complianceStatus === 'berlebih'
                     ? 'bg-sky-50 text-sky-800 border-sky-200'
-                    : 'bg-stone-100 text-stone-600 border-stone-200';
+                    : 'bg-slate-100 text-slate-600 border-slate-200';
 
                 const finisherTotalPreview =
                   (Number(draft.nh623Grams) || 0) +
@@ -893,17 +893,17 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                   <div
                     key={analysis.coop.id}
                     data-testid={`grower-feed-card-${analysis.coop.id}`}
-                    className="bg-white border border-stone-200 rounded-xl p-4 flex flex-col justify-between gap-3"
+                    className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-4 flex flex-col justify-between gap-3"
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="text-sm font-bold text-stone-900">
+                          <div className="text-sm font-bold text-slate-900">
                             {analysis.coop.name}
                           </div>
-                          <div className="text-[11px] text-stone-500 mt-0.5">
+                          <div className="text-[11px] text-slate-500 mt-0.5">
                             {COOP_TYPE_META[analysis.coop.type].label} ·{' '}
-                            <span className="font-mono-tabular font-semibold text-stone-700">
+                            <span className="font-mono-tabular font-semibold text-slate-700">
                               {analysis.totalBirds} ekor
                             </span>
                             {analysis.totalBirds > 0 && (
@@ -933,17 +933,17 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                       </div>
 
                       {/* Analisa Standar Usia & Jumlah */}
-                      <div className="bg-stone-50 border border-stone-200/80 rounded-lg p-2.5 space-y-1.5 text-[11px]">
+                      <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 space-y-1.5 text-[11px]">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-stone-700">
+                          <span className="font-semibold text-slate-700">
                             Analisa Standar ({analysis.dailyStandardGrams} g/hari)
                           </span>
-                          <span className="font-mono-tabular font-bold text-emerald-800">
+                          <span className="font-mono-tabular font-bold text-teal-800">
                             {analysis.sessionStandardGrams} g / sesi
                           </span>
                         </div>
                         {analysis.ageCohorts.length > 0 ? (
-                          <div className="space-y-0.5 text-stone-600">
+                          <div className="space-y-0.5 text-slate-600">
                             {analysis.ageCohorts.map((c) => (
                               <div
                                 key={c.ageDays}
@@ -959,15 +959,15 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                             ))}
                           </div>
                         ) : (
-                          <div className="text-stone-500">
+                          <div className="text-slate-500">
                             Belum ada ayam di kandang ini.
                           </div>
                         )}
                         {(analysis.loggedMorningGrams > 0 || analysis.loggedAfternoonGrams > 0) && (
-                          <div className="pt-1 border-t border-stone-200/70 flex items-center justify-between text-[10px] font-mono-tabular text-stone-600">
+                          <div className="pt-1 border-t border-slate-200/70 flex items-center justify-between text-[10px] font-mono-tabular text-slate-600">
                             <span>Pagi: {analysis.loggedMorningGrams}g</span>
                             <span>Sore: {analysis.loggedAfternoonGrams}g</span>
-                            <span className="font-semibold text-stone-800">
+                            <span className="font-semibold text-slate-800">
                               Total: {analysis.loggedDateGrams}/{analysis.dailyStandardGrams}g
                             </span>
                           </div>
@@ -981,7 +981,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                             <div>
                               <label
                                 htmlFor={`nh623-${analysis.coop.id}`}
-                                className="block text-[11px] font-medium text-stone-600 mb-0.5"
+                                className="block text-[11px] font-medium text-slate-600 mb-0.5"
                               >
                                 NH 623 (g)
                               </label>
@@ -994,13 +994,13 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                                 onChange={(e) =>
                                   updateCoopDraft(analysis, { nh623Grams: e.target.value })
                                 }
-                                className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
+                                className="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg font-mono-tabular bg-white"
                               />
                             </div>
                             <div>
                               <label
                                 htmlFor={`dedak-${analysis.coop.id}`}
-                                className="block text-[11px] font-medium text-stone-600 mb-0.5"
+                                className="block text-[11px] font-medium text-slate-600 mb-0.5"
                               >
                                 Dedak Padi (g)
                               </label>
@@ -1013,19 +1013,19 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                                 onChange={(e) =>
                                   updateCoopDraft(analysis, { dedakGrams: e.target.value })
                                 }
-                                className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
+                                className="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg font-mono-tabular bg-white"
                               />
                             </div>
                           </div>
                           <div className="flex items-center justify-between gap-2">
-                            <label className="inline-flex items-center gap-1.5 text-[11px] text-stone-700 cursor-pointer">
+                            <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={draft.cornEnabled}
                                 onChange={(e) =>
                                   updateCoopDraft(analysis, { cornEnabled: e.target.checked })
                                 }
-                                className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
+                                className="rounded border-slate-300 text-teal-700 focus:ring-teal-700"
                               />
                               Jagung Giling (g)
                             </label>
@@ -1034,7 +1034,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                                 <button
                                   type="button"
                                   onClick={() => resetCoopDraft(analysis.coop.id)}
-                                  className="text-[10px] font-medium text-stone-600 hover:text-stone-900 inline-flex items-center gap-0.5 whitespace-nowrap"
+                                  className="text-[10px] font-medium text-slate-600 hover:text-slate-900 inline-flex items-center gap-0.5 whitespace-nowrap"
                                 >
                                   <RotateCcw className="w-2.5 h-2.5" />
                                   Standar ({analysis.sessionStandardGrams}g)
@@ -1050,7 +1050,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                                   onChange={(e) =>
                                     updateCoopDraft(analysis, { cornGrams: e.target.value })
                                   }
-                                  className="w-24 px-2 py-1 text-xs border border-stone-300 rounded-lg font-mono-tabular text-right bg-white"
+                                  className="w-24 px-2 py-1 text-xs border border-slate-300 rounded-lg font-mono-tabular text-right bg-white"
                                 />
                               )}
                             </div>
@@ -1062,7 +1062,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                             <div>
                               <label
                                 htmlFor={`feed-${analysis.coop.id}`}
-                                className="block text-[11px] font-medium text-stone-600 mb-0.5"
+                                className="block text-[11px] font-medium text-slate-600 mb-0.5"
                               >
                                 Jenis Pakan
                               </label>
@@ -1074,7 +1074,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                                     primaryFeed: e.target.value as FeedType,
                                   })
                                 }
-                                className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
+                                className="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
                               >
                                 <option value="New Hope 811">New Hope 811</option>
                                 <option value="New Hope 623">New Hope 623</option>
@@ -1085,7 +1085,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                             <div>
                               <label
                                 htmlFor={`gram-${analysis.coop.id}`}
-                                className="block text-[11px] font-medium text-stone-600 mb-0.5"
+                                className="block text-[11px] font-medium text-slate-600 mb-0.5"
                               >
                                 Takaran Sesi (g)
                               </label>
@@ -1098,20 +1098,20 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                                 onChange={(e) =>
                                   updateCoopDraft(analysis, { primaryGrams: e.target.value })
                                 }
-                                className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
+                                className="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg font-mono-tabular bg-white"
                               />
                             </div>
                           </div>
 
                           <div className="flex items-center justify-between gap-2">
-                            <label className="inline-flex items-center gap-1.5 text-[11px] text-stone-700 cursor-pointer">
+                            <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={draft.mixEnabled}
                                 onChange={(e) =>
                                   updateCoopDraft(analysis, { mixEnabled: e.target.checked })
                                 }
-                                className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
+                                className="rounded border-slate-300 text-teal-700 focus:ring-teal-700"
                               />
                               Campur pakan kedua
                             </label>
@@ -1119,7 +1119,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                               <button
                                 type="button"
                                 onClick={() => resetCoopDraft(analysis.coop.id)}
-                                className="text-[10px] font-medium text-stone-600 hover:text-stone-900 inline-flex items-center gap-0.5"
+                                className="text-[10px] font-medium text-slate-600 hover:text-slate-900 inline-flex items-center gap-0.5"
                               >
                                 <RotateCcw className="w-2.5 h-2.5" />
                                 Standar ({analysis.sessionStandardGrams}g)
@@ -1128,7 +1128,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                           </div>
 
                           {draft.mixEnabled && (
-                            <div className="grid grid-cols-2 gap-1.5 p-2 bg-stone-50 border border-stone-200 rounded-lg">
+                            <div className="grid grid-cols-2 gap-1.5 p-2 bg-slate-50 border border-slate-200 rounded-lg">
                               <select
                                 aria-label={`Jenis pakan campuran ${analysis.coop.name}`}
                                 value={draft.mixFeed}
@@ -1137,7 +1137,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                                     mixFeed: e.target.value as FeedType,
                                   })
                                 }
-                                className="w-full px-1.5 py-1 text-[11px] border border-stone-300 rounded bg-white"
+                                className="w-full px-1.5 py-1 text-[11px] border border-slate-300 rounded bg-white"
                               >
                                 <option value="Dedak Padi">Dedak Padi</option>
                                 <option value="Jagung Giling">Jagung Giling</option>
@@ -1154,7 +1154,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                                   updateCoopDraft(analysis, { mixGrams: e.target.value })
                                 }
                                 placeholder="gram"
-                                className="w-full px-1.5 py-1 text-[11px] border border-stone-300 rounded bg-white font-mono-tabular"
+                                className="w-full px-1.5 py-1 text-[11px] border border-slate-300 rounded bg-white font-mono-tabular"
                               />
                             </div>
                           )}
@@ -1168,8 +1168,8 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                       onClick={() => handleGrowerCoopFeedAction(analysis)}
                       className={`w-full py-2 px-3 text-xs font-medium rounded-lg transition-colors disabled:opacity-40 ${
                         currentSessionLogged > 0
-                          ? 'bg-emerald-50 text-emerald-900 border border-emerald-300 hover:bg-emerald-100'
-                          : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                          ? 'bg-teal-50 text-teal-900 border border-teal-300 hover:bg-teal-100'
+                          : 'bg-teal-700 hover:bg-teal-800 text-white'
                       }`}
                     >
                       {currentSessionLogged > 0
@@ -1192,18 +1192,18 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
         </div>
 
         {/* Pakan Indukan (Tetap Seperti Sekarang) */}
-        <div className="bg-white border border-stone-200 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-sm font-bold text-stone-900">
+              <h3 className="text-sm font-bold text-slate-900">
                 Pemberian Pakan Seluruh Koloni Indukan
               </h3>
-              <span className="text-[10px] font-semibold text-stone-700 bg-stone-100 border border-stone-200 px-2 py-0.5 rounded">
+              <span className="text-[10px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
                 Takaran Tetap
               </span>
               <span
                 className={`text-[11px] font-semibold ${
-                  indukanRec.isStockTight ? 'text-amber-700' : 'text-emerald-700'
+                  indukanRec.isStockTight ? 'text-amber-700' : 'text-teal-700'
                 }`}
               >
                 ·{' '}
@@ -1212,9 +1212,9 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                   : 'Stok memadai · Bisa 2x/hari'}
               </span>
             </div>
-            <p className="text-xs text-stone-600">
-              <span className="font-semibold text-stone-800">NH 623:</span> 645 g × 2 (1.290 g) +{' '}
-              <span className="font-semibold text-stone-800">Dedak Padi:</span> 600 g × 2 (1.200 g)
+            <p className="text-xs text-slate-600">
+              <span className="font-semibold text-slate-800">NH 623:</span> 645 g × 2 (1.290 g) +{' '}
+              <span className="font-semibold text-slate-800">Dedak Padi:</span> 600 g × 2 (1.200 g)
               — untuk seluruh {indukanCoops.length || 1} kandang indukan per pemberian.
             </p>
           </div>
@@ -1222,18 +1222,18 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
             type="button"
             disabled={busy || coops.length === 0}
             onClick={handleIndukanFeedAction}
-            className="px-4 py-2.5 bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40 whitespace-nowrap shrink-0"
+            className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40 whitespace-nowrap shrink-0"
           >
             Catat Seluruh Indukan ({session})
           </button>
         </div>
 
         {/* Input Manual / Kustom Opsional */}
-        <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
+        <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl overflow-hidden">
           <button
             type="button"
             onClick={() => setShowCustomForm((v) => !v)}
-            className="w-full px-5 py-3 flex items-center justify-between text-xs font-semibold text-stone-700 hover:bg-stone-50 transition-colors"
+            className="w-full px-5 py-3 flex items-center justify-between text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
           >
             <span>Input Kustom / Takaran Manual (Jagung Giling atau Takaran Khusus)</span>
             <ChevronDown
@@ -1242,14 +1242,14 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
           </button>
 
           {showCustomForm && (
-            <form onSubmit={handleFeedSubmit} className="p-5 pt-2 border-t border-stone-200 space-y-4">
+            <form onSubmit={handleFeedSubmit} className="p-5 pt-2 border-t border-slate-200 space-y-4">
               <div className="flex flex-wrap gap-1.5">
                 {FEEDING_STANDARDS.map((std) => (
                   <button
                     key={std.ageGroup}
                     type="button"
                     onClick={() => applyStandardPreset(std.ageGroup, 1)}
-                    className="px-2.5 py-1 text-[11px] bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-md"
+                    className="px-2.5 py-1 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md"
                   >
                     Isi Template {std.ageGroup}
                   </button>
@@ -1257,7 +1257,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
-                  <label htmlFor="fd-date" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="fd-date" className="block text-xs font-medium text-slate-700 mb-1">
                     Tanggal
                   </label>
                   <input
@@ -1265,32 +1265,32 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                     type="date"
                     value={feedDate}
                     onChange={(e) => setFeedDate(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                   />
                 </div>
                 <div>
-                  <label htmlFor="fd-ses" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="fd-ses" className="block text-xs font-medium text-slate-700 mb-1">
                     Waktu Pemberian
                   </label>
                   <select
                     id="fd-ses"
                     value={session}
                     onChange={(e) => setSession(e.target.value as FeedSession)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                   >
                     <option value="Pagi">Pagi</option>
                     <option value="Sore">Sore</option>
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="fd-coop" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="fd-coop" className="block text-xs font-medium text-slate-700 mb-1">
                     Kandang
                   </label>
                   <select
                     id="fd-coop"
                     value={selectedCoopId}
                     onChange={(e) => setCoopId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                   >
                     {coops.length === 0 ? (
                       <option value="">-- Buat kandang dahulu --</option>
@@ -1304,14 +1304,14 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="fd-age" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="fd-age" className="block text-xs font-medium text-slate-700 mb-1">
                     Kelompok Usia
                   </label>
                   <select
                     id="fd-age"
                     value={ageGroup}
                     onChange={(e) => setAgeGroup(e.target.value as FeedAgeGroup)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                   >
                     <option value="0-21">Anakan 0–21 hari</option>
                     <option value="21-45">Anakan 21–45 hari</option>
@@ -1323,14 +1323,14 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label htmlFor="fd-type" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="fd-type" className="block text-xs font-medium text-slate-700 mb-1">
                     Jenis Pakan Utama
                   </label>
                   <select
                     id="fd-type"
                     value={primaryFeed}
                     onChange={(e) => setPrimaryFeed(e.target.value as FeedType)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                   >
                     <option value="New Hope 811">New Hope 811</option>
                     <option value="New Hope 623">New Hope 623</option>
@@ -1339,7 +1339,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="fd-gram" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="fd-gram" className="block text-xs font-medium text-slate-700 mb-1">
                     Takaran (gram)
                   </label>
                   <input
@@ -1348,11 +1348,11 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                     min={1}
                     value={primaryGrams}
                     onChange={(e) => setPrimaryGrams(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                   />
                 </div>
                 <div>
-                  <label htmlFor="fd-cont" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="fd-cont" className="block text-xs font-medium text-slate-700 mb-1">
                     Takaran Wadah
                   </label>
                   <input
@@ -1360,36 +1360,36 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                     type="text"
                     value={primaryContainer}
                     onChange={(e) => setPrimaryContainer(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
                   />
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-4">
-                <label className="inline-flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={useComboDedak}
                     onChange={(e) => setUseComboDedak(e.target.checked)}
-                    className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
+                    className="rounded border-slate-300 text-teal-700 focus:ring-teal-700"
                   />
                   Tambahkan campuran Dedak Padi sekaligus (usia 46–90 hari / Indukan)
                 </label>
-                <label className="inline-flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={useComboCorn}
                     onChange={(e) => setUseComboCorn(e.target.checked)}
-                    className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
+                    className="rounded border-slate-300 text-teal-700 focus:ring-teal-700"
                   />
                   Tambahkan campuran Jagung Giling sekaligus (usia 46–90 hari)
                 </label>
               </div>
 
               {useComboDedak && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3 bg-stone-50 border border-stone-200 rounded-lg">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3 bg-slate-50 border border-slate-200 rounded-lg">
                   <div>
-                    <label htmlFor="fd-dedak-g" className="block text-xs font-medium text-stone-700 mb-1">
+                    <label htmlFor="fd-dedak-g" className="block text-xs font-medium text-slate-700 mb-1">
                       Takaran Dedak Padi (gram)
                     </label>
                     <input
@@ -1398,11 +1398,11 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                       min={1}
                       value={dedakGrams}
                       onChange={(e) => setDedakGrams(e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white font-mono-tabular"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-mono-tabular"
                     />
                   </div>
                   <div>
-                    <label htmlFor="fd-dedak-c" className="block text-xs font-medium text-stone-700 mb-1">
+                    <label htmlFor="fd-dedak-c" className="block text-xs font-medium text-slate-700 mb-1">
                       Wadah Dedak
                     </label>
                     <input
@@ -1410,16 +1410,16 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                       type="text"
                       value={dedakContainer}
                       onChange={(e) => setDedakContainer(e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                     />
                   </div>
                 </div>
               )}
 
               {useComboCorn && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3 bg-stone-50 border border-stone-200 rounded-lg">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3 bg-slate-50 border border-slate-200 rounded-lg">
                   <div>
-                    <label htmlFor="fd-corn-g" className="block text-xs font-medium text-stone-700 mb-1">
+                    <label htmlFor="fd-corn-g" className="block text-xs font-medium text-slate-700 mb-1">
                       Takaran Jagung Giling (gram)
                     </label>
                     <input
@@ -1428,11 +1428,11 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                       min={1}
                       value={cornGrams}
                       onChange={(e) => setCornGrams(e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white font-mono-tabular"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-mono-tabular"
                     />
                   </div>
                   <div>
-                    <label htmlFor="fd-corn-c" className="block text-xs font-medium text-stone-700 mb-1">
+                    <label htmlFor="fd-corn-c" className="block text-xs font-medium text-slate-700 mb-1">
                       Wadah Jagung Giling
                     </label>
                     <input
@@ -1440,7 +1440,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                       type="text"
                       value={cornContainer}
                       onChange={(e) => setCornContainer(e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                     />
                   </div>
                 </div>
@@ -1453,12 +1453,12 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                   value={feedNotes}
                   onChange={(e) => setFeedNotes(e.target.value)}
                   placeholder="Catatan opsional (mis. pakan habis bersih)"
-                  className="flex-1 px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg"
                 />
                 <button
                   type="submit"
                   disabled={busy}
-                  className="px-4 py-2 bg-emerald-700 text-white text-xs font-medium rounded-lg hover:bg-emerald-800 transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="px-4 py-2 bg-teal-700 text-white text-xs font-medium rounded-lg hover:bg-teal-800 transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <Utensils className="w-4 h-4" />
                   Catat Pakan Kustom
@@ -1472,10 +1472,10 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
       {/* 2. Gudang Pakan & Restok */}
       <section id="gudang-pakan" className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold text-stone-900">
+          <h2 className="text-xl font-bold text-slate-900">
             Gudang Pakan &amp; Prediksi Habis Stok
           </h2>
-          <p className="text-xs text-stone-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Harga New Hope 811 &amp; 623 per sak 50 kg, serta Dedak &amp; Jagung Giling dengan
             harga fluktuatif per kg.
           </p>
@@ -1484,42 +1484,42 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={handleRestockSubmit}
-            className="lg:col-span-4 bg-white border border-stone-200 rounded-xl p-5 space-y-3.5"
+            className="lg:col-span-4 bg-white border border-slate-200/90 shadow-xs rounded-xl p-5 space-y-3.5"
           >
-            <h3 className="text-sm font-bold text-stone-900">Tambah / Restok Gudang Pakan</h3>
+            <h3 className="text-sm font-bold text-slate-900">Tambah / Restok Gudang Pakan</h3>
             {restockError && (
               <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
                 {restockError}
               </div>
             )}
             {restockSuccess && (
-              <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-1.5">
+              <div className="p-2.5 rounded-lg bg-teal-50 border border-teal-200 text-xs text-teal-800 flex items-center gap-1.5">
                 <Check className="w-4 h-4 shrink-0" />
                 {restockSuccess}
               </div>
             )}
             <div>
-              <label htmlFor="rs-type" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="rs-type" className="block text-xs font-medium text-slate-700 mb-1">
                 Jenis Pakan
               </label>
               <select
                 id="rs-type"
                 value={restockType}
                 onChange={(e) => handleSelectRestockType(e.target.value as FeedType)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
               >
                 <option value="New Hope 811">New Hope 811 (Protein 20%)</option>
                 <option value="New Hope 623">New Hope 623 (Protein 17%)</option>
                 <option value="Dedak Padi">Dedak Padi</option>
                 <option value="Jagung Giling">Jagung Giling</option>
               </select>
-              <p className="text-[11px] text-stone-500 mt-1">
+              <p className="text-[11px] text-slate-500 mt-1">
                 Acuan: {FEED_DEFAULTS[restockType].priceRangeNote}
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="rs-mode" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="rs-mode" className="block text-xs font-medium text-slate-700 mb-1">
                   Satuan Beli
                 </label>
                 <select
@@ -1535,14 +1535,14 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                         : String(def.unitPricePerKg)
                     );
                   }}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   <option value="sak">Sak (50 kg)</option>
                   <option value="kg">Kilogram (kg)</option>
                 </select>
               </div>
               <div>
-                <label htmlFor="rs-qty" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="rs-qty" className="block text-xs font-medium text-slate-700 mb-1">
                   Jumlah ({restockMode})
                 </label>
                 <input
@@ -1552,13 +1552,13 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                   step="any"
                   value={restockQty}
                   onChange={(e) => setRestockQty(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="rs-price" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="rs-price" className="block text-xs font-medium text-slate-700 mb-1">
                   Harga per {restockMode} (Rp)
                 </label>
                 <input
@@ -1567,11 +1567,11 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                   min={0}
                   value={restockPrice}
                   onChange={(e) => setRestockPrice(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="rs-date" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="rs-date" className="block text-xs font-medium text-slate-700 mb-1">
                   Tanggal Beli
                 </label>
                 <input
@@ -1579,12 +1579,12 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                   type="date"
                   value={restockDate}
                   onChange={(e) => setRestockDate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
             </div>
             <div>
-              <label htmlFor="rs-note" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="rs-note" className="block text-xs font-medium text-slate-700 mb-1">
                 Keterangan Toko / Pemasok
               </label>
               <input
@@ -1593,36 +1593,36 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                 value={restockNote}
                 onChange={(e) => setRestockNote(e.target.value)}
                 placeholder="Contoh: Toko Pakan Jaya"
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
-            <label className="inline-flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={restockExpense}
                 onChange={(e) => setRestockExpense(e.target.checked)}
-                className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
+                className="rounded border-slate-300 text-teal-700 focus:ring-teal-700"
               />
               Potong dari Modal Peternakan (catat pengeluaran pakan)
             </label>
-            <div className="text-xs font-medium text-stone-800 font-mono-tabular">
+            <div className="text-xs font-medium text-slate-800 font-mono-tabular">
               Total Belanja: {formatRupiah((Number(restockQty) || 0) * (Number(restockPrice) || 0))}
             </div>
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-2 px-4 bg-emerald-700 text-white text-xs font-medium rounded-lg hover:bg-emerald-800 transition-colors flex items-center justify-center gap-1.5"
+              className="w-full py-2 px-4 bg-teal-700 text-white text-xs font-medium rounded-lg hover:bg-teal-800 transition-colors flex items-center justify-center gap-1.5"
             >
               <PackagePlus className="w-4 h-4" />
               Simpan Stok Pakan
             </button>
           </form>
 
-          <div className="lg:col-span-8 bg-white border border-stone-200 rounded-xl overflow-hidden">
+          <div className="lg:col-span-8 bg-white border border-slate-200/90 shadow-xs rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
                     <th className="py-3 px-4 font-medium">Jenis Pakan</th>
                     <th className="py-3 px-4 font-medium text-right">Stok Tersedia</th>
                     <th className="py-3 px-4 font-medium text-right">Harga / Kg</th>
@@ -1632,26 +1632,26 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                     <th className="py-3 px-4 font-medium text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
+                <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                   {forecasts.map((f) => {
                     const stockObj = feedStocks.find((s) => s.feedType === f.feedType);
                     const def = FEED_DEFAULTS[f.feedType];
                     return (
-                      <tr key={f.feedType} className="hover:bg-stone-50/70">
+                      <tr key={f.feedType} className="hover:bg-slate-50/70">
                         <td className="py-3 px-4">
-                          <div className="font-semibold text-stone-900">{f.feedType}</div>
-                          <div className="text-[11px] text-stone-500">{def.proteinNote}</div>
+                          <div className="font-semibold text-slate-900">{f.feedType}</div>
+                          <div className="text-[11px] text-slate-500">{def.proteinNote}</div>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-stone-900 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-slate-900 whitespace-nowrap">
                           {f.stockKg.toFixed(2)} kg
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular text-stone-700 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
                           {formatRupiah(stockObj?.unitPricePerKg ?? def.unitPricePerKg)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular text-stone-600 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono-tabular text-slate-600 whitespace-nowrap">
                           {f.dailyUsageKg > 0 ? `${f.dailyUsageKg.toFixed(2)} kg/hr` : '-'}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular text-stone-800 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono-tabular text-slate-800 whitespace-nowrap">
                           {f.daysRemaining !== null ? `${f.daysRemaining} hari` : '-'}
                         </td>
                         <td
@@ -1660,7 +1660,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                               ? 'text-red-700'
                               : f.status === 'Perlu Restok'
                               ? 'text-amber-700'
-                              : 'text-emerald-700'
+                              : 'text-teal-700'
                           }`}
                         >
                           {f.status}
@@ -1670,7 +1670,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                             type="button"
                             aria-label={`Koreksi stok ${f.feedType}`}
                             onClick={() => openCorrectStockModal(f)}
-                            className="px-2.5 py-1 text-xs border border-stone-300 rounded-md hover:bg-stone-100 text-stone-700 inline-flex items-center gap-1 whitespace-nowrap"
+                            className="px-2.5 py-1 text-xs border border-slate-300 rounded-md hover:bg-slate-100 text-slate-700 inline-flex items-center gap-1 whitespace-nowrap"
                           >
                             <Scale className="w-3 h-3" />
                             Koreksi
@@ -1690,10 +1690,10 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
       <section id="riwayat-pakan" className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-stone-900">
+            <h2 className="text-xl font-bold text-slate-900">
               Riwayat Pemberian Pakan Harian
             </h2>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Tinjau seluruh input pakan di bawah stok gudang; gunakan tombol Edit atau Hapus jika
               ada salah catat agar stok &amp; HPP otomatis disesuaikan.
             </p>
@@ -1704,13 +1704,13 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
               aria-label="Filter tanggal pakan"
               value={historyDateFilter}
               onChange={(e) => setHistoryDateFilter(e.target.value)}
-              className="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
+              className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg font-mono-tabular bg-white"
             />
             <select
               aria-label="Filter kandang pakan"
               value={historyCoopFilter}
               onChange={(e) => setHistoryCoopFilter(e.target.value)}
-              className="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
+              className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
             >
               <option value="ALL">Semua Kandang</option>
               {coops.map((c) => (
@@ -1723,7 +1723,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
               <button
                 type="button"
                 onClick={() => setHistoryDateFilter('')}
-                className="text-xs text-stone-500 hover:text-stone-900 underline"
+                className="text-xs text-slate-500 hover:text-slate-900 underline"
               >
                 Reset
               </button>
@@ -1731,16 +1731,16 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
           </div>
         </div>
 
-        <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
+        <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl overflow-hidden">
           {filteredLogs.length === 0 ? (
-            <div className="p-8 text-center text-sm text-stone-500">
+            <div className="p-8 text-center text-sm text-slate-500">
               Belum ada riwayat pemberian pakan tercatat.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
                     <th className="py-3 px-4 font-medium">Tanggal</th>
                     <th className="py-3 px-4 font-medium">Sesi</th>
                     <th className="py-3 px-4 font-medium">Kandang</th>
@@ -1751,32 +1751,32 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                     <th className="py-3 px-4 font-medium text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
+                <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                   {filteredLogs.map((l) => {
                     const coop = coops.find((c) => c.id === l.coopId);
                     const isWholeIndukan =
                       l.ageGroup === 'Indukan' &&
                       l.notes.toLowerCase().includes('seluruh koloni indukan');
                     return (
-                      <tr key={l.id} className="hover:bg-stone-50/70">
-                        <td className="py-3 px-4 font-mono-tabular text-stone-700 whitespace-nowrap">
+                      <tr key={l.id} className="hover:bg-slate-50/70">
+                        <td className="py-3 px-4 font-mono-tabular text-slate-700 whitespace-nowrap">
                           {l.date}
                         </td>
-                        <td className="py-3 px-4 font-medium text-stone-900">{l.session}</td>
-                        <td className="py-3 px-4 text-stone-700">
+                        <td className="py-3 px-4 font-medium text-slate-900">{l.session}</td>
+                        <td className="py-3 px-4 text-slate-700">
                           {isWholeIndukan
                             ? `Seluruh Koloni Indukan (${indukanCoops.length || 1} kandang)`
                             : coop?.name || '-'}
                         </td>
-                        <td className="py-3 px-4 text-xs text-stone-600">{l.ageGroup}</td>
+                        <td className="py-3 px-4 text-xs text-slate-600">{l.ageGroup}</td>
                         <td className="py-3 px-4">
-                          <div className="font-medium text-stone-900">{l.feedType}</div>
-                          <div className="text-[11px] text-stone-500">{l.containerNote}</div>
+                          <div className="font-medium text-slate-900">{l.feedType}</div>
+                          <div className="text-[11px] text-slate-500">{l.containerNote}</div>
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular whitespace-nowrap">
                           {l.gramsUsed} g
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular text-stone-700 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
                           {formatRupiah(l.cost)}
                         </td>
                         <td className="py-3 px-4 text-right">
@@ -1785,7 +1785,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                               type="button"
                               aria-label={`Edit pakan ${l.date} ${l.session} ${l.feedType}`}
                               onClick={() => openEditLogModal(l)}
-                              className="px-2 py-1 text-xs border border-stone-300 rounded-md hover:bg-stone-100 text-stone-700 inline-flex items-center gap-1 whitespace-nowrap"
+                              className="px-2 py-1 text-xs border border-slate-300 rounded-md hover:bg-slate-100 text-slate-700 inline-flex items-center gap-1 whitespace-nowrap"
                             >
                               <Pencil className="w-3 h-3" />
                               Edit
@@ -1797,7 +1797,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                                 setDeleteLogError(null);
                                 setDeleteLogTarget(l);
                               }}
-                              className="px-2 py-1 text-xs border border-stone-300 rounded-md hover:bg-red-50 text-red-700 inline-flex items-center gap-1 whitespace-nowrap"
+                              className="px-2 py-1 text-xs border border-slate-300 rounded-md hover:bg-red-50 text-red-700 inline-flex items-center gap-1 whitespace-nowrap"
                             >
                               <Trash2 className="w-3 h-3" />
                               Hapus
@@ -1824,13 +1824,13 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
         >
           <form
             onSubmit={handleCorrectStockSubmit}
-            className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4"
+            className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-md w-full p-6 space-y-4"
           >
             <div>
-              <h3 className="text-base font-bold text-stone-900">
+              <h3 className="text-base font-bold text-slate-900">
                 Koreksi Stok {correctStockTarget.feedType}
               </h3>
-              <p className="text-xs text-stone-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Sesuaikan stok fisik gudang jika ada selisih timbang. Koreksi ini tidak mencatat
                 pengeluaran baru di Keuangan.
               </p>
@@ -1840,15 +1840,15 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                 {correctError}
               </div>
             )}
-            <div className="p-3 rounded-lg bg-stone-50 border border-stone-200 flex items-center justify-between text-xs">
-              <span className="text-stone-600">Stok Tercatat Saat Ini</span>
-              <span className="font-mono-tabular font-semibold text-stone-900">
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+              <span className="text-slate-600">Stok Tercatat Saat Ini</span>
+              <span className="font-mono-tabular font-semibold text-slate-900">
                 {correctStockTarget.stockKg.toFixed(2)} kg
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="kor-kg" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="kor-kg" className="block text-xs font-medium text-slate-700 mb-1">
                   Stok Fisik Aktual (kg)
                 </label>
                 <input
@@ -1858,11 +1858,11 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                   step="any"
                   value={correctKg}
                   onChange={(e) => setCorrectKg(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="kor-price" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="kor-price" className="block text-xs font-medium text-slate-700 mb-1">
                   Harga / Kg (Rp)
                 </label>
                 <input
@@ -1871,22 +1871,22 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                   min={0}
                   value={correctPrice}
                   onChange={(e) => setCorrectPrice(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
             </div>
             {(() => {
               const diff = (Number(correctKg) || 0) - correctStockTarget.stockKg;
               return (
-                <div className="text-xs text-stone-600 font-mono-tabular">
+                <div className="text-xs text-slate-600 font-mono-tabular">
                   Selisih Penyesuaian:{' '}
                   <span
                     className={`font-semibold ${
                       diff > 0
-                        ? 'text-emerald-700'
+                        ? 'text-teal-700'
                         : diff < 0
                         ? 'text-amber-700'
-                        : 'text-stone-700'
+                        : 'text-slate-700'
                     }`}
                   >
                     {diff > 0 ? `+${diff.toFixed(2)}` : diff.toFixed(2)} kg
@@ -1898,14 +1898,14 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
               <button
                 type="button"
                 onClick={() => setCorrectStockTarget(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="px-4 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 disabled:opacity-50"
+                className="px-4 py-2 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800 disabled:opacity-50"
               >
                 Simpan Koreksi
               </button>
@@ -1924,11 +1924,11 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
         >
           <form
             onSubmit={handleEditLogSubmit}
-            className="bg-white border border-stone-200 rounded-xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto"
           >
             <div>
-              <h3 className="text-base font-bold text-stone-900">Edit Riwayat Pemberian Pakan</h3>
-              <p className="text-xs text-stone-500 mt-0.5">
+              <h3 className="text-base font-bold text-slate-900">Edit Riwayat Pemberian Pakan</h3>
+              <p className="text-xs text-slate-500 mt-0.5">
                 Perubahan jenis atau takaran pakan otomatis menghitung ulang stok gudang dan HPP
                 ayam di kandang terkait.
               </p>
@@ -1940,7 +1940,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="ed-fd-date" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-fd-date" className="block text-xs font-medium text-slate-700 mb-1">
                   Tanggal
                 </label>
                 <input
@@ -1948,32 +1948,32 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                   type="date"
                   value={editLogDate}
                   onChange={(e) => setEditLogDate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="ed-fd-ses" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-fd-ses" className="block text-xs font-medium text-slate-700 mb-1">
                   Sesi
                 </label>
                 <select
                   id="ed-fd-ses"
                   value={editLogSession}
                   onChange={(e) => setEditLogSession(e.target.value as FeedSession)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   <option value="Pagi">Pagi</option>
                   <option value="Sore">Sore</option>
                 </select>
               </div>
               <div>
-                <label htmlFor="ed-fd-coop" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-fd-coop" className="block text-xs font-medium text-slate-700 mb-1">
                   Kandang
                 </label>
                 <select
                   id="ed-fd-coop"
                   value={editLogCoopId}
                   onChange={(e) => setEditLogCoopId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   {coops.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -1983,14 +1983,14 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                 </select>
               </div>
               <div>
-                <label htmlFor="ed-fd-age" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-fd-age" className="block text-xs font-medium text-slate-700 mb-1">
                   Kelompok Usia
                 </label>
                 <select
                   id="ed-fd-age"
                   value={editLogAgeGroup}
                   onChange={(e) => setEditLogAgeGroup(e.target.value as FeedAgeGroup)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   <option value="0-21">0-21 hari</option>
                   <option value="21-45">21-45 hari</option>
@@ -1999,14 +1999,14 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                 </select>
               </div>
               <div>
-                <label htmlFor="ed-fd-type" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-fd-type" className="block text-xs font-medium text-slate-700 mb-1">
                   Jenis Pakan
                 </label>
                 <select
                   id="ed-fd-type"
                   value={editLogFeedType}
                   onChange={(e) => setEditLogFeedType(e.target.value as FeedType)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   <option value="New Hope 811">New Hope 811</option>
                   <option value="New Hope 623">New Hope 623</option>
@@ -2015,7 +2015,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                 </select>
               </div>
               <div>
-                <label htmlFor="ed-fd-grams" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ed-fd-grams" className="block text-xs font-medium text-slate-700 mb-1">
                   Takaran (gram)
                 </label>
                 <input
@@ -2033,12 +2033,12 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                       );
                     }
                   }}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
             </div>
             <div>
-              <label htmlFor="ed-fd-cont" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="ed-fd-cont" className="block text-xs font-medium text-slate-700 mb-1">
                 Keterangan Wadah
               </label>
               <input
@@ -2046,11 +2046,11 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                 type="text"
                 value={editLogContainer}
                 onChange={(e) => setEditLogContainer(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
             <div>
-              <label htmlFor="ed-fd-notes" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="ed-fd-notes" className="block text-xs font-medium text-slate-700 mb-1">
                 Catatan
               </label>
               <input
@@ -2058,7 +2058,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                 type="text"
                 value={editLogNotes}
                 onChange={(e) => setEditLogNotes(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
             {(() => {
@@ -2066,9 +2066,9 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
               const price = st?.unitPricePerKg ?? FEED_DEFAULTS[editLogFeedType].unitPricePerKg;
               const estCost = Math.round(((Number(editLogGrams) || 0) / 1000) * price);
               return (
-                <div className="p-3 rounded-lg bg-stone-50 border border-stone-200 flex items-center justify-between text-xs">
-                  <span className="text-stone-600">Biaya Baru (Alokasi HPP)</span>
-                  <span className="font-mono-tabular font-semibold text-emerald-800">
+                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                  <span className="text-slate-600">Biaya Baru (Alokasi HPP)</span>
+                  <span className="font-mono-tabular font-semibold text-teal-800">
                     {formatRupiah(estCost)}
                   </span>
                 </div>
@@ -2078,14 +2078,14 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
               <button
                 type="button"
                 onClick={() => setEditLogTarget(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="px-4 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 disabled:opacity-50"
+                className="px-4 py-2 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800 disabled:opacity-50"
               >
                 Simpan &amp; Hitung Ulang
               </button>
@@ -2102,16 +2102,16 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
           aria-label="Hapus Riwayat Pakan"
           className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
         >
-          <div className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4">
-            <h3 className="text-base font-bold text-stone-900">Hapus Riwayat Pakan?</h3>
+          <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-md w-full p-6 space-y-4">
+            <h3 className="text-base font-bold text-slate-900">Hapus Riwayat Pakan?</h3>
             {deleteLogError && (
               <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
                 {deleteLogError}
               </div>
             )}
-            <p className="text-xs text-stone-600 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed">
               Catatan pemberian pakan{' '}
-              <span className="font-semibold text-stone-900">
+              <span className="font-semibold text-slate-900">
                 {deleteLogTarget.feedType} ({deleteLogTarget.gramsUsed} g)
               </span>{' '}
               pada <span className="font-mono-tabular">{deleteLogTarget.date}</span> ({deleteLogTarget.session}) akan dihapus.
@@ -2127,7 +2127,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
               <button
                 type="button"
                 onClick={() => setDeleteLogTarget(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>

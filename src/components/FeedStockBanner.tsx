@@ -14,7 +14,7 @@ export const FeedStockBanner: React.FC<FeedStockBannerProps> = ({
   return (
     <section
       aria-label="Monitor Stok Gudang Pakan"
-      className="bg-white border-b border-stone-200 px-4 sm:px-6 lg:px-8 py-3"
+      className="bg-white border-b border-slate-200/90 px-4 sm:px-6 lg:px-8 py-3"
     >
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
@@ -25,13 +25,13 @@ export const FeedStockBanner: React.FC<FeedStockBannerProps> = ({
             return (
               <div
                 key={item.feedType}
-                className="flex flex-col justify-between gap-1 px-3 py-2 rounded-lg border border-stone-200 bg-[#FAF9F6]"
+                className="flex flex-col justify-between gap-1 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50/80"
               >
-                <div className="text-xs font-semibold text-stone-800">
+                <div className="text-xs font-semibold text-slate-800">
                   {item.feedType}
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1 text-[11px] text-stone-500 min-w-0">
+                  <div className="flex items-center gap-1 text-[11px] text-slate-500 min-w-0">
                     {isOut || isLow ? (
                       <AlertTriangle
                         className={`w-3.5 h-3.5 shrink-0 ${
@@ -39,7 +39,7 @@ export const FeedStockBanner: React.FC<FeedStockBannerProps> = ({
                         }`}
                       />
                     ) : (
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
                     )}
                     <span
                       className={`font-medium whitespace-nowrap ${
@@ -61,7 +61,7 @@ export const FeedStockBanner: React.FC<FeedStockBannerProps> = ({
                         : '0 hr'}
                     </span>
                   </div>
-                  <div className="font-mono-tabular text-xs sm:text-sm font-semibold text-stone-900 whitespace-nowrap shrink-0">
+                  <div className="font-mono-tabular text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap shrink-0">
                     {item.stockKg.toFixed(1)} kg
                   </div>
                 </div>
@@ -73,7 +73,7 @@ export const FeedStockBanner: React.FC<FeedStockBannerProps> = ({
         <button
           type="button"
           onClick={onQuickRestock}
-          className="px-3.5 py-2 text-xs font-medium bg-stone-900 text-white rounded-lg hover:bg-stone-800 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+          className="px-3.5 py-2 text-xs font-medium bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
         >
           <PackagePlus className="w-3.5 h-3.5" />
           Restok Pakan

@@ -35,16 +35,16 @@ export class ErrorBoundary extends Component<Props, State> {
         // non-JSON error
       }
       return (
-        <div className="min-h-screen bg-[#F8F7F4] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white border border-stone-200 rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-bold text-stone-900">
+        <div className="min-h-screen bg-[#F4F6F9] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-white border border-slate-200 shadow-xs rounded-xl p-6 space-y-4">
+            <h2 className="text-lg font-bold text-slate-900">
               Terjadi Gangguan pada Aplikasi
             </h2>
-            <p className="text-sm text-stone-600 break-words">{friendly}</p>
+            <p className="text-sm text-slate-600 break-words">{friendly}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2 text-sm font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 transition-colors"
+              className="px-4 py-2 text-sm font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800 transition-colors"
             >
               Muat Ulang Halaman
             </button>

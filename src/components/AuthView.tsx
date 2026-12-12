@@ -241,26 +241,26 @@ export const AuthView: React.FC<AuthViewProps> = ({
   const activeError = errorMsg || authError;
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] flex items-center justify-center p-4 md:p-8">
-      <div className="max-w-5xl w-full bg-white border border-stone-200 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+    <div className="min-h-screen bg-[#F4F6F9] flex items-center justify-center p-4 md:p-8">
+      <div className="max-w-5xl w-full bg-white border border-slate-200/90 shadow-sm rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
         <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-8">
-              <span className="font-display text-xl font-bold tracking-tight text-stone-900">
+              <span className="font-display text-xl font-bold tracking-tight text-slate-900">
                 TernakKampung
               </span>
-              <span className="text-xs text-stone-500">Buku Ternak Digital</span>
+              <span className="text-xs text-slate-500">Buku Ternak Digital</span>
             </div>
 
             {pendingVerificationUser ? (
               <div className="space-y-5">
                 <div>
-                  <h1 className="text-2xl font-bold text-stone-900">
+                  <h1 className="text-2xl font-bold text-slate-900">
                     Verifikasi Gmail Anda
                   </h1>
-                  <p className="text-sm text-stone-600 mt-2">
+                  <p className="text-sm text-slate-600 mt-2">
                     Kami telah mengirim tautan verifikasi ke{' '}
-                    <span className="font-semibold text-stone-900">
+                    <span className="font-semibold text-slate-900">
                       {pendingVerificationUser.email}
                     </span>
                     . Buka Gmail Anda, klik tautan verifikasi, lalu tekan tombol di bawah.
@@ -268,7 +268,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 </div>
 
                 {infoMsg && (
-                  <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+                  <div className="p-3 rounded-lg bg-teal-50 border border-teal-200 text-xs text-teal-900">
                     {infoMsg}
                   </div>
                 )}
@@ -283,7 +283,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={onRefreshVerification}
-                    className="w-full py-2.5 px-4 bg-emerald-700 text-white text-sm font-medium rounded-lg hover:bg-emerald-800 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full py-2.5 px-4 bg-teal-700 text-white text-sm font-medium rounded-lg hover:bg-teal-800 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <RefreshCw className="w-4 h-4" />
                     Saya Sudah Verifikasi (Lanjutkan)
@@ -292,14 +292,14 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={handleResendVerification}
-                    className="w-full py-2.5 px-4 bg-white border border-stone-300 text-stone-700 text-sm font-medium rounded-lg hover:bg-stone-50 transition-colors"
+                    className="w-full py-2.5 px-4 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors"
                   >
                     Kirim Ulang Email Verifikasi
                   </button>
                   <button
                     type="button"
                     onClick={() => logoutFarmUser()}
-                    className="w-full py-2 text-xs text-stone-500 hover:text-stone-800"
+                    className="w-full py-2 text-xs text-slate-500 hover:text-slate-800"
                   >
                     Ganti Akun / Keluar
                   </button>
@@ -308,10 +308,10 @@ export const AuthView: React.FC<AuthViewProps> = ({
             ) : needsFarmNameSetup ? (
               <form onSubmit={handleCompleteSetup} className="space-y-5">
                 <div>
-                  <h1 className="text-2xl font-bold text-stone-900">
+                  <h1 className="text-2xl font-bold text-slate-900">
                     Lengkapi Nama Peternakan
                   </h1>
-                  <p className="text-sm text-stone-600 mt-1">
+                  <p className="text-sm text-slate-600 mt-1">
                     Masuk sebagai <span className="font-medium">{needsFarmNameSetup.email}</span>.
                     Semua data awal peternakan Anda dimulai dari nol (kosong).
                   </p>
@@ -326,7 +326,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 <div>
                   <label
                     htmlFor="setup-farm-name"
-                    className="block text-sm font-medium text-stone-700 mb-1.5"
+                    className="block text-sm font-medium text-slate-700 mb-1.5"
                   >
                     Nama Peternakan
                   </label>
@@ -337,7 +337,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     value={setupFarmName}
                     onChange={(e) => setSetupFarmName(e.target.value)}
                     placeholder="Contoh: Berkah Kampung Farm"
-                    className="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-700"
                   />
                 </div>
 
@@ -345,14 +345,14 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="flex-1 py-2.5 px-4 bg-emerald-700 text-white text-sm font-medium rounded-lg hover:bg-emerald-800 transition-colors disabled:opacity-50"
+                    className="flex-1 py-2.5 px-4 bg-teal-700 text-white text-sm font-medium rounded-lg hover:bg-teal-800 transition-colors disabled:opacity-50"
                   >
                     Mulai Kelola Peternakan
                   </button>
                   <button
                     type="button"
                     onClick={() => logoutFarmUser()}
-                    className="py-2.5 px-4 border border-stone-300 text-stone-700 text-sm rounded-lg hover:bg-stone-50"
+                    className="py-2.5 px-4 border border-slate-300 text-slate-700 text-sm rounded-lg hover:bg-slate-50"
                   >
                     Keluar
                   </button>
@@ -360,11 +360,11 @@ export const AuthView: React.FC<AuthViewProps> = ({
               </form>
             ) : (
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 leading-tight">
+                <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
                   Masuk ke Peternakan Ayam Kampung
                 </h1>
-                <p className="text-sm text-stone-600 mt-2">
-                  Gunakan akun Gmail Anda (misalnya <span className="font-medium text-stone-800">andhikawepe30@gmail.com</span>) untuk membuka data kandang, populasi, telur, pakan, dan keuangan.
+                <p className="text-sm text-slate-600 mt-2">
+                  Gunakan akun Gmail Anda (misalnya <span className="font-medium text-slate-800">andhikawepe30@gmail.com</span>) untuk membuka data kandang, populasi, telur, pakan, dan keuangan.
                 </p>
 
                 {/* Primary Google Login (Account Chooser Enabled) */}
@@ -373,7 +373,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={handleGoogleLogin}
-                    className="w-full py-2.5 px-4 bg-white border-2 border-stone-900 rounded-lg hover:bg-stone-50 transition-colors flex items-center justify-center gap-3 text-sm font-semibold text-stone-900 disabled:opacity-50"
+                    className="w-full py-2.5 px-4 bg-white border-2 border-slate-900 rounded-lg hover:bg-slate-50 transition-colors flex items-center justify-center gap-3 text-sm font-semibold text-slate-900 disabled:opacity-50"
                   >
                     <svg className="w-4 h-4 shrink-0" viewBox="0 0 48 48" aria-hidden="true">
                       <path
@@ -395,18 +395,18 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     </svg>
                     <span>Masuk dengan Google (Pilih Akun Gmail)</span>
                   </button>
-                  <p className="text-[11px] text-stone-500 text-center">
+                  <p className="text-[11px] text-slate-500 text-center">
                     Disarankan: pilih langsung akun Gmail Anda dari daftar akun Google tanpa kata sandi.
                   </p>
                 </div>
 
                 <div className="my-5 flex items-center gap-3">
-                  <div className="h-px bg-stone-200 flex-1" />
-                  <span className="text-xs text-stone-400">atau via Email &amp; Password</span>
-                  <div className="h-px bg-stone-200 flex-1" />
+                  <div className="h-px bg-slate-200 flex-1" />
+                  <span className="text-xs text-slate-400">atau via Email &amp; Password</span>
+                  <div className="h-px bg-slate-200 flex-1" />
                 </div>
 
-                <div className="flex items-center gap-1 p-1 bg-stone-100 rounded-lg">
+                <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
                   <button
                     type="button"
                     onClick={() => {
@@ -416,8 +416,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     }}
                     className={`flex-1 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                       mode === 'login'
-                        ? 'bg-white text-stone-900 shadow-sm'
-                        : 'text-stone-600 hover:text-stone-900'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     Masuk Akun
@@ -431,8 +431,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     }}
                     className={`flex-1 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                       mode === 'register'
-                        ? 'bg-white text-stone-900 shadow-sm'
-                        : 'text-stone-600 hover:text-stone-900'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     Daftar Peternakan Baru
@@ -440,7 +440,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 </div>
 
                 {infoMsg && (
-                  <div className="mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+                  <div className="mt-4 p-3 rounded-lg bg-teal-50 border border-teal-200 text-xs text-teal-900">
                     {infoMsg}
                   </div>
                 )}
@@ -449,7 +449,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   <div className="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 space-y-2">
                     <p>{activeError}</p>
                     {showConsoleGuide && (
-                      <ol className="list-decimal list-inside space-y-1 text-stone-700 pt-1">
+                      <ol className="list-decimal list-inside space-y-1 text-slate-700 pt-1">
                         <li>Gunakan tombol <strong>Masuk dengan Google (Pilih Akun Gmail)</strong> di atas (aktif otomatis).</li>
                         <li>Atau buka Firebase Console &rarr; Authentication &rarr; Sign-in method, lalu aktifkan provider <strong>Email/Password</strong>.</li>
                       </ol>
@@ -461,12 +461,12 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   <div>
                     <label
                       htmlFor="auth-email"
-                      className="block text-xs font-medium text-stone-700 mb-1"
+                      className="block text-xs font-medium text-slate-700 mb-1"
                     >
                       Alamat Gmail
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
+                      <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                       <input
                         id="auth-email"
                         type="email"
@@ -474,14 +474,14 @@ export const AuthView: React.FC<AuthViewProps> = ({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="contoh: andhikawepe30@gmail.com"
-                        className="w-full pl-9 pr-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                        className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-700"
                       />
                     </div>
                     {missingGmailDotCom && (
                       <button
                         type="button"
                         onClick={() => setEmail(`${email.trim()}.com`)}
-                        className="mt-1 text-[11px] text-emerald-700 hover:underline font-medium"
+                        className="mt-1 text-[11px] text-teal-700 hover:underline font-medium"
                       >
                         Lengkapi menjadi {email.trim()}.com
                       </button>
@@ -492,12 +492,12 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     <div>
                       <label
                         htmlFor="auth-farm-name"
-                        className="block text-xs font-medium text-stone-700 mb-1"
+                        className="block text-xs font-medium text-slate-700 mb-1"
                       >
                         Nama Peternakan
                       </label>
                       <div className="relative">
-                        <Warehouse className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
+                        <Warehouse className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                         <input
                           id="auth-farm-name"
                           type="text"
@@ -505,7 +505,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                           value={farmName}
                           onChange={(e) => setFarmName(e.target.value)}
                           placeholder="Contoh: Peternakan Makmur Desa"
-                          className="w-full pl-9 pr-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                          className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-700"
                         />
                       </div>
                     </div>
@@ -515,7 +515,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     <div className="flex items-center justify-between mb-1">
                       <label
                         htmlFor="auth-password"
-                        className="block text-xs font-medium text-stone-700"
+                        className="block text-xs font-medium text-slate-700"
                       >
                         Password
                       </label>
@@ -523,14 +523,14 @@ export const AuthView: React.FC<AuthViewProps> = ({
                         <button
                           type="button"
                           onClick={handlePasswordReset}
-                          className="text-[11px] text-stone-500 hover:text-emerald-700"
+                          className="text-[11px] text-slate-500 hover:text-teal-700"
                         >
                           Lupa password?
                         </button>
                       )}
                     </div>
                     <div className="relative">
-                      <KeyRound className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
+                      <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                       <input
                         id="auth-password"
                         type={showPassword ? 'text' : 'password'}
@@ -539,13 +539,13 @@ export const AuthView: React.FC<AuthViewProps> = ({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Minimal 6 karakter"
-                        className="w-full pl-9 pr-10 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                        className="w-full pl-9 pr-10 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-700"
                       />
                       <button
                         type="button"
                         aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
                         onClick={() => setShowPassword((v) => !v)}
-                        className="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-700"
+                        className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700"
                       >
                         {showPassword ? (
                           <EyeOff className="w-4 h-4" />
@@ -559,7 +559,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="w-full py-2.5 px-4 bg-emerald-700 text-white text-sm font-medium rounded-lg hover:bg-emerald-800 transition-colors disabled:opacity-50"
+                    className="w-full py-2.5 px-4 bg-teal-700 text-white text-sm font-medium rounded-lg hover:bg-teal-800 transition-colors disabled:opacity-50"
                   >
                     {busy
                       ? 'Memproses...'
@@ -572,7 +572,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 <div className="mt-4 text-center">
                   <a
                     href="/?autostart=1&preset=andhikawepe30"
-                    className="text-xs text-stone-500 hover:text-emerald-700 underline underline-offset-2"
+                    className="text-xs text-slate-500 hover:text-teal-700 underline underline-offset-2"
                   >
                     Buka Pratinjau Data andhikawepe30@gmail.com (Tanpa Login)
                   </a>
@@ -581,28 +581,28 @@ export const AuthView: React.FC<AuthViewProps> = ({
             )}
           </div>
 
-          <p className="text-xs text-stone-400 mt-8">
+          <p className="text-xs text-slate-400 mt-8">
             Mendukung ekspor/impor Excel (.xls) dan laporan bulanan PDF ke folder Google Drive.
           </p>
         </div>
 
-        <div className="lg:col-span-6 relative min-h-[280px] bg-stone-900">
+        <div className="lg:col-span-6 relative min-h-[300px] bg-slate-900">
           <img
-            src="/src/assets/images/auth_farm_hero_1796814045506.jpg"
-            alt="Peternakan ayam kampung tradisional modern"
+            src="/src/assets/images/modern_kampung_farm_login_1797064544718.jpg"
+            alt="Peternakan ayam kampung modern dengan kandang tertata dan ayam kampung di area hijau"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent flex flex-col justify-end p-8 text-white">
-            <p className="text-xs font-medium text-emerald-300">
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent flex flex-col justify-end p-8 text-white">
+            <p className="text-xs font-medium text-teal-300">
               DOC · Pembesaran · Umbaran · Panen 100 Hari · Indukan
             </p>
             <h2 className="text-xl font-bold mt-1">
               Pantau Populasi, Penetasan, Pakan, dan HPP/BEP dalam Satu Tempat
             </h2>
-            <p className="text-xs text-stone-200 mt-2 leading-relaxed">
-              Cocok untuk peternak di desa maupun skala komersial: catat panen telur, mesin tetas
-              100 butir, takaran pakan pagi/sore, stok gudang otomatis, hingga modal &amp; penjualan.
+            <p className="text-xs text-slate-200 mt-2 leading-relaxed">
+              Sistem manajemen modern untuk peternakan ayam kampung: catat panen telur, mesin tetas
+              100 butir, standar pakan per usia, stok gudang otomatis, hingga modal &amp; penjualan.
             </p>
           </div>
         </div>

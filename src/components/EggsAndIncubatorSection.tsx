@@ -394,10 +394,10 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
       {/* 1. Data Panen Telur Harian */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold text-stone-900">
+          <h2 className="text-xl font-bold text-slate-900">
             Data Panen Telur Kandang Indukan
           </h2>
-          <p className="text-xs text-stone-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Catat panen telur harian beserta penyusutan (pecah, dimakan tikus, telur jelek), lalu
             transfer telur layak ke Mesin Tetas.
           </p>
@@ -406,9 +406,9 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={handleEggSubmit}
-            className="lg:col-span-4 bg-white border border-stone-200 rounded-xl p-5 space-y-3.5"
+            className="lg:col-span-4 bg-white border border-slate-200/90 shadow-xs rounded-xl p-5 space-y-3.5"
           >
-            <h3 className="text-sm font-bold text-stone-900">Catat Panen Telur Harian</h3>
+            <h3 className="text-sm font-bold text-slate-900">Catat Panen Telur Harian</h3>
             {eggError && (
               <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
                 {eggError}
@@ -416,7 +416,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
             )}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="eg-date" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="eg-date" className="block text-xs font-medium text-slate-700 mb-1">
                   Tanggal Panen
                 </label>
                 <input
@@ -424,18 +424,18 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   type="date"
                   value={eggDate}
                   onChange={(e) => setEggDate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="eg-breed" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="eg-breed" className="block text-xs font-medium text-slate-700 mb-1">
                   Galur / Jenis
                 </label>
                 <select
                   id="eg-breed"
                   value={eggBreed}
                   onChange={(e) => setEggBreed(e.target.value as EggBreedType)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   {BREEDS.map((b) => (
                     <option key={b.name} value={b.name}>
@@ -447,14 +447,14 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
               </div>
             </div>
             <div>
-              <label htmlFor="eg-coop" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="eg-coop" className="block text-xs font-medium text-slate-700 mb-1">
                 Kandang Indukan
               </label>
               <select
                 id="eg-coop"
                 value={selectedEggCoopId}
                 onChange={(e) => setEggCoopId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
               >
                 {indukanCoops.length === 0 && coops.length === 0 ? (
                   <option value="">-- Belum ada Kandang Indukan --</option>
@@ -469,7 +469,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="eg-total" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="eg-total" className="block text-xs font-medium text-slate-700 mb-1">
                   Total Dipanen (butir)
                 </label>
                 <input
@@ -478,11 +478,11 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   min={1}
                   value={eggTotal}
                   onChange={(e) => setEggTotal(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="eg-broken" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="eg-broken" className="block text-xs font-medium text-slate-700 mb-1">
                   Pecah Saat Panen
                 </label>
                 <input
@@ -491,11 +491,11 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   min={0}
                   value={eggBroken}
                   onChange={(e) => setEggBroken(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="eg-rat" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="eg-rat" className="block text-xs font-medium text-slate-700 mb-1">
                   Dimakan Tikus
                 </label>
                 <input
@@ -504,11 +504,11 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   min={0}
                   value={eggRat}
                   onChange={(e) => setEggRat(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="eg-bad" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="eg-bad" className="block text-xs font-medium text-slate-700 mb-1">
                   Telur Jelek / Retak
                 </label>
                 <input
@@ -517,12 +517,12 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   min={0}
                   value={eggBad}
                   onChange={(e) => setEggBad(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
             </div>
             <div>
-              <label htmlFor="eg-notes" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="eg-notes" className="block text-xs font-medium text-slate-700 mb-1">
                 Catatan (opsional)
               </label>
               <input
@@ -531,29 +531,29 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                 value={eggNotes}
                 onChange={(e) => setEggNotes(e.target.value)}
                 placeholder="Contoh: Panen pagi dan sore"
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-2 px-4 bg-emerald-700 text-white text-xs font-medium rounded-lg hover:bg-emerald-800 transition-colors flex items-center justify-center gap-1.5"
+              className="w-full py-2 px-4 bg-teal-700 text-white text-xs font-medium rounded-lg hover:bg-teal-800 transition-colors flex items-center justify-center gap-1.5"
             >
               <Egg className="w-4 h-4" />
               Simpan Panen Telur
             </button>
           </form>
 
-          <div className="lg:col-span-8 bg-white border border-stone-200 rounded-xl overflow-hidden">
+          <div className="lg:col-span-8 bg-white border border-slate-200/90 shadow-xs rounded-xl overflow-hidden">
             {eggLogs.length === 0 ? (
-              <div className="p-8 text-center text-sm text-stone-500">
+              <div className="p-8 text-center text-sm text-slate-500">
                 Belum ada catatan panen telur.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+                    <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
                       <th className="py-3 px-4 font-medium">Tgl Panen</th>
                       <th className="py-3 px-4 font-medium">Kandang &amp; Galur</th>
                       <th className="py-3 px-4 font-medium text-right">Panen</th>
@@ -563,21 +563,21 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                       <th className="py-3 px-4 font-medium text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
+                  <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                     {eggLogs.map((log) => {
                       const coop = coops.find((c) => c.id === log.coopId);
                       const avail = getEggAvailableCount(log);
                       const lost = log.damagedBroken + log.eatenByRat + log.badQuality;
                       return (
-                        <tr key={log.id} className="hover:bg-stone-50/70">
-                          <td className="py-3 px-4 font-mono-tabular text-stone-700 whitespace-nowrap">
+                        <tr key={log.id} className="hover:bg-slate-50/70">
+                          <td className="py-3 px-4 font-mono-tabular text-slate-700 whitespace-nowrap">
                             {log.harvestDate}
                           </td>
                           <td className="py-3 px-4">
-                            <div className="font-medium text-stone-900">
+                            <div className="font-medium text-slate-900">
                               {coop?.name || 'Kandang'}
                             </div>
-                            <div className="text-xs text-stone-500">{log.breed}</div>
+                            <div className="text-xs text-slate-500">{log.breed}</div>
                           </td>
                           <td className="py-3 px-4 text-right font-mono-tabular">
                             {log.totalCollected}
@@ -585,10 +585,10 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                           <td className="py-3 px-4 text-right font-mono-tabular text-red-700">
                             {lost} ({log.damagedBroken}/{log.eatenByRat}/{log.badQuality})
                           </td>
-                          <td className="py-3 px-4 text-right font-mono-tabular text-stone-700">
+                          <td className="py-3 px-4 text-right font-mono-tabular text-slate-700">
                             {log.transferredToIncubator}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono-tabular font-bold text-emerald-700">
+                          <td className="py-3 px-4 text-right font-mono-tabular font-bold text-teal-700">
                             {avail}
                           </td>
                           <td className="py-3 px-4 text-right">
@@ -604,7 +604,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                                 setTransitBad('0');
                                 setTransferError(null);
                               }}
-                              className="px-2.5 py-1 text-xs font-medium bg-stone-900 text-white rounded-md hover:bg-stone-800 disabled:opacity-40 inline-flex items-center gap-1 whitespace-nowrap"
+                              className="px-2.5 py-1 text-xs font-medium bg-slate-900 text-white rounded-md hover:bg-slate-800 disabled:opacity-40 inline-flex items-center gap-1 whitespace-nowrap"
                             >
                               <Send className="w-3 h-3" />
                               Ke Mesin Tetas
@@ -625,10 +625,10 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
       <section className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-stone-900">
+            <h2 className="text-xl font-bold text-slate-900">
               Mesin Penetas Telur (Kapasitas 100 Telur)
             </h2>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Pantau telur infertil, pecah, dan masukkan DOC yang menetas secara bertahap ke
               Kandang DOC dengan tanggal menetas masing-masing.
             </p>
@@ -641,7 +641,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
               value={incName}
               onChange={(e) => setIncName(e.target.value)}
               placeholder="Nama mesin (mis. Mesin Tetas 1)"
-              className="w-full sm:w-56 px-3 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
+              className="w-full sm:w-56 px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
             />
             <input
               type="number"
@@ -649,12 +649,12 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
               min={1}
               value={incCapacity}
               onChange={(e) => setIncCapacity(e.target.value)}
-              className="w-20 px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
+              className="w-20 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg font-mono-tabular bg-white"
             />
             <button
               type="submit"
               disabled={busy}
-              className="px-3 py-1.5 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 inline-flex items-center gap-1 whitespace-nowrap"
+              className="px-3 py-1.5 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800 inline-flex items-center gap-1 whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               Tambah Mesin
@@ -670,7 +670,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
 
         {/* Unit Cards */}
         {incubators.length === 0 ? (
-          <div className="bg-white border border-stone-200 rounded-xl p-6 text-center text-sm text-stone-500">
+          <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-6 text-center text-sm text-slate-500">
             Belum ada unit mesin tetas. Tambahkan &ldquo;Mesin Tetas 1&rdquo; kapasitas 100 butir
             di kanan atas.
           </div>
@@ -682,21 +682,21 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
               return (
                 <div
                   key={inc.id}
-                  className="bg-white border border-stone-200 rounded-xl p-4 space-y-2.5"
+                  className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-4 space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-stone-900">{inc.name}</span>
-                    <span className="font-mono-tabular text-xs font-semibold text-stone-700">
+                    <span className="text-sm font-bold text-slate-900">{inc.name}</span>
+                    <span className="font-mono-tabular text-xs font-semibold text-slate-700">
                       {occ} / {inc.capacity} telur
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-emerald-700 transition-all"
+                      className="h-full bg-teal-700 transition-all"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="text-xs text-stone-500">
+                  <div className="text-xs text-slate-500">
                     Sisa ruang: {Math.max(0, inc.capacity - occ)} butir
                   </div>
                 </div>
@@ -718,7 +718,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   key={g.periodKey}
                   className="bg-white/90 border border-amber-200 rounded-lg px-3 py-2 text-xs"
                 >
-                  <div className="font-semibold text-stone-900">
+                  <div className="font-semibold text-slate-900">
                     {g.incubatorName} · Masuk {g.entryDate}
                   </div>
                   <div className="text-amber-800 font-medium mt-0.5">
@@ -731,16 +731,16 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
         )}
 
         {/* Batch Dalam Mesin Tetas (Disatukan per Periode Masuk) */}
-        <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
+        <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl overflow-hidden">
           {periodGroups.length === 0 ? (
-            <div className="p-8 text-center text-sm text-stone-500">
+            <div className="p-8 text-center text-sm text-slate-500">
               Belum ada batch telur masuk ke mesin penetas.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
                     <th className="py-3 px-4 font-medium">Periode Masuk &amp; Rincian Galur</th>
                     <th className="py-3 px-4 font-medium">Est. Menetas &amp; Downtime</th>
                     <th className="py-3 px-4 font-medium text-right">Total Masuk</th>
@@ -750,7 +750,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                     <th className="py-3 px-4 font-medium text-right">Aksi per Galur</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
+                <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                   {periodGroups.map((group) => {
                     const cd = group.countdown;
                     const isUrgent =
@@ -761,16 +761,16 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                     const isMid = group.status === 'aktif' && cd.statusLevel === 'siapkan_doc';
 
                     return (
-                      <tr key={group.periodKey} className="hover:bg-stone-50/70 align-top">
+                      <tr key={group.periodKey} className="hover:bg-slate-50/70 align-top">
                         <td className="py-3 px-4">
-                          <div className="font-semibold text-stone-900">
+                          <div className="font-semibold text-slate-900">
                             {group.incubatorName} · Periode {group.entryDate}
                           </div>
                           <div className="flex flex-wrap gap-1.5 mt-1">
                             {group.breedBreakdown.map((br) => (
                               <span
                                 key={br.breed}
-                                className="text-[11px] font-medium px-2 py-0.5 rounded bg-stone-100 text-stone-700"
+                                className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700"
                               >
                                 {br.totalEggs} {br.breed}
                                 {br.remainingEggs !== br.totalEggs
@@ -780,14 +780,14 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                             ))}
                           </div>
                           {group.status === 'selesai' && (
-                            <div className="mt-1.5 space-y-1 text-[11px] text-stone-600">
-                              <div className="font-medium text-stone-700">
+                            <div className="mt-1.5 space-y-1 text-[11px] text-slate-600">
+                              <div className="font-medium text-slate-700">
                                 {group.failedHatchCount > 0 ? (
                                   <span className="text-red-700">
                                     {group.failedHatchCount} btr gagal menetas
                                   </span>
                                 ) : (
-                                  <span className="text-emerald-700">
+                                  <span className="text-teal-700">
                                     Semua telur tuntas dievaluasi
                                   </span>
                                 )}
@@ -800,7 +800,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                                 )}
                               </div>
                               {group.completionNotes.map((n, idx) => (
-                                <div key={idx} className="text-stone-500 italic">
+                                <div key={idx} className="text-slate-500 italic">
                                   Catatan: {n}
                                 </div>
                               ))}
@@ -808,11 +808,11 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                           )}
                         </td>
                         <td className="py-3 px-4 min-w-[220px]">
-                          <div className="font-mono-tabular text-xs font-semibold text-stone-900">
+                          <div className="font-mono-tabular text-xs font-semibold text-slate-900">
                             {cd.estimatedHatchDate}
                           </div>
                           {group.status === 'selesai' ? (
-                            <div className="text-[11px] font-medium text-stone-600 mt-0.5">
+                            <div className="text-[11px] font-medium text-slate-600 mt-0.5">
                               Periode selesai
                             </div>
                           ) : (
@@ -822,18 +822,18 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                                   ? 'text-red-700'
                                   : isMid
                                   ? 'text-amber-700'
-                                  : 'text-emerald-700'
+                                  : 'text-teal-700'
                               }`}
                             >
                               {cd.label}
                             </div>
                           )}
                           <div className="mt-2 space-y-1 max-w-[240px]">
-                            <div className="flex items-center justify-between text-[11px] font-mono-tabular text-stone-600">
+                            <div className="flex items-center justify-between text-[11px] font-mono-tabular text-slate-600">
                               <span>Periode tetas: Hari {cd.progressDays} / 21</span>
                               <span
                                 className={`font-semibold ${
-                                  cd.progressPercent >= 100 ? 'text-amber-700' : 'text-stone-800'
+                                  cd.progressPercent >= 100 ? 'text-amber-700' : 'text-slate-800'
                                 }`}
                               >
                                 {cd.progressPercent}%
@@ -845,7 +845,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                               aria-valuenow={cd.progressPercent}
                               aria-valuemin={0}
                               aria-valuemax={100}
-                              className="w-full h-2 bg-stone-200/80 rounded-full overflow-hidden"
+                              className="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden"
                             >
                               <div
                                 className={`h-full transition-all rounded-full ${
@@ -853,14 +853,14 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                                     ? 'bg-amber-600'
                                     : isUrgent
                                     ? 'bg-amber-600'
-                                    : 'bg-emerald-700'
+                                    : 'bg-teal-700'
                                 }`}
                                 style={{ width: `${cd.progressPercent}%` }}
                               />
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-stone-900">
+                        <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-slate-900">
                           {group.totalEggs} btr
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular text-amber-700">
@@ -873,10 +873,10 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                             </div>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-700">
+                        <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-teal-700">
                           {group.hatchedTotal}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular font-bold text-stone-900">
+                        <td className="py-3 px-4 text-right font-mono-tabular font-bold text-slate-900">
                           {group.remainingEggs} ({group.status})
                         </td>
                         <td className="py-3 px-4 text-right">
@@ -886,7 +886,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                               return (
                                 <div key={b.id} className="inline-flex items-center gap-1">
                                   {group.batches.length > 1 && (
-                                    <span className="text-[11px] text-stone-500 mr-1">
+                                    <span className="text-[11px] text-slate-500 mr-1">
                                       {b.breed} ({rem}):
                                     </span>
                                   )}
@@ -899,7 +899,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                                       setAddInfertile('0');
                                       setAddCracked('0');
                                     }}
-                                    className="px-2 py-1 text-[11px] border border-stone-300 rounded-md hover:bg-stone-100 text-stone-700 disabled:opacity-40 whitespace-nowrap"
+                                    className="px-2 py-1 text-[11px] border border-slate-300 rounded-md hover:bg-slate-100 text-slate-700 disabled:opacity-40 whitespace-nowrap"
                                   >
                                     Infertil/Pecah
                                   </button>
@@ -929,7 +929,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                                         b.breed === 'Campuran' ? 'Sengkuni 1' : b.breed
                                       );
                                     }}
-                                    className="px-2 py-1 text-[11px] font-medium bg-emerald-700 text-white rounded-md hover:bg-emerald-800 disabled:opacity-40 inline-flex items-center gap-1 whitespace-nowrap"
+                                    className="px-2 py-1 text-[11px] font-medium bg-teal-700 text-white rounded-md hover:bg-teal-800 disabled:opacity-40 inline-flex items-center gap-1 whitespace-nowrap"
                                   >
                                     <Sparkles className="w-3 h-3" />
                                     Panen DOC
@@ -945,7 +945,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                                   setFinishNote('');
                                   setFinishingPeriod(group);
                                 }}
-                                className="mt-1 px-2.5 py-1 text-[11px] font-medium bg-stone-900 text-white rounded-md hover:bg-stone-800 inline-flex items-center gap-1 whitespace-nowrap"
+                                className="mt-1 px-2.5 py-1 text-[11px] font-medium bg-slate-900 text-white rounded-md hover:bg-slate-800 inline-flex items-center gap-1 whitespace-nowrap"
                               >
                                 <CheckCircle2 className="w-3 h-3" />
                                 Selesai
@@ -967,22 +967,22 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
       <section className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-2">
           <div>
-            <h2 className="text-xl font-bold text-stone-900">
+            <h2 className="text-xl font-bold text-slate-900">
               Analisis Produktivitas &amp; Fertilitas Indukan
             </h2>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Evaluasi tingkat produksi telur harian (standar maksimal ayam kampung ≥ 45% HDP) serta
               fertilitas telur dari hasil candling dan periode tetas selesai sebagai dasar
               pertimbangan mempertahankan atau mengganti indukan.
             </p>
           </div>
-          <div className="text-[11px] text-stone-500 font-mono-tabular whitespace-nowrap">
+          <div className="text-[11px] text-slate-500 font-mono-tabular whitespace-nowrap">
             {indukanPerformance.length} Kandang Indukan dipantau
           </div>
         </div>
 
         {indukanPerformance.length === 0 ? (
-          <div className="bg-white border border-stone-200 rounded-xl p-6 text-center text-sm text-stone-500">
+          <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-6 text-center text-sm text-slate-500">
             Belum ada Kandang Indukan terdaftar. Tambahkan kandang bertipe Indukan di menu Kandang &amp; Ayam.
           </div>
         ) : (
@@ -990,25 +990,25 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
             {indukanPerformance.map((row) => {
               const prodBadgeClass =
                 row.productionStatus === 'maksimal'
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  ? 'bg-teal-50 text-teal-800 border-teal-200'
                   : row.productionStatus === 'belum_maksimal'
                   ? 'bg-amber-50 text-amber-800 border-amber-200'
                   : row.productionStatus === 'rendah'
                   ? 'bg-red-50 text-red-800 border-red-200'
-                  : 'bg-stone-100 text-stone-700 border-stone-200';
+                  : 'bg-slate-100 text-slate-700 border-slate-200';
 
               const fertBadgeClass =
                 row.fertilityStatus === 'tinggi'
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  ? 'bg-teal-50 text-teal-800 border-teal-200'
                   : row.fertilityStatus === 'cukup'
                   ? 'bg-amber-50 text-amber-800 border-amber-200'
                   : row.fertilityStatus === 'rendah'
                   ? 'bg-red-50 text-red-800 border-red-200'
-                  : 'bg-stone-100 text-stone-600 border-stone-200';
+                  : 'bg-slate-100 text-slate-600 border-slate-200';
 
               const decisionBoxClass =
                 row.decisionCode === 'pertahankan'
-                  ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+                  ? 'bg-teal-50/70 border-teal-200 text-teal-950'
                   : row.decisionCode === 'pertimbangkan_ganti' ||
                     row.decisionCode === 'tambah_pejantan'
                   ? 'bg-red-50/70 border-red-200 text-red-950'
@@ -1016,7 +1016,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                     row.decisionCode === 'optimalkan_pakan' ||
                     row.decisionCode === 'pantau_awal'
                   ? 'bg-amber-50/70 border-amber-200 text-amber-950'
-                  : 'bg-stone-50 border-stone-200 text-stone-900';
+                  : 'bg-slate-50 border-slate-200 text-slate-900';
 
               const prodBarPercent =
                 row.hdpPercent !== null
@@ -1027,17 +1027,17 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                 <article
                   key={row.coop.id}
                   data-testid={`indukan-card-${row.coop.id}`}
-                  className="bg-white border border-stone-200 rounded-xl p-5 space-y-4"
+                  className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-5 space-y-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1 min-w-0">
-                      <h3 className="text-sm font-bold text-stone-900">{row.coop.name}</h3>
-                      <p className="text-xs text-stone-600 leading-relaxed">
+                      <h3 className="text-sm font-bold text-slate-900">{row.coop.name}</h3>
+                      <p className="text-xs text-slate-600 leading-relaxed">
                         {row.compositionSummary}
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-1 shrink-0">
-                      <span className="text-[11px] font-mono-tabular font-semibold px-2 py-0.5 rounded border border-stone-200 bg-stone-50 text-stone-700">
+                      <span className="text-[11px] font-mono-tabular font-semibold px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-700">
                         Rasio J:B = {row.maleToFemaleRatioLabel}
                       </span>
                       {row.isRatioOverMale && (
@@ -1050,10 +1050,10 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {/* Produksi Telur */}
-                    <div className="bg-stone-50/80 border border-stone-200/80 rounded-lg p-3.5 space-y-2">
+                    <div className="bg-slate-50/80 border border-slate-200/80 rounded-lg p-3.5 space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-stone-600 flex items-center gap-1">
-                          <TrendingUp className="w-3.5 h-3.5 text-stone-500" />
+                        <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1">
+                          <TrendingUp className="w-3.5 h-3.5 text-slate-500" />
                           Produksi Telur
                         </span>
                         <span
@@ -1064,32 +1064,32 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                       </div>
                       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                         {row.hdpPercent !== null ? (
-                          <div className="font-mono-tabular text-lg font-bold text-stone-900">
+                          <div className="font-mono-tabular text-lg font-bold text-slate-900">
                             {row.hdpPercent}%
-                            <span className="text-[11px] font-normal text-stone-500 ml-1">
+                            <span className="text-[11px] font-normal text-slate-500 ml-1">
                               HDP
                             </span>
                           </div>
                         ) : (
-                          <div className="text-sm font-bold text-stone-700">
+                          <div className="text-sm font-bold text-slate-700">
                             Belum Bertelur
                           </div>
                         )}
-                        <div className="text-[11px] font-mono-tabular text-stone-600">
+                        <div className="text-[11px] font-mono-tabular text-slate-600">
                           {row.totalEggsRecorded} btr ({row.eggsPerDay}/hr)
                         </div>
                       </div>
                       {row.activeLayingFemaleCount > 0 ? (
                         <div className="space-y-1">
-                          <div className="flex flex-wrap items-center justify-between gap-x-2 text-[10px] text-stone-500 font-mono-tabular">
+                          <div className="flex flex-wrap items-center justify-between gap-x-2 text-[10px] text-slate-500 font-mono-tabular">
                             <span>{row.activeLayingFemaleCount} betina usia bertelur</span>
                             <span>Target ≥ 45% ({row.targetDailyEggsOptimal}/hr)</span>
                           </div>
-                          <div className="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+                          <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all ${
                                 row.productionStatus === 'maksimal'
-                                  ? 'bg-emerald-700'
+                                  ? 'bg-teal-700'
                                   : row.productionStatus === 'belum_maksimal'
                                   ? 'bg-amber-600'
                                   : 'bg-red-600'
@@ -1099,17 +1099,17 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                           </div>
                         </div>
                       ) : (
-                        <div className="text-[11px] text-stone-500">
+                        <div className="text-[11px] text-slate-500">
                           Usia betina belum memasuki masa bertelur (5–6 bulan).
                         </div>
                       )}
                     </div>
 
                     {/* Fertilitas & Daya Tetas */}
-                    <div className="bg-stone-50/80 border border-stone-200/80 rounded-lg p-3.5 space-y-2">
+                    <div className="bg-slate-50/80 border border-slate-200/80 rounded-lg p-3.5 space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-stone-600 flex items-center gap-1">
-                          <Egg className="w-3.5 h-3.5 text-stone-500" />
+                        <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1">
+                          <Egg className="w-3.5 h-3.5 text-slate-500" />
                           Fertilitas Telur
                         </span>
                         <span
@@ -1120,24 +1120,24 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                       </div>
                       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                         {row.fertilityRatePercent !== null ? (
-                          <div className="font-mono-tabular text-lg font-bold text-stone-900">
+                          <div className="font-mono-tabular text-lg font-bold text-slate-900">
                             {row.fertilityRatePercent}%
                             {row.hatchRatePercent !== null && (
-                              <span className="text-[11px] font-normal text-stone-500 ml-1">
+                              <span className="text-[11px] font-normal text-slate-500 ml-1">
                                 (Tetas {row.hatchRatePercent}%)
                               </span>
                             )}
                           </div>
                         ) : (
-                          <div className="text-sm font-bold text-stone-700">
+                          <div className="text-sm font-bold text-slate-700">
                             Belum Dinilai
                           </div>
                         )}
-                        <div className="text-[11px] font-mono-tabular text-stone-600">
+                        <div className="text-[11px] font-mono-tabular text-slate-600">
                           {row.totalIncubatedEggs} masuk tetas
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px] font-mono-tabular text-stone-600">
+                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px] font-mono-tabular text-slate-600">
                         <div>Menetas: {row.hatchedCount} btr</div>
                         <div className={row.failedHatchCount > 0 ? 'text-red-700 font-medium' : ''}>
                           Gagal tetas: {row.failedHatchCount} btr
@@ -1150,8 +1150,8 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
 
                   {/* Catatan Fertilitas Periode Selesai */}
                   {row.fertilityNotes.length > 0 && (
-                    <div className="border-t border-stone-100 pt-3 space-y-1.5">
-                      <div className="text-[11px] font-semibold text-stone-700">
+                    <div className="border-t border-slate-100 pt-3 space-y-1.5">
+                      <div className="text-[11px] font-semibold text-slate-700">
                         Catatan Evaluasi Periode Selesai ({row.fertilityNotes.length} periode)
                       </div>
                       <div className="space-y-1 max-h-28 overflow-y-auto pr-1">
@@ -1160,9 +1160,9 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                           return (
                             <div
                               key={entry.batchId}
-                              className="text-[11px] bg-stone-50 border border-stone-200/70 rounded-md px-2.5 py-1.5 text-stone-700"
+                              className="text-[11px] bg-slate-50 border border-slate-200/70 rounded-md px-2.5 py-1.5 text-slate-700"
                             >
-                              <span className="font-mono-tabular font-semibold text-stone-900">
+                              <span className="font-mono-tabular font-semibold text-slate-900">
                                 Periode {entry.entryDate}
                               </span>{' '}
                               ({entry.breed}): {entry.hatchedTotal}/{entry.totalEggs} menetas ·{' '}
@@ -1171,7 +1171,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                               </span>{' '}
                               · Fertilitas {entry.fertilityRatePercent}%
                               {cleanNote && (
-                                <span className="text-stone-500"> — {cleanNote}</span>
+                                <span className="text-slate-500"> — {cleanNote}</span>
                               )}
                             </div>
                           );
@@ -1213,12 +1213,12 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
         >
           <form
             onSubmit={handleTransferSubmit}
-            className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4"
+            className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-md w-full p-6 space-y-4"
           >
-            <h3 className="text-base font-bold text-stone-900">
+            <h3 className="text-base font-bold text-slate-900">
               Transfer Telur ke Mesin Tetas
             </h3>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-slate-500">
               Sisa telur layak tersedia dari panen {transferSource.harvestDate}:{' '}
               <strong className="font-mono-tabular">
                 {getEggAvailableCount(transferSource)} butir
@@ -1232,14 +1232,14 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
             )}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="tr-inc" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="tr-inc" className="block text-xs font-medium text-slate-700 mb-1">
                   Mesin Tetas Tujuan
                 </label>
                 <select
                   id="tr-inc"
                   value={transferIncId}
                   onChange={(e) => setTransferIncId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   {incubators.map((i) => (
                     <option key={i.id} value={i.id}>
@@ -1249,7 +1249,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                 </select>
               </div>
               <div>
-                <label htmlFor="tr-date" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="tr-date" className="block text-xs font-medium text-slate-700 mb-1">
                   Tanggal Masuk Mesin
                 </label>
                 <input
@@ -1257,12 +1257,12 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   type="date"
                   value={transferDate}
                   onChange={(e) => setTransferDate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
             </div>
             <div>
-              <label htmlFor="tr-good" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="tr-good" className="block text-xs font-medium text-slate-700 mb-1">
                 Jumlah Telur Baik Masuk Mesin
               </label>
               <input
@@ -1271,12 +1271,12 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                 min={1}
                 value={transferGoodCount}
                 onChange={(e) => setTransferGoodCount(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
               />
             </div>
             <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label htmlFor="tr-brk" className="block text-[11px] font-medium text-stone-700 mb-1">
+                <label htmlFor="tr-brk" className="block text-[11px] font-medium text-slate-700 mb-1">
                   Pecah Kirim
                 </label>
                 <input
@@ -1285,11 +1285,11 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   min={0}
                   value={transitBroken}
                   onChange={(e) => setTransitBroken(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="tr-rat" className="block text-[11px] font-medium text-stone-700 mb-1">
+                <label htmlFor="tr-rat" className="block text-[11px] font-medium text-slate-700 mb-1">
                   Dimakan Tikus
                 </label>
                 <input
@@ -1298,11 +1298,11 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   min={0}
                   value={transitRat}
                   onChange={(e) => setTransitRat(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="tr-bad" className="block text-[11px] font-medium text-stone-700 mb-1">
+                <label htmlFor="tr-bad" className="block text-[11px] font-medium text-slate-700 mb-1">
                   Telur Jelek
                 </label>
                 <input
@@ -1311,7 +1311,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   min={0}
                   value={transitBad}
                   onChange={(e) => setTransitBad(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
             </div>
@@ -1319,14 +1319,14 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
               <button
                 type="button"
                 onClick={() => setTransferSource(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="px-4 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
+                className="px-4 py-2 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800"
               >
                 Masukkan ke Mesin
               </button>
@@ -1345,9 +1345,9 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
         >
           <form
             onSubmit={handleConditionSubmit}
-            className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4"
+            className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-md w-full p-6 space-y-4"
           >
-            <h3 className="text-base font-bold text-stone-900">
+            <h3 className="text-base font-bold text-slate-900">
               Catat Telur Infertil / Pecah (Sisa {getIncubatorBatchRemaining(condBatch)} butir)
             </h3>
             {modalError && (
@@ -1357,7 +1357,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
             )}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="cd-inf" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="cd-inf" className="block text-xs font-medium text-slate-700 mb-1">
                   Tambah Infertil
                 </label>
                 <input
@@ -1366,11 +1366,11 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   min={0}
                   value={addInfertile}
                   onChange={(e) => setAddInfertile(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="cd-crk" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="cd-crk" className="block text-xs font-medium text-slate-700 mb-1">
                   Tambah Pecah di Mesin
                 </label>
                 <input
@@ -1379,7 +1379,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   min={0}
                   value={addCracked}
                   onChange={(e) => setAddCracked(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
             </div>
@@ -1387,7 +1387,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
               <button
                 type="button"
                 onClick={() => setCondBatch(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>
@@ -1413,9 +1413,9 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
         >
           <form
             onSubmit={handleHatchSubmit}
-            className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4"
+            className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-md w-full p-6 space-y-4"
           >
-            <h3 className="text-base font-bold text-stone-900">
+            <h3 className="text-base font-bold text-slate-900">
               Panen DOC Bertahap ke Kandang DOC
             </h3>
             {modalError && (
@@ -1423,13 +1423,13 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                 {modalError}
               </div>
             )}
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-slate-500">
               Penetasan bisa dicatat bertahap di tanggal berbeda dalam Kandang DOC yang sama. Data
               usia setiap DOC akan dihitung sesuai tanggal menetasnya masing-masing.
             </p>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="ht-date" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ht-date" className="block text-xs font-medium text-slate-700 mb-1">
                   Tanggal Menetas DOC
                 </label>
                 <input
@@ -1437,11 +1437,11 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   type="date"
                   value={hatchDate}
                   onChange={(e) => setHatchDate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="ht-qty" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ht-qty" className="block text-xs font-medium text-slate-700 mb-1">
                   Jumlah Menetas (maks {getIncubatorBatchRemaining(hatchBatch)})
                 </label>
                 <input
@@ -1451,19 +1451,19 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   max={getIncubatorBatchRemaining(hatchBatch)}
                   value={hatchCount}
                   onChange={(e) => setHatchCount(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
             </div>
             <div>
-              <label htmlFor="ht-coop" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="ht-coop" className="block text-xs font-medium text-slate-700 mb-1">
                 Kandang DOC Tujuan
               </label>
               <select
                 id="ht-coop"
                 value={hatchCoopId}
                 onChange={(e) => setHatchCoopId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
               >
                 {candidateDocCoops.map((c) => {
                   const occ = getCoopLiveOccupancy(c.id, flocks);
@@ -1485,12 +1485,12 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   .filter((f) => f.coopId === selectedCoop.id && f.quantity > 0)
                   .sort((a, b) => a.hatchDate.localeCompare(b.hatchDate));
                 return (
-                  <div className="mt-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200 text-[11px] text-stone-700 space-y-1">
-                    <div className="font-medium font-mono-tabular text-stone-900">
+                  <div className="mt-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-700 space-y-1">
+                    <div className="font-medium font-mono-tabular text-slate-900">
                       Terisi saat ini: {occ} / {cap} ekor (sisa ruang {Math.max(0, cap - occ)} ekor)
                     </div>
                     {existingInCoop.length > 0 ? (
-                      <div className="text-stone-600">
+                      <div className="text-slate-600">
                         Usia penghuni saat ini:{' '}
                         {existingInCoop
                           .map(
@@ -1501,7 +1501,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                         . Penambahan akan dicatat sesuai tanggal menetas di atas agar setiap usia tetap terpantau.
                       </div>
                     ) : (
-                      <div className="text-stone-500">
+                      <div className="text-slate-500">
                         Kandang masih kosong dan siap menampung DOC baru.
                       </div>
                     )}
@@ -1511,14 +1511,14 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="ht-breed" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ht-breed" className="block text-xs font-medium text-slate-700 mb-1">
                   Jenis Ayam
                 </label>
                 <select
                   id="ht-breed"
                   value={hatchBreed}
                   onChange={(e) => setHatchBreed(e.target.value as BreedType)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   {BREEDS.map((b) => (
                     <option key={b.name} value={b.name}>
@@ -1528,7 +1528,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                 </select>
               </div>
               <div>
-                <label htmlFor="ht-cost" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="ht-cost" className="block text-xs font-medium text-slate-700 mb-1">
                   HPP Awal / DOC (Rp)
                 </label>
                 <input
@@ -1537,7 +1537,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   min={0}
                   value={hatchDocCost}
                   onChange={(e) => setHatchDocCost(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
             </div>
@@ -1545,14 +1545,14 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
               <button
                 type="button"
                 onClick={() => setHatchBatch(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="px-4 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
+                className="px-4 py-2 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800"
               >
                 Masukkan ke Kandang DOC
               </button>
@@ -1570,9 +1570,9 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
         >
           <form
             onSubmit={handleCompletePeriodSubmit}
-            className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4"
+            className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-md w-full p-6 space-y-4"
           >
-            <h3 className="text-base font-bold text-stone-900">
+            <h3 className="text-base font-bold text-slate-900">
               Selesaikan Periode {finishingPeriod.entryDate}
             </h3>
             {modalError && (
@@ -1580,13 +1580,13 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                 {modalError}
               </div>
             )}
-            <p className="text-xs text-stone-600 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed">
               Semua sisa telur yang belum menetas pada periode ini ({finishingPeriod.remainingEggs}{' '}
               butir) akan otomatis dicatat sebagai{' '}
               <strong className="text-red-700">gagal menetas</strong> dan dimasukkan ke catatan
               analisis fertilitas masing-masing indukan.
             </p>
-            <div className="bg-stone-50 border border-stone-200 rounded-lg p-3 space-y-1.5 text-xs">
+            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5 text-xs">
               {finishingPeriod.batches
                 .filter((b) => b.status !== 'selesai')
                 .map((b) => {
@@ -1595,7 +1595,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                   const rem = getIncubatorBatchRemaining(b);
                   return (
                     <div key={b.id} className="flex items-center justify-between gap-2">
-                      <span className="text-stone-700">
+                      <span className="text-slate-700">
                         {b.breed} ({coopName})
                       </span>
                       <span className="font-mono-tabular font-semibold text-red-700">
@@ -1606,7 +1606,7 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                 })}
             </div>
             <div>
-              <label htmlFor="fin-note" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="fin-note" className="block text-xs font-medium text-slate-700 mb-1">
                 Catatan Analisis Fertilitas (opsional)
               </label>
               <input
@@ -1615,21 +1615,21 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                 value={finishNote}
                 onChange={(e) => setFinishNote(e.target.value)}
                 placeholder="Contoh: Banyak telur tidak dibuahi, cek pejantan atau kelembaban mesin"
-                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setFinishingPeriod(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="px-4 py-2 text-xs font-medium bg-stone-900 text-white rounded-lg hover:bg-stone-800"
+                className="px-4 py-2 text-xs font-medium bg-slate-900 text-white rounded-lg hover:bg-slate-800"
               >
                 Tandai Selesai &amp; Catat Gagal Menetas
               </button>

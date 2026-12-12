@@ -406,10 +406,10 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
         {/* Ringkasan Modal Peternakan */}
         <section className="space-y-4">
           <div>
-            <h2 className="text-xl font-bold text-stone-900">
+            <h2 className="text-xl font-bold text-slate-900">
               Keuangan &amp; Modal Peternakan
             </h2>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Modal dapat berasal dari uang pribadi atau hasil penjualan yang berputar untuk pakan,
               bahan kandang, token listrik, lampu pemanas/tetas, jamu ternak (jahe, kunyit, gula
               merah, yakult), air galon, dan lainnya.
@@ -417,29 +417,29 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-stone-200 rounded-xl p-4">
-              <div className="text-xs text-stone-500">Modal Pribadi</div>
-              <div className="font-mono-tabular text-xl font-bold text-stone-900 mt-1">
+            <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-4">
+              <div className="text-xs text-slate-500">Modal Pribadi</div>
+              <div className="font-mono-tabular text-xl font-bold text-slate-900 mt-1">
                 {formatRupiah(financeSummary.modalPribadi)}
               </div>
             </div>
-            <div className="bg-white border border-stone-200 rounded-xl p-4">
-              <div className="text-xs text-stone-500">Masuk dari Penjualan</div>
-              <div className="font-mono-tabular text-xl font-bold text-emerald-700 mt-1">
+            <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-4">
+              <div className="text-xs text-slate-500">Masuk dari Penjualan</div>
+              <div className="font-mono-tabular text-xl font-bold text-teal-700 mt-1">
                 {formatRupiah(financeSummary.pemasukanPenjualan)}
               </div>
             </div>
-            <div className="bg-white border border-stone-200 rounded-xl p-4">
-              <div className="text-xs text-stone-500">Total Pengeluaran</div>
+            <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-4">
+              <div className="text-xs text-slate-500">Total Pengeluaran</div>
               <div className="font-mono-tabular text-xl font-bold text-red-700 mt-1">
                 {formatRupiah(financeSummary.totalPengeluaran)}
               </div>
             </div>
-            <div className="bg-white border border-stone-200 rounded-xl p-4">
-              <div className="text-xs text-stone-500">Saldo Modal Saat Ini</div>
+            <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-4">
+              <div className="text-xs text-slate-500">Saldo Modal Saat Ini</div>
               <div
                 className={`font-mono-tabular text-xl font-bold mt-1 ${
-                  financeSummary.saldoModal >= 0 ? 'text-stone-900' : 'text-red-700'
+                  financeSummary.saldoModal >= 0 ? 'text-slate-900' : 'text-red-700'
                 }`}
               >
                 {formatRupiah(financeSummary.saldoModal)}
@@ -450,9 +450,9 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <form
               onSubmit={handleTxSubmit}
-              className="lg:col-span-4 bg-white border border-stone-200 rounded-xl p-5 space-y-3.5"
+              className="lg:col-span-4 bg-white border border-slate-200/90 shadow-xs rounded-xl p-5 space-y-3.5"
             >
-              <h3 className="text-sm font-bold text-stone-900">Catat Transaksi Keuangan</h3>
+              <h3 className="text-sm font-bold text-slate-900">Catat Transaksi Keuangan</h3>
               {txError && (
                 <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
                   {txError}
@@ -460,7 +460,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
                 <div>
-                  <label htmlFor="tx-kind" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="tx-kind" className="block text-xs font-medium text-slate-700 mb-1">
                     Jenis Arus Kas
                   </label>
                   <select
@@ -471,14 +471,14 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                       setTxKind(next);
                       setTxCategory(next === 'pemasukan' ? 'Modal Pribadi' : 'Token Listrik');
                     }}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                   >
                     <option value="pemasukan">Pemasukan / Modal</option>
                     <option value="pengeluaran">Pengeluaran / Belanja</option>
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="tx-date" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="tx-date" className="block text-xs font-medium text-slate-700 mb-1">
                     Tanggal
                   </label>
                   <input
@@ -486,19 +486,19 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                     type="date"
                     value={txDate}
                     onChange={(e) => setTxDate(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                   />
                 </div>
               </div>
               <div>
-                <label htmlFor="tx-cat" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="tx-cat" className="block text-xs font-medium text-slate-700 mb-1">
                   Kategori
                 </label>
                 <select
                   id="tx-cat"
                   value={txCategory}
                   onChange={(e) => setTxCategory(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   {txKind === 'pemasukan' ? (
                     <>
@@ -515,7 +515,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                 </select>
               </div>
               <div>
-                <label htmlFor="tx-amount" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="tx-amount" className="block text-xs font-medium text-slate-700 mb-1">
                   Nominal (Rp)
                 </label>
                 <input
@@ -525,11 +525,11 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                   value={txAmount}
                   onChange={(e) => setTxAmount(e.target.value)}
                   placeholder="Contoh: 150000"
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                 />
               </div>
               <div>
-                <label htmlFor="tx-desc" className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="tx-desc" className="block text-xs font-medium text-slate-700 mb-1">
                   Keterangan {txCategory === 'Lainnya' ? '(Wajib diisi jelas)' : '(Opsional)'}
                 </label>
                 <input
@@ -542,29 +542,29 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                       ? 'Sebutkan barang yang dibeli...'
                       : 'Contoh: Token listrik kandang DOC'
                   }
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
                 />
               </div>
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full py-2 px-4 bg-emerald-700 text-white text-xs font-medium rounded-lg hover:bg-emerald-800 transition-colors flex items-center justify-center gap-1.5"
+                className="w-full py-2 px-4 bg-teal-700 text-white text-xs font-medium rounded-lg hover:bg-teal-800 transition-colors flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-4 h-4" />
                 Simpan Transaksi
               </button>
             </form>
 
-            <div className="lg:col-span-8 bg-white border border-stone-200 rounded-xl overflow-hidden">
+            <div className="lg:col-span-8 bg-white border border-slate-200/90 shadow-xs rounded-xl overflow-hidden">
               {finances.length === 0 ? (
-                <div className="p-8 text-center text-sm text-stone-500">
+                <div className="p-8 text-center text-sm text-slate-500">
                   Belum ada transaksi keuangan tercatat.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+                      <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
                         <th className="py-3 px-4 font-medium">Tanggal</th>
                         <th className="py-3 px-4 font-medium">Jenis</th>
                         <th className="py-3 px-4 font-medium">Kategori</th>
@@ -572,20 +572,20 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                         <th className="py-3 px-4 font-medium text-right">Nominal</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
+                    <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                       {finances.map((tx) => (
-                        <tr key={tx.id} className="hover:bg-stone-50/70">
-                          <td className="py-3 px-4 font-mono-tabular text-stone-600 whitespace-nowrap">{tx.date}</td>
+                        <tr key={tx.id} className="hover:bg-slate-50/70">
+                          <td className="py-3 px-4 font-mono-tabular text-slate-600 whitespace-nowrap">{tx.date}</td>
                           <td
                             className={`py-3 px-4 font-medium ${
-                              tx.kind === 'pemasukan' ? 'text-emerald-700' : 'text-red-700'
+                              tx.kind === 'pemasukan' ? 'text-teal-700' : 'text-red-700'
                             }`}
                           >
                             {tx.kind === 'pemasukan' ? 'Masuk' : 'Keluar'}
                           </td>
-                          <td className="py-3 px-4 text-stone-800">{tx.category}</td>
-                          <td className="py-3 px-4 text-stone-600">{tx.description}</td>
-                          <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-stone-900">
+                          <td className="py-3 px-4 text-slate-800">{tx.category}</td>
+                          <td className="py-3 px-4 text-slate-600">{tx.description}</td>
+                          <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-slate-900">
                             {formatRupiah(tx.amount)}
                           </td>
                         </tr>
@@ -601,10 +601,10 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
         {/* Penjualan & Harga Acuan Sekitar */}
         <section className="space-y-4">
           <div>
-            <h2 className="text-xl font-bold text-stone-900">
+            <h2 className="text-xl font-bold text-slate-900">
               Catatan Penjualan &amp; Harga Acuan Sekitar
             </h2>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Catat penjualan telur, DOC, pullet, ayam panen, atau afkir. Sesuaikan harga acuan
               dengan pasar desa Anda.
             </p>
@@ -613,9 +613,9 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <form
               onSubmit={handleSaleSubmit}
-              className="lg:col-span-5 bg-white border border-stone-200 rounded-xl p-5 space-y-3.5"
+              className="lg:col-span-5 bg-white border border-slate-200/90 shadow-xs rounded-xl p-5 space-y-3.5"
             >
-              <h3 className="text-sm font-bold text-stone-900">Catat Penjualan Baru</h3>
+              <h3 className="text-sm font-bold text-slate-900">Catat Penjualan Baru</h3>
               {saleError && (
                 <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
                   {saleError}
@@ -623,7 +623,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
               )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="sl-date" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="sl-date" className="block text-xs font-medium text-slate-700 mb-1">
                     Tanggal Jual
                   </label>
                   <input
@@ -631,11 +631,11 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                     type="date"
                     value={saleDate}
                     onChange={(e) => setSaleDate(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                   />
                 </div>
                 <div>
-                  <label htmlFor="sl-cat" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="sl-cat" className="block text-xs font-medium text-slate-700 mb-1">
                     Kategori Produk
                   </label>
                   <select
@@ -647,7 +647,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                       setSaleSourceEggId('');
                       setSaleSourceFlockId('');
                     }}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                   >
                     <option value="Telur">Telur</option>
                     <option value="DOC">DOC (1–7 hari)</option>
@@ -661,14 +661,14 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
 
               {saleCategory === 'Telur' ? (
                 <div>
-                  <label htmlFor="sl-egg" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="sl-egg" className="block text-xs font-medium text-slate-700 mb-1">
                     Potong dari Panen Telur (opsional)
                   </label>
                   <select
                     id="sl-egg"
                     value={saleSourceEggId}
                     onChange={(e) => setSaleSourceEggId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                   >
                     <option value="">-- Tidak potong log telur --</option>
                     {eggLogs
@@ -682,14 +682,14 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                 </div>
               ) : (
                 <div>
-                  <label htmlFor="sl-flk" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="sl-flk" className="block text-xs font-medium text-slate-700 mb-1">
                     Potong dari Kelompok Ayam (opsional)
                   </label>
                   <select
                     id="sl-flk"
                     value={saleSourceFlockId}
                     onChange={(e) => setSaleSourceFlockId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                   >
                     <option value="">-- Tidak potong batch ayam --</option>
                     {flocks
@@ -705,7 +705,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
 
               <div className="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label htmlFor="sl-q" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="sl-q" className="block text-xs font-medium text-slate-700 mb-1">
                     Jumlah (ekor/btr)
                   </label>
                   <input
@@ -714,11 +714,11 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                     min={1}
                     value={saleQty}
                     onChange={(e) => setSaleQty(e.target.value)}
-                    className="w-full px-2.5 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                    className="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                   />
                 </div>
                 <div>
-                  <label htmlFor="sl-w" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="sl-w" className="block text-xs font-medium text-slate-700 mb-1">
                     Berat Total (kg)
                   </label>
                   <input
@@ -728,11 +728,11 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                     step="0.1"
                     value={saleWeightKg}
                     onChange={(e) => setSaleWeightKg(e.target.value)}
-                    className="w-full px-2.5 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                    className="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                   />
                 </div>
                 <div>
-                  <label htmlFor="sl-p" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="sl-p" className="block text-xs font-medium text-slate-700 mb-1">
                     Harga Satuan (Rp)
                   </label>
                   <input
@@ -741,14 +741,14 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                     min={0}
                     value={saleUnitPrice}
                     onChange={(e) => setSaleUnitPrice(e.target.value)}
-                    className="w-full px-2.5 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
+                    className="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="sl-age" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="sl-age" className="block text-xs font-medium text-slate-700 mb-1">
                     Kelompok Usia
                   </label>
                   <input
@@ -756,11 +756,11 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                     type="text"
                     value={saleAgeBracket}
                     onChange={(e) => setSaleAgeBracket(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
                   />
                 </div>
                 <div>
-                  <label htmlFor="sl-byr" className="block text-xs font-medium text-stone-700 mb-1">
+                  <label htmlFor="sl-byr" className="block text-xs font-medium text-slate-700 mb-1">
                     Pembeli
                   </label>
                   <input
@@ -769,17 +769,17 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                     value={saleBuyer}
                     onChange={(e) => setSaleBuyer(e.target.value)}
                     placeholder="Nama pembeli / pengepul"
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
                   />
                 </div>
               </div>
 
-              <label className="inline-flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={saleAddToModal}
                   onChange={(e) => setSaleAddToModal(e.target.checked)}
-                  className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
+                  className="rounded border-slate-300 text-teal-700 focus:ring-teal-700"
                 />
                 Masukkan hasil penjualan ke Modal Peternakan (untuk putar beli pakan)
               </label>
@@ -787,7 +787,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full py-2 px-4 bg-emerald-700 text-white text-xs font-medium rounded-lg hover:bg-emerald-800 transition-colors flex items-center justify-center gap-1.5"
+                className="w-full py-2 px-4 bg-teal-700 text-white text-xs font-medium rounded-lg hover:bg-teal-800 transition-colors flex items-center justify-center gap-1.5"
               >
                 <ShoppingBag className="w-4 h-4" />
                 Simpan Penjualan
@@ -795,13 +795,13 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
             </form>
 
             {/* Harga Acuan Sekitar Editable */}
-            <div className="lg:col-span-7 bg-white border border-stone-200 rounded-xl p-5 space-y-4">
+            <div className="lg:col-span-7 bg-white border border-slate-200/90 shadow-xs rounded-xl p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-stone-900">
+                  <h3 className="text-sm font-bold text-slate-900">
                     Harga Acuan Sekitar (Bisa Diubah Sesuai Lokasi)
                   </h3>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-slate-500">
                     Dipakai otomatis untuk menghitung proyeksi laba BEP pada Data Ayam.
                   </p>
                 </div>
@@ -809,7 +809,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                   type="button"
                   disabled={busy}
                   onClick={handleSaveRefs}
-                  className="px-3 py-1.5 text-xs font-medium bg-stone-900 text-white rounded-lg hover:bg-stone-800 whitespace-nowrap"
+                  className="px-3 py-1.5 text-xs font-medium bg-slate-900 text-white rounded-lg hover:bg-slate-800 whitespace-nowrap"
                 >
                   Simpan Harga Acuan
                 </button>
@@ -820,24 +820,24 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                 </div>
               )}
               {refsSavedMsg && (
-                <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+                <div className="p-2.5 rounded-lg bg-teal-50 border border-teal-200 text-xs text-teal-800">
                   {refsSavedMsg}
                 </div>
               )}
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead>
-                    <tr className="border-b border-stone-200 text-xs text-stone-500">
+                    <tr className="border-b border-slate-200 text-xs text-slate-500">
                       <th className="py-2 pr-3 font-medium">Kelompok Usia</th>
                       <th className="py-2 px-2 font-medium text-right">Harga Min (Rp)</th>
                       <th className="py-2 px-2 font-medium text-right">Harga Maks (Rp)</th>
                       <th className="py-2 pl-2 font-medium text-right">Satuan</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100">
+                  <tbody className="divide-y divide-slate-100">
                     {editingRefs.map((r, idx) => (
                       <tr key={r.id}>
-                        <td className="py-2 pr-3 font-medium text-stone-800">{r.label}</td>
+                        <td className="py-2 pr-3 font-medium text-slate-800">{r.label}</td>
                         <td className="py-2 px-2 text-right">
                           <input
                             type="number"
@@ -854,7 +854,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                                 return next;
                               });
                             }}
-                            className="w-28 px-2 py-1 text-right text-xs border border-stone-300 rounded font-mono-tabular"
+                            className="w-28 px-2 py-1 text-right text-xs border border-slate-300 rounded font-mono-tabular"
                           />
                         </td>
                         <td className="py-2 px-2 text-right">
@@ -873,10 +873,10 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                                 return next;
                               });
                             }}
-                            className="w-28 px-2 py-1 text-right text-xs border border-stone-300 rounded font-mono-tabular"
+                            className="w-28 px-2 py-1 text-right text-xs border border-slate-300 rounded font-mono-tabular"
                           />
                         </td>
-                        <td className="py-2 pl-2 text-right text-xs text-stone-500">/{r.unit}</td>
+                        <td className="py-2 pl-2 text-right text-xs text-slate-500">/{r.unit}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -887,11 +887,11 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
 
           {/* Riwayat Penjualan */}
           {sales.length > 0 && (
-            <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
+            <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+                    <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
                       <th className="py-3 px-4 font-medium">Tanggal</th>
                       <th className="py-3 px-4 font-medium">Produk &amp; Usia</th>
                       <th className="py-3 px-4 font-medium text-right">Qty / Berat</th>
@@ -899,21 +899,21 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                       <th className="py-3 px-4 font-medium">Pembeli</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
+                  <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                     {sales.map((s) => (
                       <tr key={s.id}>
-                        <td className="py-3 px-4 font-mono-tabular text-stone-600 whitespace-nowrap">{s.date}</td>
+                        <td className="py-3 px-4 font-mono-tabular text-slate-600 whitespace-nowrap">{s.date}</td>
                         <td className="py-3 px-4">
-                          <div className="font-semibold text-stone-900">{s.category}</div>
-                          <div className="text-xs text-stone-500">{s.ageBracket}</div>
+                          <div className="font-semibold text-slate-900">{s.category}</div>
+                          <div className="text-xs text-slate-500">{s.ageBracket}</div>
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular">
                           {s.quantity} unit{s.weightKg > 0 ? ` (${s.weightKg} kg)` : ''}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-700">
+                        <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-teal-700">
                           {formatRupiah(s.totalAmount)}
                         </td>
-                        <td className="py-3 px-4 text-stone-600">{s.buyer || '-'}</td>
+                        <td className="py-3 px-4 text-slate-600">{s.buyer || '-'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -935,12 +935,12 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
       <section className="space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="text-xl font-bold text-stone-900">
+            <h2 className="text-xl font-bold text-slate-900">
               Laporan Bulanan (Keuangan, Penjualan &amp; Pakan)
             </h2>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Nama file otomatis:{' '}
-              <span className="font-mono-tabular font-medium text-stone-700 break-all">
+              <span className="font-mono-tabular font-medium text-slate-700 break-all">
                 {expectedFilename}
               </span>{' '}
               · Disimpan ke folder Google Drive &ldquo;Peternakan Ayam Kampung&rdquo;.
@@ -952,7 +952,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
               aria-label="Pilih bulan laporan"
               value={reportMonth}
               onChange={(e) => setReportMonth(Number(e.target.value))}
-              className="px-3 py-2 text-xs border border-stone-300 rounded-lg bg-white"
+              className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
             >
               {INDONESIAN_MONTHS.map((m, idx) => (
                 <option key={m} value={idx + 1}>
@@ -967,12 +967,12 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
               max={2100}
               value={reportYear}
               onChange={(e) => setReportYear(Number(e.target.value) || now.getFullYear())}
-              className="w-24 px-3 py-2 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
+              className="w-24 px-3 py-2 text-xs border border-slate-300 rounded-lg font-mono-tabular bg-white"
             />
             <button
               type="button"
               onClick={handleExportPdf}
-              className="px-3.5 py-2 text-xs font-medium bg-white border border-stone-300 text-stone-800 rounded-lg hover:bg-stone-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="px-3.5 py-2 text-xs font-medium bg-white border border-slate-300 text-slate-800 rounded-lg hover:bg-slate-50 inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <FileText className="w-4 h-4" />
               Export PDF
@@ -981,7 +981,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
               type="button"
               disabled={driveBusy}
               onClick={handleSaveToDrive}
-              className="px-4 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+              className="px-4 py-2 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800 inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
             >
               <CloudUpload className="w-4 h-4" />
               {driveBusy ? 'Menyimpan...' : 'Simpan ke Google Drive'}
@@ -994,7 +994,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
             className={`p-3.5 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
               driveStatus.isError
                 ? 'bg-red-50 border-red-200 text-red-800'
-                : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                : 'bg-teal-50 border-teal-200 text-teal-900'
             }`}
           >
             <span>{driveStatus.message}</span>
@@ -1014,27 +1014,27 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
 
         {/* Ringkasan 3 Bagian Laporan Bulan Terpilih */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-2">
-            <h3 className="text-sm font-bold text-stone-900">1. Keuangan Bulan Ini</h3>
-            <div className="text-xs text-stone-600 flex justify-between pt-2">
+          <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-5 space-y-2">
+            <h3 className="text-sm font-bold text-slate-900">1. Keuangan Bulan Ini</h3>
+            <div className="text-xs text-slate-600 flex justify-between pt-2">
               <span>Modal Pribadi</span>
               <span className="font-mono-tabular font-medium">
                 {formatRupiah(monthlyBundle.financeSummary.modalPribadi)}
               </span>
             </div>
-            <div className="text-xs text-stone-600 flex justify-between">
+            <div className="text-xs text-slate-600 flex justify-between">
               <span>Pemasukan Penjualan</span>
-              <span className="font-mono-tabular font-medium text-emerald-700">
+              <span className="font-mono-tabular font-medium text-teal-700">
                 {formatRupiah(monthlyBundle.financeSummary.pemasukanPenjualan)}
               </span>
             </div>
-            <div className="text-xs text-stone-600 flex justify-between">
+            <div className="text-xs text-slate-600 flex justify-between">
               <span>Total Pengeluaran</span>
               <span className="font-mono-tabular font-medium text-red-700">
                 {formatRupiah(monthlyBundle.financeSummary.totalPengeluaran)}
               </span>
             </div>
-            <div className="text-xs font-bold text-stone-900 flex justify-between pt-2 border-t border-stone-100">
+            <div className="text-xs font-bold text-slate-900 flex justify-between pt-2 border-t border-slate-100">
               <span>Selisih Kas Bulan Ini</span>
               <span className="font-mono-tabular">
                 {formatRupiah(monthlyBundle.financeSummary.saldoModal)}
@@ -1042,31 +1042,31 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
             </div>
           </div>
 
-          <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-2">
-            <h3 className="text-sm font-bold text-stone-900">2. Penjualan Bulan Ini</h3>
-            <div className="text-xs text-stone-600 flex justify-between pt-2">
+          <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-5 space-y-2">
+            <h3 className="text-sm font-bold text-slate-900">2. Penjualan Bulan Ini</h3>
+            <div className="text-xs text-slate-600 flex justify-between pt-2">
               <span>Jumlah Transaksi</span>
               <span className="font-mono-tabular font-medium">
                 {monthlyBundle.sales.length} transaksi
               </span>
             </div>
-            <div className="text-xs font-bold text-stone-900 flex justify-between pt-2 border-t border-stone-100">
+            <div className="text-xs font-bold text-slate-900 flex justify-between pt-2 border-t border-slate-100">
               <span>Total Omzet Penjualan</span>
-              <span className="font-mono-tabular text-emerald-700">
+              <span className="font-mono-tabular text-teal-700">
                 {formatRupiah(monthlyBundle.totalSalesRevenue)}
               </span>
             </div>
           </div>
 
-          <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-2">
-            <h3 className="text-sm font-bold text-stone-900">3. Pemakaian Pakan Bulan Ini</h3>
-            <div className="text-xs text-stone-600 flex justify-between pt-2">
+          <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-5 space-y-2">
+            <h3 className="text-sm font-bold text-slate-900">3. Pemakaian Pakan Bulan Ini</h3>
+            <div className="text-xs text-slate-600 flex justify-between pt-2">
               <span>Total Berat Terpakai</span>
               <span className="font-mono-tabular font-medium">
                 {monthlyBundle.totalFeedKg.toFixed(2)} kg
               </span>
             </div>
-            <div className="text-xs font-bold text-stone-900 flex justify-between pt-2 border-t border-stone-100">
+            <div className="text-xs font-bold text-slate-900 flex justify-between pt-2 border-t border-slate-100">
               <span>Estimasi Biaya Pakan</span>
               <span className="font-mono-tabular">
                 {formatRupiah(monthlyBundle.totalFeedCost)}
@@ -1076,26 +1076,26 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
         </div>
 
         {/* Detail Tabel Laporan Pakan Bulanan */}
-        <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-stone-200">
-            <h3 className="text-sm font-bold text-stone-900">
+        <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl overflow-hidden">
+          <div className="p-4 border-b border-slate-200">
+            <h3 className="text-sm font-bold text-slate-900">
               Rincian Pemakaian Pakan ({INDONESIAN_MONTHS[reportMonth - 1]} {reportYear})
             </h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+                <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
                   <th className="py-3 px-4 font-medium">Jenis Pakan</th>
                   <th className="py-3 px-4 font-medium text-right">Sesi Pemberian</th>
                   <th className="py-3 px-4 font-medium text-right">Terpakai (Kg)</th>
                   <th className="py-3 px-4 font-medium text-right">Estimasi Biaya</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
+              <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                 {monthlyBundle.feedUsageByType.map((item) => (
                   <tr key={item.feedType}>
-                    <td className="py-3 px-4 font-medium text-stone-900">{item.feedType}</td>
+                    <td className="py-3 px-4 font-medium text-slate-900">{item.feedType}</td>
                     <td className="py-3 px-4 text-right font-mono-tabular">{item.sessionsCount}</td>
                     <td className="py-3 px-4 text-right font-mono-tabular">
                       {item.totalKg.toFixed(2)} kg
@@ -1114,23 +1114,23 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
       {/* 2. Upload Cepat Data Peternakan (.xls) */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold text-stone-900">
+          <h2 className="text-xl font-bold text-slate-900">
             Upload Cepat Data Peternakan via Excel (.xls)
           </h2>
-          <p className="text-xs text-stone-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Format Excel .xls (kompatibel dengan Excel lama maupun aplikasi spreadsheet HP di
             desa). Unduh template, isi di Excel, lalu unggah untuk langsung mengisi data peternakan.
           </p>
         </div>
 
-        <div className="bg-white border border-stone-200 rounded-xl p-6 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-100">
+        <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
             <div className="space-y-1">
-              <div className="text-sm font-bold text-stone-900 flex items-center gap-2">
-                <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
+              <div className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <FileSpreadsheet className="w-4 h-4 text-teal-700" />
                 Langkah 1: Unduh Template Excel (.xls)
               </div>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-slate-500">
                 Berisi sheet Panduan, Kandang, Data_Ayam, Stok_Pakan, dan Modal_Awal yang mudah
                 dimengerti.
               </p>
@@ -1138,7 +1138,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
             <button
               type="button"
               onClick={onDownloadExcelTemplate}
-              className="px-4 py-2 text-xs font-medium bg-stone-900 text-white rounded-lg hover:bg-stone-800 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="px-4 py-2 text-xs font-medium bg-slate-900 text-white rounded-lg hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Download className="w-4 h-4" />
               Download Template Excel (.xls)
@@ -1146,13 +1146,13 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
           </div>
 
           <div className="space-y-3">
-            <div className="text-sm font-bold text-stone-900 flex items-center gap-2">
-              <Upload className="w-4 h-4 text-emerald-700" />
+            <div className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <Upload className="w-4 h-4 text-teal-700" />
               Langkah 2: Unggah File Excel (.xls / .xlsx) yang Sudah Diisi
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <label className="px-4 py-2 text-xs font-medium bg-white border border-stone-300 text-stone-800 rounded-lg hover:bg-stone-50 cursor-pointer inline-flex items-center gap-1.5">
+              <label className="px-4 py-2 text-xs font-medium bg-white border border-slate-300 text-slate-800 rounded-lg hover:bg-slate-50 cursor-pointer inline-flex items-center gap-1.5">
                 <Upload className="w-3.5 h-3.5" />
                 Pilih File Excel (.xls / .xlsx)
                 <input
@@ -1163,7 +1163,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                 />
               </label>
               {excelFileName && (
-                <span className="text-xs text-stone-600">{excelFileName}</span>
+                <span className="text-xs text-slate-600">{excelFileName}</span>
               )}
             </div>
 
@@ -1174,39 +1174,39 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
             )}
 
             {excelImportSuccess && (
-              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
+              <div className="p-3 rounded-lg bg-teal-50 border border-teal-200 text-xs text-teal-800 flex items-center gap-2">
                 <Check className="w-4 h-4 shrink-0" />
                 {excelImportSuccess}
               </div>
             )}
 
             {parsedExcel && (
-              <div className="p-4 rounded-xl border border-stone-200 bg-stone-50 space-y-3">
-                <div className="text-xs font-bold text-stone-900">
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                <div className="text-xs font-bold text-slate-900">
                   Pratinjau Data Siap Diimpor:
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div className="bg-white border border-stone-200 rounded-lg p-3">
-                    <div className="text-stone-500">Kandang</div>
-                    <div className="font-mono-tabular text-base font-bold text-stone-900">
+                  <div className="bg-white border border-slate-200 rounded-lg p-3">
+                    <div className="text-slate-500">Kandang</div>
+                    <div className="font-mono-tabular text-base font-bold text-slate-900">
                       {parsedExcel.coops.length} baris
                     </div>
                   </div>
-                  <div className="bg-white border border-stone-200 rounded-lg p-3">
-                    <div className="text-stone-500">Data Ayam</div>
-                    <div className="font-mono-tabular text-base font-bold text-stone-900">
+                  <div className="bg-white border border-slate-200 rounded-lg p-3">
+                    <div className="text-slate-500">Data Ayam</div>
+                    <div className="font-mono-tabular text-base font-bold text-slate-900">
                       {parsedExcel.flocks.length} baris
                     </div>
                   </div>
-                  <div className="bg-white border border-stone-200 rounded-lg p-3">
-                    <div className="text-stone-500">Stok Pakan</div>
-                    <div className="font-mono-tabular text-base font-bold text-stone-900">
+                  <div className="bg-white border border-slate-200 rounded-lg p-3">
+                    <div className="text-slate-500">Stok Pakan</div>
+                    <div className="font-mono-tabular text-base font-bold text-slate-900">
                       {parsedExcel.feedStocks.length} baris
                     </div>
                   </div>
-                  <div className="bg-white border border-stone-200 rounded-lg p-3">
-                    <div className="text-stone-500">Modal Awal</div>
-                    <div className="font-mono-tabular text-base font-bold text-stone-900">
+                  <div className="bg-white border border-slate-200 rounded-lg p-3">
+                    <div className="text-slate-500">Modal Awal</div>
+                    <div className="font-mono-tabular text-base font-bold text-slate-900">
                       {parsedExcel.modals.length} baris
                     </div>
                   </div>
@@ -1227,7 +1227,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                   <button
                     type="button"
                     onClick={() => setParsedExcel(null)}
-                    className="px-3.5 py-2 text-xs border border-stone-300 rounded-lg bg-white text-stone-700"
+                    className="px-3.5 py-2 text-xs border border-slate-300 rounded-lg bg-white text-slate-700"
                   >
                     Batal
                   </button>
@@ -1235,7 +1235,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                     type="button"
                     disabled={busy}
                     onClick={handleConfirmExcelImport}
-                    className="px-4 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
+                    className="px-4 py-2 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800"
                   >
                     Impor ke Data Peternakan
                   </button>
@@ -1254,13 +1254,13 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
           aria-label="Konfirmasi Timpa File Google Drive"
           className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
         >
-          <div className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4">
-            <h3 className="text-base font-bold text-stone-900">
+          <div className="bg-white border border-slate-200/90 shadow-xs rounded-xl max-w-md w-full p-6 space-y-4">
+            <h3 className="text-base font-bold text-slate-900">
               Timpa Laporan di Google Drive?
             </h3>
-            <p className="text-xs text-stone-600 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed">
               File laporan dengan nama{' '}
-              <strong className="text-stone-900">{overwriteConfirm.filename}</strong> sudah ada di
+              <strong className="text-slate-900">{overwriteConfirm.filename}</strong> sudah ada di
               folder <strong>Peternakan Ayam Kampung</strong> pada Google Drive Anda. Apakah Anda
               ingin memperbarui dan menimpanya dengan versi terbaru?
             </p>
@@ -1268,7 +1268,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
               <button
                 type="button"
                 onClick={() => setOverwriteConfirm(null)}
-                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+                className="px-4 py-2 text-xs border border-slate-300 rounded-lg text-slate-700"
               >
                 Batal
               </button>
@@ -1276,7 +1276,7 @@ export const FinanceSalesReportsSection: React.FC<FinanceSalesReportsSectionProp
                 type="button"
                 disabled={busy || driveBusy}
                 onClick={handleConfirmOverwriteDrive}
-                className="px-4 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
+                className="px-4 py-2 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800"
               >
                 Ya, Timpa File
               </button>

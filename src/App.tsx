@@ -257,8 +257,8 @@ function FarmWorkspace() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F8F7F4] flex items-center justify-center p-6">
-        <div className="text-sm text-stone-600">Memuat data peternakan...</div>
+      <div className="min-h-screen bg-[#F4F6F9] flex items-center justify-center p-6">
+        <div className="text-sm text-slate-600">Memuat data peternakan...</div>
       </div>
     );
   }
@@ -266,9 +266,9 @@ function FarmWorkspace() {
   if (!isSandbox && (!authUser || !isUserVerified(authUser) || !farmProfile)) {
     if (authUser && isUserVerified(authUser) && !farmProfile && !needsFarmSetup && profileError) {
       return (
-        <div className="min-h-screen bg-[#F8F7F4] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-stone-200 rounded-xl p-6 space-y-4">
-            <h2 className="text-base font-bold text-stone-900">
+        <div className="min-h-screen bg-[#F4F6F9] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white border border-slate-200 shadow-xs rounded-xl p-6 space-y-4">
+            <h2 className="text-base font-bold text-slate-900">
               Gagal Memuat Profil Peternakan
             </h2>
             <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
@@ -278,7 +278,7 @@ function FarmWorkspace() {
               <button
                 type="button"
                 onClick={() => logoutFarmUser()}
-                className="px-3.5 py-2 text-xs border border-stone-300 rounded-lg text-stone-700 hover:bg-stone-50"
+                className="px-3.5 py-2 text-xs border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50"
               >
                 Keluar
               </button>
@@ -287,7 +287,7 @@ function FarmWorkspace() {
                 onClick={() => {
                   void loadOrCreateProfile(authUser);
                 }}
-                className="px-3.5 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
+                className="px-3.5 py-2 text-xs font-medium bg-teal-700 text-white rounded-lg hover:bg-teal-800"
               >
                 Coba Lagi
               </button>
@@ -320,13 +320,13 @@ function FarmWorkspace() {
   const displayEmail = farmProfile?.email ?? authUser?.email ?? '';
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] flex flex-col">
+    <div className="min-h-screen bg-[#F4F6F9] flex flex-col">
       {/* Top Bar Contract: 3 zones separated by gap-8 */}
-      <header className="bg-white border-b border-stone-200 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <header className="bg-slate-900 text-white border-b border-slate-800 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
         <button
           type="button"
           onClick={() => setActiveTab('ringkasan')}
-          className="font-display text-lg font-bold tracking-tight text-stone-900 whitespace-nowrap shrink-0 text-left"
+          className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 text-left"
         >
           TernakKampung
         </button>
@@ -344,8 +344,8 @@ function FarmWorkspace() {
                 onClick={() => setActiveTab(item.id)}
                 className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'border-emerald-700 text-stone-900 font-semibold'
-                    : 'border-transparent text-stone-600 hover:text-stone-900'
+                    ? 'border-teal-400 text-white font-semibold'
+                    : 'border-transparent text-slate-300 hover:text-white'
                 }`}
               >
                 {item.label}
@@ -361,7 +361,7 @@ function FarmWorkspace() {
               onClick={() => {
                 window.location.href = '/';
               }}
-              className="px-3.5 py-2 text-xs font-medium bg-stone-900 text-white rounded-lg hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0"
+              className="px-3.5 py-2 text-xs font-semibold bg-teal-600 text-white rounded-lg hover:bg-teal-500 transition-colors whitespace-nowrap shrink-0"
             >
               Masuk Akun
             </button>
@@ -370,7 +370,7 @@ function FarmWorkspace() {
               type="button"
               disabled={loggingOut}
               onClick={handleLogout}
-              className="px-3.5 py-2 text-xs font-medium bg-white border border-stone-300 text-stone-700 rounded-lg hover:bg-stone-50 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-60"
+              className="px-3.5 py-2 text-xs font-medium bg-slate-800 border border-slate-700 text-slate-100 rounded-lg hover:bg-slate-700 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-60"
             >
               <LogOut className="w-3.5 h-3.5" />
               {loggingOut ? 'Menyimpan riwayat...' : 'Keluar'}
@@ -382,7 +382,7 @@ function FarmWorkspace() {
       {/* Mobile Navigation Strip */}
       <nav
         aria-label="Navigasi seluler"
-        className="md:hidden bg-white border-b border-stone-200 px-4 py-2 flex items-center gap-2 overflow-x-auto"
+        className="md:hidden bg-slate-900 border-b border-slate-800 px-4 py-2 flex items-center gap-2 overflow-x-auto"
       >
         {navItems.map((item) => {
           const active = activeTab === item.id;
@@ -391,10 +391,10 @@ function FarmWorkspace() {
               key={item.id}
               type="button"
               onClick={() => setActiveTab(item.id)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors ${
                 active
-                  ? 'bg-emerald-700 text-white'
-                  : 'bg-stone-100 text-stone-700'
+                  ? 'bg-teal-600 text-white'
+                  : 'bg-slate-800 text-slate-300 hover:text-white'
               }`}
             >
               {item.label}
@@ -440,12 +440,12 @@ function FarmWorkspace() {
         {farmData.loading || farmData.seeding ? (
           <div className="space-y-4">
             {farmData.seeding && (
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+              <div className="p-4 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-900">
                 Menyiapkan data awal peternakan untuk {displayEmail}...
               </div>
             )}
-            <div className="h-24 bg-white border border-stone-200 rounded-xl animate-pulse" />
-            <div className="h-64 bg-white border border-stone-200 rounded-xl animate-pulse" />
+            <div className="h-24 bg-white border border-slate-200 rounded-xl animate-pulse" />
+            <div className="h-64 bg-white border border-slate-200 rounded-xl animate-pulse" />
           </div>
         ) : (
           <>
@@ -528,14 +528,14 @@ function FarmWorkspace() {
 
             {activeTab === 'keuangan_laporan' && (
               <div className="space-y-6">
-                <div className="flex flex-wrap sm:inline-flex items-center gap-1 p-1 bg-stone-200/70 rounded-lg max-w-full">
+                <div className="flex flex-wrap sm:inline-flex items-center gap-1 p-1 bg-slate-200/80 rounded-lg max-w-full">
                   <button
                     type="button"
                     onClick={() => setFinanceSubTab('keuangan')}
                     className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                       financeSubTab === 'keuangan'
-                        ? 'bg-white text-stone-900 shadow-sm'
-                        : 'text-stone-600 hover:text-stone-900'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     Keuangan &amp; Penjualan
@@ -545,8 +545,8 @@ function FarmWorkspace() {
                     onClick={() => setFinanceSubTab('laporan')}
                     className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors text-left sm:whitespace-nowrap ${
                       financeSubTab === 'laporan'
-                        ? 'bg-white text-stone-900 shadow-sm'
-                        : 'text-stone-600 hover:text-stone-900'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     Laporan PDF, Google Drive &amp; Impor Excel (.xls)
