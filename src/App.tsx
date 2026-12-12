@@ -498,6 +498,7 @@ function FarmWorkspace() {
             {activeTab === 'telur' && (
               <EggsAndIncubatorSection
                 coops={farmData.coops}
+                flocks={farmData.flocks}
                 eggLogs={farmData.eggLogs}
                 incubators={farmData.incubators}
                 incubatorBatches={farmData.incubatorBatches}
@@ -505,6 +506,7 @@ function FarmWorkspace() {
                 onAddIncubatorUnit={farmData.addIncubatorUnit}
                 onTransferEggs={farmData.transferEggsToIncubator}
                 onUpdateIncubatorCondition={farmData.updateIncubatorCondition}
+                onCompleteIncubatorPeriod={farmData.completeIncubatorPeriod}
                 onHatchToDocCoop={farmData.hatchToDocCoop}
               />
             )}

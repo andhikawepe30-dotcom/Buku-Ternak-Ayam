@@ -5,6 +5,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   limit,
   onSnapshot,
   query,
@@ -48,9 +49,14 @@ import {
   calculateFeedingLogsFlockDeltas,
   extractOriginCoopName,
   extractReadableError,
+  formatCompletedBatchNotes,
+  getCoopLiveOccupancy,
+  getIncubatorBatchRemaining,
   getTodayISO,
   reconcileFeedStockDeltasKg,
   reconcileFeedingLogFlockDeltas,
+  validateCoopCapacityValue,
+  validateCoopPlacement,
 } from '../utils/farmCalculations';
 import {
   serializeCoopDoc,
@@ -64,7 +70,12 @@ import {
   serializeMovementDoc,
   serializeSaleDoc,
 } from '../utils/firestoreSerializers';
-import { FarmSeedPayload, buildAndhikaSeedData, isAndhikaPresetEmail } from '../data/andhikaPresetSeed';
+import {
+  ANDHIKA_PRESET_KEY,
+  FarmSeedPayload,
+  buildAndhikaSeedData,
+  isAndhikaPresetEmail,
+} from '../data/andhikaPresetSeed';
 
 function makeId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 8);
@@ -317,12 +328,47 @@ export function useFarmData(
       try {
         const metaSnap = await getDoc(doc(db, seedMetaPath));
         if (cancelled) return;
-        if (metaSnap.exists()) {
+        const currentPresetKey = metaSnap.exists() ? metaSnap.data()?.presetKey : null;
+        if (currentPresetKey === ANDHIKA_PRESET_KEY) {
           finished = true;
           return;
         }
 
         setState((s) => ({ ...s, seeding: true }));
+
+        if (metaSnap.exists()) {
+          const collectionsToReplace = [
+            'coops',
+            'flocks',
+            'movements',
+            'eggLogs',
+            'incubators',
+            'incubatorBatches',
+            'feedingLogs',
+            'feedStocks',
+            'finances',
+            'sales',
+          ];
+          const deleteOps: BatchWriteOp[] = [];
+          for (const colName of collectionsToReplace) {
+            const snap = await getDocs(
+              query(
+                collection(db, `farms/${userId}/${colName}`),
+                where('ownerId', '==', userId),
+                limit(500)
+              )
+            );
+            for (const d of snap.docs) {
+              deleteOps.push({ type: 'delete', ref: d.ref });
+            }
+          }
+          deleteOps.push({ type: 'delete', ref: doc(db, seedMetaPath) });
+          if (cancelled) return;
+          if (deleteOps.length > 0) {
+            await commitOpsInChunks(deleteOps);
+          }
+        }
+        if (cancelled) return;
         const seed = buildAndhikaSeedData(userId);
         const nowTs = serverTimestamp();
 
@@ -425,13 +471,16 @@ export function useFarmData(
 
   const addCoop = useCallback(
     async (input: { name: string; type: CoopType; capacity: number; notes: string }) => {
+      const nextName = input.name.trim().slice(0, 80);
+      if (!nextName) throw new Error('Nama kandang wajib diisi.');
+      const validatedCap = validateCoopCapacityValue(input.type, input.capacity);
       const id = makeId('coop');
       const coop: Coop = {
         id,
         ownerId: effectiveOwner,
-        name: input.name.trim().slice(0, 80),
+        name: nextName,
         type: input.type,
-        capacity: Math.max(1, Math.round(input.capacity)),
+        capacity: validatedCap,
         notes: input.notes.trim().slice(0, 300),
       };
       if (isSandbox) {
@@ -478,7 +527,8 @@ export function useFarmData(
     }) => {
       const nextName = input.name.trim().slice(0, 80);
       if (!nextName) throw new Error('Nama kandang wajib diisi.');
-      const nextCap = Math.max(1, Math.min(100000, Math.round(input.capacity)));
+      const currentOccupancy = getCoopLiveOccupancy(input.coopId, state.flocks);
+      const nextCap = validateCoopCapacityValue(input.type, input.capacity, currentOccupancy);
       const nextNotes = input.notes.trim().slice(0, 300);
 
       if (isSandbox) {
@@ -506,7 +556,7 @@ export function useFarmData(
         handleFirestoreError(e, OperationType.UPDATE, path);
       }
     },
-    [isSandbox, userId]
+    [isSandbox, state.flocks, userId]
   );
 
   const addFlockBatch = useCallback(
@@ -523,6 +573,9 @@ export function useFarmData(
     }) => {
       const id = makeId('flock');
       const qty = Math.max(1, Math.round(input.quantity));
+      const targetCoop = state.coops.find((c) => c.id === input.coopId);
+      if (!targetCoop) throw new Error('Kandang tujuan tidak ditemukan.');
+      validateCoopPlacement(targetCoop, getCoopLiveOccupancy(targetCoop.id, state.flocks), qty);
       const costPerBird = Math.max(0, input.acquisitionCostPerBird);
       const batch: FlockBatch = {
         id,
@@ -611,7 +664,7 @@ export function useFarmData(
       }
       return batch;
     },
-    [effectiveOwner, isSandbox, userId]
+    [effectiveOwner, isSandbox, state.coops, state.flocks, userId]
   );
 
   const moveFlockBirds = useCallback(
@@ -626,6 +679,9 @@ export function useFarmData(
         throw new Error('Kandang tujuan harus berbeda dari kandang asal.');
       }
       const moveQty = Math.min(input.flock.quantity, Math.max(1, Math.round(input.quantity)));
+      const targetCoop = state.coops.find((c) => c.id === input.targetCoopId);
+      if (!targetCoop) throw new Error('Kandang tujuan tidak ditemukan.');
+      validateCoopPlacement(targetCoop, getCoopLiveOccupancy(targetCoop.id, state.flocks), moveQty);
       const remainingQty = input.flock.quantity - moveQty;
       const ratio = input.flock.quantity > 0 ? moveQty / input.flock.quantity : 1;
       const movedFeedCost = Math.round(input.flock.allocatedFeedCost * ratio);
@@ -760,7 +816,7 @@ export function useFarmData(
         handleFirestoreError(e, OperationType.WRITE, `farms/${userId}/flocks`);
       }
     },
-    [effectiveOwner, isSandbox, state.coops, userId]
+    [effectiveOwner, isSandbox, state.coops, state.flocks, userId]
   );
 
   const recordFlockMortality = useCallback(
@@ -826,6 +882,16 @@ export function useFarmData(
       notes: string;
     }) => {
       const nextQty = Math.max(0, Math.min(100000, Math.round(input.quantity)));
+      if (nextQty > input.flock.quantity) {
+        const coop = state.coops.find((c) => c.id === input.flock.coopId);
+        if (coop) {
+          const otherOccupancy = Math.max(
+            0,
+            getCoopLiveOccupancy(coop.id, state.flocks) - input.flock.quantity
+          );
+          validateCoopPlacement(coop, otherOccupancy, nextQty);
+        }
+      }
       const nextInitialQty = Math.max(1, Math.min(100000, Math.max(input.flock.initialQuantity, nextQty)));
       const nextCost = Math.max(0, input.acquisitionCostPerBird);
       const nextNotes = input.notes.trim().slice(0, 300);
@@ -868,7 +934,7 @@ export function useFarmData(
         handleFirestoreError(e, OperationType.UPDATE, path);
       }
     },
-    [isSandbox, userId]
+    [isSandbox, state.coops, state.flocks, userId]
   );
 
   const addEggLog = useCallback(
@@ -1070,6 +1136,69 @@ export function useFarmData(
     [isSandbox, userId]
   );
 
+  const completeIncubatorPeriod = useCallback(
+    async (input: { batches: IncubatorBatch[]; note: string }) => {
+      const activeBatches = input.batches.filter((b) => b.status !== 'selesai');
+      if (activeBatches.length === 0) {
+        throw new Error('Semua batch pada periode ini sudah berstatus selesai.');
+      }
+
+      const updates = activeBatches.map((b) => {
+        const remaining = getIncubatorBatchRemaining(b);
+        const infertileCount = b.infertileCount + remaining;
+        const notes = formatCompletedBatchNotes(b.notes, remaining, input.note);
+        return {
+          id: b.id,
+          remaining,
+          infertileCount,
+          notes,
+        };
+      });
+
+      const totalFailedHatch = updates.reduce((sum, u) => sum + u.remaining, 0);
+      const updateMap = new Map(updates.map((u) => [u.id, u]));
+
+      if (isSandbox) {
+        setState((s) => ({
+          ...s,
+          incubatorBatches: s.incubatorBatches.map((b) => {
+            const u = updateMap.get(b.id);
+            return u
+              ? {
+                  ...b,
+                  infertileCount: u.infertileCount,
+                  status: 'selesai' as const,
+                  notes: u.notes,
+                }
+              : b;
+          }),
+        }));
+        return { totalFailedHatch };
+      }
+
+      if (!userId) throw new Error('Sesi pengguna tidak aktif.');
+      try {
+        const nowTs = serverTimestamp();
+        const ops: BatchWriteOp[] = updates.map((u) => ({
+          type: 'update',
+          ref: doc(db, `farms/${userId}/incubatorBatches/${u.id}`),
+          data: {
+            infertileCount: u.infertileCount,
+            status: 'selesai',
+            notes: u.notes,
+            updatedAt: nowTs,
+          },
+        }));
+        await commitOpsInChunks(ops);
+      } catch (e) {
+        handleFirestoreError(e, OperationType.UPDATE, `farms/${userId}/incubatorBatches`);
+      }
+
+      return { totalFailedHatch };
+    },
+    [isSandbox, userId]
+  );
+
   const hatchToDocCoop = useCallback(
     async (input: {
       batch: IncubatorBatch;
@@ -1081,6 +1210,10 @@ export function useFarmData(
       docUnitCost: number;
       notes: string;
     }) => {
+      const targetCoop = state.coops.find((c) => c.id === input.targetCoopId);
+      if (!targetCoop) {
+        throw new Error('Kandang DOC tujuan tidak ditemukan.');
+      }
       const availableForHatch = Math.max(
         0,
         input.batch.totalEggs -
@@ -1094,9 +1227,123 @@ export function useFarmData(
           `Jumlah menetas (${qty}) melebihi sisa telur di mesin (${availableForHatch} butir).`
         );
       }
+      validateCoopPlacement(
+        targetCoop,
+        getCoopLiveOccupancy(targetCoop.id, state.flocks),
+        qty
+      );
+
       const newHatchedTotal = input.batch.hatchedTotal + qty;
       const remaining = availableForHatch - qty;
       const newStatus: 'aktif' | 'selesai' = remaining <= 0 ? 'selesai' : 'aktif';
+      const unitCost = Math.max(0, input.docUnitCost);
+
+      // Jika sudah ada kelompok DOC dengan jenis, kelamin, dan tanggal menetas persis sama di kandang tersebut,
+      // tambahkan jumlahnya; jika tanggal menetas/usia berbeda, buat batch baru agar tiap usia terpantau terpisah.
+      const existingSameCohort = state.flocks.find(
+        (f) =>
+          f.coopId === input.targetCoopId &&
+          f.breed === input.breed &&
+          f.sex === input.sex &&
+          f.hatchDate === input.hatchDate &&
+          f.source === 'tetas_sendiri' &&
+          f.quantity > 0
+      );
+
+      const moveId = makeId('mov');
+
+      if (existingSameCohort) {
+        const mergedQty = existingSameCohort.quantity + qty;
+        const mergedInitialQty = Math.min(
+          100000,
+          existingSameCohort.initialQuantity + qty
+        );
+        const weightedCost = Math.round(
+          (existingSameCohort.acquisitionCostPerBird * existingSameCohort.quantity +
+            unitCost * qty) /
+            Math.max(1, mergedQty)
+        );
+        const updatedNotes = existingSameCohort.notes
+          .trim()
+          .slice(0, 300);
+
+        const movement: FlockMovement = {
+          id: moveId,
+          ownerId: effectiveOwner,
+          date: input.hatchDate,
+          type: 'tambah',
+          flockId: existingSameCohort.id,
+          fromCoopId: '',
+          toCoopId: input.targetCoopId,
+          quantity: qty,
+          unitPrice: unitCost,
+          reason: `Menetas bertahap (${input.batch.entryDate}) masuk ${targetCoop.name}`,
+        };
+
+        if (isSandbox) {
+          setState((s) => ({
+            ...s,
+            incubatorBatches: s.incubatorBatches.map((b) =>
+              b.id === input.batch.id
+                ? { ...b, hatchedTotal: newHatchedTotal, status: newStatus }
+                : b
+            ),
+            flocks: s.flocks.map((f) =>
+              f.id === existingSameCohort.id
+                ? {
+                    ...f,
+                    quantity: mergedQty,
+                    initialQuantity: mergedInitialQty,
+                    acquisitionCostPerBird: weightedCost,
+                    notes: updatedNotes,
+                  }
+                : f
+            ),
+            movements: [movement, ...s.movements],
+          }));
+          return existingSameCohort;
+        }
+
+        if (!userId) throw new Error('Sesi pengguna tidak aktif.');
+        try {
+          const nowTs = serverTimestamp();
+          await commitOpsInChunks([
+            {
+              type: 'update',
+              ref: doc(db, `farms/${userId}/incubatorBatches/${input.batch.id}`),
+              data: {
+                hatchedTotal: newHatchedTotal,
+                status: newStatus,
+                updatedAt: nowTs,
+              },
+            },
+            {
+              type: 'update',
+              ref: doc(db, `farms/${userId}/flocks/${existingSameCohort.id}`),
+              data: {
+                quantity: mergedQty,
+                initialQuantity: mergedInitialQty,
+                acquisitionCostPerBird: weightedCost,
+                notes: updatedNotes,
+                updatedAt: nowTs,
+              },
+            },
+            {
+              type: 'set',
+              ref: doc(db, `farms/${userId}/movements/${moveId}`),
+              data: serializeMovementDoc(movement, userId, nowTs),
+            },
+          ]);
+        } catch (e) {
+          handleFirestoreError(e, OperationType.WRITE, `farms/${userId}/flocks`);
+        }
+        return {
+          ...existingSameCohort,
+          quantity: mergedQty,
+          initialQuantity: mergedInitialQty,
+          acquisitionCostPerBird: weightedCost,
+        };
+      }
 
       const flockId = makeId('flock');
       const newFlock: FlockBatch = {
@@ -1109,7 +1356,7 @@ export function useFarmData(
         quantity: qty,
         initialQuantity: qty,
         source: 'tetas_sendiri',
-        acquisitionCostPerBird: Math.max(0, input.docUnitCost),
+        acquisitionCostPerBird: unitCost,
         allocatedFeedCost: 0,
         allocatedOpsCost: 0,
         notes:
@@ -1117,7 +1364,6 @@ export function useFarmData(
           `Menetas dari mesin tetas (${input.batch.entryDate})`,
       };
 
-      const moveId = makeId('mov');
       const movement: FlockMovement = {
         id: moveId,
         ownerId: effectiveOwner,
@@ -1127,8 +1373,8 @@ export function useFarmData(
         fromCoopId: '',
         toCoopId: input.targetCoopId,
         quantity: qty,
-        unitPrice: Math.max(0, input.docUnitCost),
-        reason: `Menetas bertahap dari mesin tetas masuk Kandang DOC`,
+        unitPrice: unitCost,
+        reason: `Menetas bertahap dari mesin tetas masuk ${targetCoop.name}`,
       };
 
       if (isSandbox) {
@@ -1174,7 +1420,7 @@ export function useFarmData(
       }
       return newFlock;
     },
-    [effectiveOwner, isSandbox, userId]
+    [effectiveOwner, isSandbox, state.coops, state.flocks, userId]
   );
 
   const restockFeed = useCallback(
@@ -1861,12 +2107,13 @@ export function useFarmData(
       for (const row of parsed.coops) {
         if (!coopNameMap.has(row.name.toLowerCase())) {
           const newId = makeId('coop');
+          const validatedCap = validateCoopCapacityValue(row.type, row.capacity);
           const coop: Coop = {
             id: newId,
             ownerId: effectiveOwner,
             name: row.name,
             type: row.type,
-            capacity: row.capacity,
+            capacity: validatedCap,
             notes: row.notes,
           };
           coopNameMap.set(row.name.toLowerCase(), newId);
@@ -1877,12 +2124,13 @@ export function useFarmData(
       for (const fRow of parsed.flocks) {
         if (!coopNameMap.has(fRow.coopName.toLowerCase())) {
           const newId = makeId('coop');
+          const needsLargerType = fRow.quantity > 50;
           const coop: Coop = {
             id: newId,
             ownerId: effectiveOwner,
             name: fRow.coopName,
-            type: 'UMBARAN',
-            capacity: Math.max(50, fRow.quantity),
+            type: needsLargerType ? 'PANEN' : 'UMBARAN',
+            capacity: needsLargerType ? Math.max(50, fRow.quantity) : 50,
             notes: 'Dibuat otomatis dari impor Excel',
           };
           coopNameMap.set(fRow.coopName.toLowerCase(), newId);
@@ -2054,6 +2302,7 @@ export function useFarmData(
     addIncubatorUnit,
     transferEggsToIncubator,
     updateIncubatorCondition,
+    completeIncubatorPeriod,
     hatchToDocCoop,
     restockFeed,
     correctFeedStock,

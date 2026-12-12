@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  analyzeIndukanPerformance,
   appendOriginCoopToNotes,
   calculateAgeDays,
   calculateFeedForecasts,
@@ -8,8 +9,13 @@ import {
   calculateFinanceSummary,
   calculateFlockEconomics,
   estimateDailyFeedByCoops,
+  extractFailedHatchCount,
+  formatCompletedBatchNotes,
+  getCoopDefaultCapacity,
+  getCoopMaxCapacity,
   getEggAvailableCount,
   getHatchDateFromAgeDays,
+  getIncubatorBatchConditionBreakdown,
   getIncubatorBatchRemaining,
   getIncubatorCountdown,
   getIndukanFeedingRecommendation,
@@ -20,6 +26,8 @@ import {
   reconcileFeedingLogFlockDeltas,
   resolveFlockOriginCoopName,
   sanitizeReportFilename,
+  validateCoopCapacityValue,
+  validateCoopPlacement,
 } from './farmCalculations';
 import {
   Coop,
@@ -79,8 +87,8 @@ test('calculateFlockEconomics computes HPP, BEP, and projected margin accurately
 });
 
 test('calculateFlockEconomics uses cumulative feeding standards when coops and stocks are provided', () => {
-  const seed = buildAndhikaSeedData('u1', '2026-12-09');
-  const doc01Gatot = seed.flocks.find((f) => f.id === 'fl_doc01_gk')!;
+  const seed = buildAndhikaSeedData('u1', '2026-12-11');
+  const doc01Gatot = seed.flocks.find((f) => f.id === 'fl_doc01_8d_gk')!;
   const pemb01Gatot = seed.flocks.find((f) => f.id === 'fl_pmb01_gk')!;
   const umb01Gatot = seed.flocks.find((f) => f.id === 'fl_umb01_gk')!;
   const indukan1Betina = seed.flocks.find((f) => f.id === 'fl_ind1_b_gk')!;
@@ -92,25 +100,25 @@ test('calculateFlockEconomics uses cumulative feeding standards when coops and s
     indukanSessionsPerDay: 1 as const,
   };
 
-  // DOC 01 (usia 5 hr, total 14 ekor): 5 hari * 300g * Rp 9.7/g = 14550 / 14 = 1039 per ekor
-  const docEcon = calculateFlockEconomics(doc01Gatot, DEFAULT_PRICE_REFERENCES, '2026-12-09', econOpts);
-  assert.equal(docEcon.colonySize, 14);
-  assert.equal(docEcon.standardFeedCostPerBird, 1039);
-  assert.equal(docEcon.hppPerBird, 1039);
+  // DOC 01 (usia 8 hr, total 13 ekor): 8 hari * 300g * Rp 9.7/g = 23280 / 13 = 1791 per ekor
+  const docEcon = calculateFlockEconomics(doc01Gatot, DEFAULT_PRICE_REFERENCES, '2026-12-11', econOpts);
+  assert.equal(docEcon.colonySize, 13);
+  assert.equal(docEcon.standardFeedCostPerBird, 1791);
+  assert.equal(docEcon.hppPerBird, 1791);
 
-  // Pembesaran 01 (usia 22 hr, total 26 ekor): (21*300 + 1*440)*9.7 / 26 = 2515 per ekor
-  const pembEcon = calculateFlockEconomics(pemb01Gatot, DEFAULT_PRICE_REFERENCES, '2026-12-09', econOpts);
-  assert.equal(pembEcon.colonySize, 26);
-  assert.equal(pembEcon.standardFeedCostPerBird, 2515);
+  // Pembesaran 01 (usia 25 hr, total 17 ekor): (21*300 + 4*440)*9.7 / 17 = 78182 / 17 = 4599 per ekor
+  const pembEcon = calculateFlockEconomics(pemb01Gatot, DEFAULT_PRICE_REFERENCES, '2026-12-11', econOpts);
+  assert.equal(pembEcon.colonySize, 17);
+  assert.equal(pembEcon.standardFeedCostPerBird, 4599);
 
   // Umbaran 01 (usia 40 hr, total 17 ekor): (21*300 + 19*440)*9.7 / 17 = 142202 / 17 = 8365 per ekor
-  const umbEcon = calculateFlockEconomics(umb01Gatot, DEFAULT_PRICE_REFERENCES, '2026-12-09', econOpts);
+  const umbEcon = calculateFlockEconomics(umb01Gatot, DEFAULT_PRICE_REFERENCES, '2026-12-11', econOpts);
   assert.equal(umbEcon.colonySize, 17);
   assert.equal(umbEcon.standardFeedCostPerBird, 8365);
 
   // Indukan 1 (32 total indukan across all Indukan coops): should be > 0 and reflect sessionsPerDay
-  const ind1Session = calculateFlockEconomics(indukan1Betina, DEFAULT_PRICE_REFERENCES, '2026-12-09', econOpts);
-  const ind2Sessions = calculateFlockEconomics(indukan1Betina, DEFAULT_PRICE_REFERENCES, '2026-12-09', {
+  const ind1Session = calculateFlockEconomics(indukan1Betina, DEFAULT_PRICE_REFERENCES, '2026-12-11', econOpts);
+  const ind2Sessions = calculateFlockEconomics(indukan1Betina, DEFAULT_PRICE_REFERENCES, '2026-12-11', {
     ...econOpts,
     indukanSessionsPerDay: 2,
   });
@@ -175,28 +183,43 @@ test('origin coop helpers tag notes and resolve moved flocks from notes or movem
   );
 });
 
-test('groupIncubatorBatchesByPeriod unites same entryDate batches and computes hatch downtime', () => {
-  const seed = buildAndhikaSeedData('u1', '2026-12-09');
+test('groupIncubatorBatchesByPeriod unites same entryDate batches and computes 21-day progress bar', () => {
+  const seed = buildAndhikaSeedData('u1', '2026-12-11');
   assert.equal(seed.incubatorBatches.length, 8);
 
-  const groups = groupIncubatorBatchesByPeriod(seed.incubatorBatches, seed.incubators, '2026-12-09');
+  const groups = groupIncubatorBatchesByPeriod(seed.incubatorBatches, seed.incubators, '2026-12-11');
   assert.equal(groups.length, 4);
 
-  // Periode 1: 2026-11-22 -> est hatch 2026-12-13 (4 days remaining)
+  // Periode 1: 2026-11-22 -> on 2026-12-11 it is day 19 of 21 (2 days remaining, 90% progress, 5 hatched -> 16 remaining)
   assert.equal(groups[0].entryDate, '2026-11-22');
   assert.equal(groups[0].totalEggs, 21);
+  assert.equal(groups[0].hatchedTotal, 5);
+  assert.equal(groups[0].remainingEggs, 16);
   assert.equal(groups[0].breedBreakdown.length, 2);
-  assert.equal(groups[0].countdown.daysRemaining, 4);
+  assert.equal(groups[0].countdown.daysRemaining, 2);
+  assert.equal(groups[0].countdown.incubationDay, 19);
+  assert.equal(groups[0].countdown.progressPercent, 90);
   assert.equal(groups[0].countdown.statusLevel, 'segera_siapkan_doc');
 
-  // Periode 2: 2026-11-25 -> 7 days remaining
+  // Periode 2: 2026-11-25 -> 5 days remaining (day 16 of 21 = 76%)
   assert.equal(groups[1].totalEggs, 10);
-  assert.equal(groups[1].countdown.daysRemaining, 7);
-  assert.equal(groups[1].countdown.statusLevel, 'siapkan_doc');
+  assert.equal(groups[1].countdown.daysRemaining, 5);
+  assert.equal(groups[1].countdown.progressPercent, 76);
+  assert.equal(groups[1].countdown.statusLevel, 'segera_siapkan_doc');
 
-  // Day-of hatch check
-  assert.equal(getIncubatorCountdown('2026-11-18', '2026-12-09').statusLevel, 'menetas_hari_ini');
-  assert.equal(getIncubatorCountdown('2026-11-16', '2026-12-09').statusLevel, 'lewat_jadwal');
+  // Day-of hatch check (21 days = 100% full, >21 days stays 100% full)
+  const day0Info = getIncubatorCountdown('2026-12-11', '2026-12-11');
+  assert.equal(day0Info.progressPercent, 0);
+
+  const day21Info = getIncubatorCountdown('2026-11-20', '2026-12-11');
+  assert.equal(day21Info.statusLevel, 'menetas_hari_ini');
+  assert.equal(day21Info.progressDays, 21);
+  assert.equal(day21Info.progressPercent, 100);
+
+  const overdueInfo = getIncubatorCountdown('2026-11-16', '2026-12-11');
+  assert.equal(overdueInfo.statusLevel, 'lewat_jadwal');
+  assert.equal(overdueInfo.progressDays, 21);
+  assert.equal(overdueInfo.progressPercent, 100);
 });
 
 test('Indukan feeding recommendation toggles 1x/day on tight stock vs 2x/day on ample stock', () => {
@@ -461,4 +484,164 @@ test('feeding log edit and deletion recalculate feed stock and flock HPP cost de
   assert.equal(costDeleteDeltas.get('f_ind'), -12000);
 });
 
+test('estimateDailyFeedByCoops includes Jagung Giling for 46-90 day chickens', () => {
+  const coops: Coop[] = [
+    { id: 'c_umb', ownerId: 'u1', name: 'Kandang Umbaran 46-90', type: 'UMBARAN', capacity: 50, notes: '' },
+  ];
+  const flocks: FlockBatch[] = [
+    {
+      id: 'f_60d',
+      ownerId: 'u1',
+      coopId: 'c_umb',
+      breed: 'Gatotkaca',
+      sex: 'Campuran',
+      hatchDate: '2026-10-10', // 60 days on 2026-12-09
+      quantity: 20,
+      initialQuantity: 20,
+      source: 'tetas_sendiri',
+      acquisitionCostPerBird: 0,
+      allocatedFeedCost: 0,
+      allocatedOpsCost: 0,
+      notes: '',
+    },
+  ];
+  const usage = estimateDailyFeedByCoops(coops, flocks, '2026-12-09');
+  assert.equal(Number(usage['New Hope 623'].toFixed(2)), 1.29);
+  assert.equal(Number(usage['Dedak Padi'].toFixed(2)), 1.2);
+  assert.equal(Number(usage['Jagung Giling'].toFixed(2)), 0.6);
+});
+
+test('coop capacity limits enforce 30 (DOC), 50 (Pembesaran), and 50 (Umbaran)', () => {
+  assert.equal(getCoopDefaultCapacity('DOC'), 30);
+  assert.equal(getCoopMaxCapacity('DOC'), 30);
+  assert.equal(getCoopDefaultCapacity('PEMBESARAN'), 50);
+  assert.equal(getCoopMaxCapacity('PEMBESARAN'), 50);
+  assert.equal(getCoopDefaultCapacity('UMBARAN'), 50);
+  assert.equal(getCoopMaxCapacity('UMBARAN'), 50);
+
+  assert.equal(validateCoopCapacityValue('DOC', 30), 30);
+  assert.throws(() => validateCoopCapacityValue('DOC', 31), /maksimal 30 ekor/i);
+  assert.throws(() => validateCoopCapacityValue('PEMBESARAN', 60), /maksimal 50 ekor/i);
+  assert.throws(() => validateCoopCapacityValue('UMBARAN', 55), /maksimal 50 ekor/i);
+  assert.throws(() => validateCoopCapacityValue('DOC', 10, 15), /kurang dari isi kandang/i);
+
+  const docCoop: Coop = {
+    id: 'c_doc1',
+    ownerId: 'u1',
+    name: 'Kandang DOC 01',
+    type: 'DOC',
+    capacity: 30,
+    notes: '',
+  };
+  validateCoopPlacement(docCoop, 13, 17); // exact 30 allowed
+  assert.throws(() => validateCoopPlacement(docCoop, 13, 18), /maksimal 30 ekor/i);
+});
+
+test('completing incubator period records remaining eggs as gagal menetas in notes and fertility metrics', () => {
+  const seed = buildAndhikaSeedData('u1', '2026-12-11');
+  // Complete Period 1 (2026-11-22): ib_p1_gk (12 eggs, 2 hatched -> 10 remaining) & ib_p1_k4 (9 eggs, 3 hatched -> 6 remaining)
+  const completedBatches = seed.incubatorBatches.map((b) => {
+    if (b.entryDate !== '2026-11-22') return b;
+    const rem = getIncubatorBatchRemaining(b);
+    return {
+      ...b,
+      infertileCount: b.infertileCount + rem,
+      status: 'selesai' as const,
+      notes: formatCompletedBatchNotes(b.notes, rem, 'Suhu mesin stabil, banyak telur bening'),
+    };
+  });
+
+  const p1Gk = completedBatches.find((b) => b.id === 'ib_p1_gk')!;
+  assert.equal(p1Gk.infertileCount, 10);
+  assert.equal(getIncubatorBatchRemaining(p1Gk), 0);
+  assert.equal(extractFailedHatchCount(p1Gk), 10);
+  assert.ok(p1Gk.notes.startsWith('[Gagal menetas: 10 btr]'));
+  assert.ok(p1Gk.notes.length <= 300);
+
+  const br = getIncubatorBatchConditionBreakdown(p1Gk);
+  assert.equal(br.failedHatch, 10);
+  assert.equal(br.candlingInfertile, 0);
+  assert.equal(br.decidedEggs, 12);
+
+  const groups = groupIncubatorBatchesByPeriod(completedBatches, seed.incubators, '2026-12-11');
+  const finishedGroup = groups.find((g) => g.entryDate === '2026-11-22')!;
+  assert.equal(finishedGroup.status, 'selesai');
+  assert.equal(finishedGroup.remainingEggs, 0);
+  assert.equal(finishedGroup.failedHatchCount, 16);
+  assert.equal(finishedGroup.hatchedTotal, 5);
+  assert.equal(finishedGroup.fertilityRatePercent, 24); // 5 / 21
+  assert.equal(finishedGroup.hatchRatePercent, 24);
+  assert.ok(finishedGroup.completionNotes.some((n) => n.includes('Suhu mesin stabil')));
+});
+
+test('analyzeIndukanPerformance scores egg production max/belum maksimal and fertility keep/replace decisions', () => {
+  const seed = buildAndhikaSeedData('u1', '2026-12-11');
+
+  // Before completing Period 1: Indukan 1 is Sudah Maksimal, Indukan 2 is Belum Maksimal, Indukan 4 & 5 are Calon Indukan
+  const initialPerf = analyzeIndukanPerformance(
+    seed.coops,
+    seed.flocks,
+    seed.eggLogs,
+    seed.incubatorBatches,
+    '2026-12-11'
+  );
+  assert.equal(initialPerf.length, 5);
+
+  const ind1Initial = initialPerf.find((r) => r.coop.id === 'coop_indukan_1')!;
+  // 4 eggLogs + 35 unlogged incubator eggs = 39 eggs over 20 days / 4 hens = 49% HDP (>= 45%)
+  assert.equal(ind1Initial.totalEggsRecorded, 39);
+  assert.equal(ind1Initial.hdpPercent, 49);
+  assert.equal(ind1Initial.productionStatus, 'maksimal');
+  assert.equal(ind1Initial.productionLabel, 'Sudah Maksimal');
+  assert.equal(ind1Initial.decisionCode, 'pertahankan');
+
+  const ind2Initial = initialPerf.find((r) => r.coop.id === 'coop_indukan_2')!;
+  // 6 eggLogs + 35 unlogged incubator eggs = 41 eggs over 20 days / 6 hens = 34% HDP (25-44%)
+  assert.equal(ind2Initial.totalEggsRecorded, 41);
+  assert.equal(ind2Initial.hdpPercent, 34);
+  assert.equal(ind2Initial.productionStatus, 'belum_maksimal');
+  assert.equal(ind2Initial.productionLabel, 'Belum Maksimal');
+  assert.equal(ind2Initial.decisionCode, 'optimalkan_pakan');
+
+  const ind3 = initialPerf.find((r) => r.coop.id === 'coop_indukan_3')!;
+  assert.equal(ind3.productionStatus, 'mulai_bertelur');
+  assert.equal(ind3.isRatioOverMale, true); // 2 males : 4 females = 1:2
+
+  const ind4 = initialPerf.find((r) => r.coop.id === 'coop_indukan_4')!;
+  assert.equal(ind4.productionStatus, 'calon_indukan');
+  assert.equal(ind4.decisionCode, 'rawat_calon');
+
+  // After completing Period 1 with remaining eggs marked failed to hatch:
+  const completedBatches = seed.incubatorBatches.map((b) => {
+    if (b.entryDate !== '2026-11-22') return b;
+    const rem = getIncubatorBatchRemaining(b);
+    return {
+      ...b,
+      infertileCount: b.infertileCount + rem,
+      status: 'selesai' as const,
+      notes: formatCompletedBatchNotes(b.notes, rem, 'Evaluasi fertilitas periode 1'),
+    };
+  });
+
+  const postPerf = analyzeIndukanPerformance(
+    seed.coops,
+    seed.flocks,
+    seed.eggLogs,
+    completedBatches,
+    '2026-12-11'
+  );
+  const ind1Post = postPerf.find((r) => r.coop.id === 'coop_indukan_1')!;
+  // 2 hatched / 12 decided -> 17% fertility -> produksi maksimal tapi fertilitas rendah => evaluasi_pejantan
+  assert.equal(ind1Post.failedHatchCount, 10);
+  assert.equal(ind1Post.fertilityRatePercent, 17);
+  assert.equal(ind1Post.fertilityStatus, 'rendah');
+  assert.equal(ind1Post.decisionCode, 'evaluasi_pejantan');
+  assert.equal(ind1Post.fertilityNotes.length, 1);
+
+  const ind2Post = postPerf.find((r) => r.coop.id === 'coop_indukan_2')!;
+  // 3 hatched / 9 decided -> 33% fertility -> belum_maksimal + fertilitas rendah => pertimbangkan_ganti
+  assert.equal(ind2Post.failedHatchCount, 6);
+  assert.equal(ind2Post.fertilityRatePercent, 33);
+  assert.equal(ind2Post.decisionCode, 'pertimbangkan_ganti');
+});
 

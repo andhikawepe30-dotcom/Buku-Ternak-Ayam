@@ -172,32 +172,48 @@ export interface PriceReference {
 
 export const COOP_TYPE_META: Record<
   CoopType,
-  { label: string; ageRange: string; description: string }
+  {
+    label: string;
+    ageRange: string;
+    description: string;
+    defaultCapacity: number;
+    maxCapacity: number | null;
+  }
 > = {
   DOC: {
     label: 'Kandang DOC',
     ageRange: '1–21 hari',
     description: 'Anak ayam baru menetas dengan pemanas (brooder)',
+    defaultCapacity: 30,
+    maxCapacity: 30,
   },
   PEMBESARAN: {
     label: 'Kandang Pembesaran',
     ageRange: '22–32 hari',
     description: 'Masa peralihan lepas pemanas',
+    defaultCapacity: 50,
+    maxCapacity: 50,
   },
   UMBARAN: {
     label: 'Kandang Umbaran',
     ageRange: '33–60 hari',
     description: 'Pertumbuhan aktif di area gerak luas',
+    defaultCapacity: 50,
+    maxCapacity: 50,
   },
   PANEN: {
     label: 'Kandang Panen',
     ageRange: '61–100 hari',
     description: 'Finishing menuju bobot siap panen usia 100 hari',
+    defaultCapacity: 50,
+    maxCapacity: null,
   },
   INDUKAN: {
     label: 'Kandang Indukan',
     ageRange: 'Indukan & Calon',
     description: 'Koloni indukan aktif penghasil telur & calon indukan',
+    defaultCapacity: 20,
+    maxCapacity: null,
   },
 };
 
@@ -208,23 +224,23 @@ export const BREEDS: {
 }[] = [
   {
     name: 'Sengkuni 1',
-    image: '/src/assets/images/breed_sengkuni_1796814043647.jpg',
-    character: 'Postur tegap, pertumbuhan bobot stabil, tahan cuaca',
+    image: '/src/assets/images/breed_sengkuni_real_1796993304513.jpg',
+    character: 'Bulu putih bersih, ceker kuning kokoh, pertumbuhan pedaging cepat',
   },
   {
     name: 'Gatotkaca',
-    image: '/src/assets/images/breed_gatotkaca_1796814045668.jpg',
-    character: 'Pedaging unggul bertulang kokoh, ideal panen 100 hari',
+    image: '/src/assets/images/breed_gatotkaca_real_1796993305093.jpg',
+    character: 'Dada bidang berotot, bulu hitam tembaga, ideal panen 100 hari',
   },
   {
     name: 'Kuntara',
-    image: '/src/assets/images/breed_kuntara_1796814044005.jpg',
-    character: 'Produktivitas telur baik, adaptif di kandang umbaran',
+    image: '/src/assets/images/breed_kuntara_real_1796993305556.jpg',
+    character: 'Jengger merah cerah, bulu oranye-merah adaptif, produktivitas telur tinggi',
   },
   {
     name: 'Golden Permud',
-    image: '/src/assets/images/breed_golden_permud_1796814045282.jpg',
-    character: 'Bulu keemasan khas, daya hidup DOC tinggi & cepat besar',
+    image: '/src/assets/images/breed_golden_permud_real_1796993306046.jpg',
+    character: 'Bulu emas tembaga bercorak kampung, daya hidup tinggi & cepat besar',
   },
 ];
 
@@ -330,13 +346,19 @@ export const FEEDING_STANDARDS: FeedingStandardRule[] = [
         feedType: 'New Hope 623',
         gramsPerSession: 645,
         containerLabel: '1 ember kecil (645 g)',
-        note: 'Campur merata dengan dedak',
+        note: 'Campur merata dengan dedak & jagung giling',
       },
       {
         feedType: 'Dedak Padi',
         gramsPerSession: 600,
         containerLabel: '1 ember sedang (600 g)',
         note: 'Pemberian bersama New Hope 623',
+      },
+      {
+        feedType: 'Jagung Giling',
+        gramsPerSession: 300,
+        containerLabel: 'Takaran jagung giling (300 g)',
+        note: 'Sumber energi tambahan usia 46–90 hari',
       },
     ],
   },

@@ -13,9 +13,9 @@ import {
 import { addDaysISO, subtractMonthsISO } from '../utils/farmCalculations';
 
 export const ANDHIKA_PRESET_EMAIL = 'andhikawepe30@gmail.com';
-export const ANDHIKA_PRESET_KEY = 'andhikawepe30_v1';
+export const ANDHIKA_PRESET_KEY = 'andhikawepe30_v2';
 export const ANDHIKA_DEFAULT_FARM_NAME = 'Peternakan Ayam Kampung Andhika';
-export const ANDHIKA_REFERENCE_DATE = '2026-12-09';
+export const ANDHIKA_REFERENCE_DATE = '2026-12-11';
 
 export interface FarmSeedPayload {
   presetKey: string;
@@ -84,56 +84,57 @@ export function buildAndhikaSeedData(
       ownerId,
       name: 'Kandang DOC 01',
       type: 'DOC',
-      capacity: 50,
-      notes: 'Anakan usia 5 hari (Gatotkaca 8, Kuntara 4 = 6)',
+      capacity: 30,
+      notes: 'Usia 8 hari (4 Gatotkaca, 4 Kuntara4) + usia 1 hari (2 Gatotkaca, 3 Kuntara4 hasil mesin tetas periode 22 Nov 2026)',
     },
     {
       id: 'coop_doc_02',
       ownerId,
       name: 'Kandang DOC 02',
       type: 'DOC',
-      capacity: 50,
-      notes: 'Anakan usia 9 hari (Gatotkaca 8, Kuntara 4 = 9)',
+      capacity: 30,
+      notes: 'Anakan usia 12 hari (Gatotkaca 8, Kuntara4 = 9)',
     },
     {
       id: 'coop_doc_03',
       ownerId,
       name: 'Kandang DOC 03',
       type: 'DOC',
-      capacity: 50,
-      notes: 'Anakan usia 15 hari (Gatotkaca 4, Kuntara 4 = 3)',
+      capacity: 30,
+      notes: 'Anakan usia 18 hari (Gatotkaca 4, Kuntara4 = 2)',
     },
     {
       id: 'coop_pembesaran_01',
       ownerId,
       name: 'Kandang Pembesaran 01',
       type: 'PEMBESARAN',
-      capacity: 60,
-      notes: 'Anakan usia 22 hari (Gatotkaca 17, Kuntara 4 = 9)',
+      capacity: 50,
+      notes: 'Anakan usia 25 hari (Gatotkaca 9, Kuntara4 = 8)',
     },
     {
       id: 'coop_umbaran_01',
       ownerId,
       name: 'Kandang Umbaran 01',
       type: 'UMBARAN',
-      capacity: 60,
-      notes: 'Anakan usia 40 hari (Sengkuni 1 = 1, Gatotkaca 10, Kuntara 4 = 6)',
+      capacity: 50,
+      notes: 'Anakan usia 40 hari (Gatotkaca 12, Kuntara4 = 5)',
     },
   ];
 
-  // Ages relative to referenceDate (2026-12-09)
-  const hatch16m = subtractMonthsISO(referenceDate, 16); // 2025-08-09 (1 tahun 4 bulan)
-  const hatch14m = subtractMonthsISO(referenceDate, 14); // 2025-10-09 (1 tahun 2 bulan)
-  const hatch7m = subtractMonthsISO(referenceDate, 7);   // 2026-05-09 (7 bulan)
-  const hatch5m = subtractMonthsISO(referenceDate, 5);   // 2026-07-09 (5 bulan)
-  const hatch3m = subtractMonthsISO(referenceDate, 3);   // 2026-09-09 (3 bulan)
-  const hatch2m = subtractMonthsISO(referenceDate, 2);   // 2026-10-09 (2 bulan)
+  // Ages relative to referenceDate (2026-12-11)
+  const hatch16m = subtractMonthsISO(referenceDate, 16); // 2025-08-11 (1 tahun 4 bulan)
+  const hatch14m = subtractMonthsISO(referenceDate, 14); // 2025-10-11 (1 tahun 2 bulan)
+  const hatch7m = subtractMonthsISO(referenceDate, 7);   // 2026-05-11 (7 bulan)
+  const hatch5m = subtractMonthsISO(referenceDate, 5);   // 2026-07-11 (5 bulan)
+  const hatch3m = subtractMonthsISO(referenceDate, 3);   // 2026-09-11 (3 bulan)
+  const hatch2m = subtractMonthsISO(referenceDate, 2);   // 2026-10-11 (2 bulan)
 
-  const hatch5d = addDaysISO(referenceDate, -5);   // 2026-12-04
-  const hatch9d = addDaysISO(referenceDate, -9);   // 2026-11-30
-  const hatch15d = addDaysISO(referenceDate, -15); // 2026-11-24
-  const hatch22d = addDaysISO(referenceDate, -22); // 2026-11-17
-  const hatch40d = addDaysISO(referenceDate, -40); // 2026-10-30
+  const hatch8d = addDaysISO(referenceDate, -8);   // 2026-12-03
+  const hatch1d = addDaysISO(referenceDate, -1);   // 2026-12-10
+  const hatch12d = addDaysISO(referenceDate, -12); // 2026-11-29
+  const hatch18d = addDaysISO(referenceDate, -18); // 2026-11-23
+  const hatch25d = addDaysISO(referenceDate, -25); // 2026-11-16
+  const hatch40d = addDaysISO(referenceDate, -40); // 2026-11-01
 
   const makeFlock = (
     id: string,
@@ -182,26 +183,27 @@ export function buildAndhikaSeedData(
     makeFlock('fl_ind5_j_gp', 'coop_indukan_5', 'Golden Permud', 'Jantan', hatch3m, 1, 'Indukan 5 · Jantan GoldenPermud usia 3 bln'),
     makeFlock('fl_ind5_b_s1', 'coop_indukan_5', 'Sengkuni 1', 'Betina', hatch2m, 6, 'Indukan 5 · Betina Sengkuni1 usia 2 bln'),
 
-    // Kandang DOC 01 (usia 5 hari)
-    makeFlock('fl_doc01_gk', 'coop_doc_01', 'Gatotkaca', 'Campuran', hatch5d, 8, 'DOC 01 · Gatotkaca usia 5 hari'),
-    makeFlock('fl_doc01_k4', 'coop_doc_01', 'Kuntara', 'Campuran', hatch5d, 6, 'DOC 01 · Kuntara4 usia 5 hari'),
+    // Kandang DOC 01 (usia 8 hari + usia 1 hari hasil mesin tetas periode 22 Nov 2026)
+    makeFlock('fl_doc01_8d_gk', 'coop_doc_01', 'Gatotkaca', 'Campuran', hatch8d, 4, 'DOC 01 · Gatotkaca usia 8 hari'),
+    makeFlock('fl_doc01_8d_k4', 'coop_doc_01', 'Kuntara', 'Campuran', hatch8d, 4, 'DOC 01 · Kuntara4 usia 8 hari'),
+    makeFlock('fl_doc01_1d_gk', 'coop_doc_01', 'Gatotkaca', 'Campuran', hatch1d, 2, 'DOC 01 · Gatotkaca usia 1 hari (hasil mesin tetas periode 22 Nov 2026)'),
+    makeFlock('fl_doc01_1d_k4', 'coop_doc_01', 'Kuntara', 'Campuran', hatch1d, 3, 'DOC 01 · Kuntara4 usia 1 hari (hasil mesin tetas periode 22 Nov 2026)'),
 
-    // Kandang DOC 02 (usia 9 hari)
-    makeFlock('fl_doc02_gk', 'coop_doc_02', 'Gatotkaca', 'Campuran', hatch9d, 8, 'DOC 02 · Gatotkaca usia 9 hari'),
-    makeFlock('fl_doc02_k4', 'coop_doc_02', 'Kuntara', 'Campuran', hatch9d, 9, 'DOC 02 · Kuntara4 usia 9 hari'),
+    // Kandang DOC 02 (usia 12 hari)
+    makeFlock('fl_doc02_gk', 'coop_doc_02', 'Gatotkaca', 'Campuran', hatch12d, 8, 'DOC 02 · Gatotkaca usia 12 hari'),
+    makeFlock('fl_doc02_k4', 'coop_doc_02', 'Kuntara', 'Campuran', hatch12d, 9, 'DOC 02 · Kuntara4 usia 12 hari'),
 
-    // Kandang DOC 03 (usia 15 hari)
-    makeFlock('fl_doc03_gk', 'coop_doc_03', 'Gatotkaca', 'Campuran', hatch15d, 4, 'DOC 03 · Gatotkaca usia 15 hari'),
-    makeFlock('fl_doc03_k4', 'coop_doc_03', 'Kuntara', 'Campuran', hatch15d, 3, 'DOC 03 · Kuntara4 usia 15 hari'),
+    // Kandang DOC 03 (usia 18 hari)
+    makeFlock('fl_doc03_gk', 'coop_doc_03', 'Gatotkaca', 'Campuran', hatch18d, 4, 'DOC 03 · Gatotkaca usia 18 hari'),
+    makeFlock('fl_doc03_k4', 'coop_doc_03', 'Kuntara', 'Campuran', hatch18d, 2, 'DOC 03 · Kuntara4 usia 18 hari'),
 
-    // Kandang Pembesaran 01 (usia 22 hari)
-    makeFlock('fl_pmb01_gk', 'coop_pembesaran_01', 'Gatotkaca', 'Campuran', hatch22d, 17, 'Pembesaran 01 · Gatotkaca usia 22 hari'),
-    makeFlock('fl_pmb01_k4', 'coop_pembesaran_01', 'Kuntara', 'Campuran', hatch22d, 9, 'Pembesaran 01 · Kuntara4 usia 22 hari'),
+    // Kandang Pembesaran 01 (usia 25 hari)
+    makeFlock('fl_pmb01_gk', 'coop_pembesaran_01', 'Gatotkaca', 'Campuran', hatch25d, 9, 'Pembesaran 01 · Gatotkaca usia 25 hari'),
+    makeFlock('fl_pmb01_k4', 'coop_pembesaran_01', 'Kuntara', 'Campuran', hatch25d, 8, 'Pembesaran 01 · Kuntara4 usia 25 hari'),
 
     // Kandang Umbaran 01 (usia 40 hari)
-    makeFlock('fl_umb01_s1', 'coop_umbaran_01', 'Sengkuni 1', 'Campuran', hatch40d, 1, 'Umbaran 01 · Sengkuni1 usia 40 hari'),
-    makeFlock('fl_umb01_gk', 'coop_umbaran_01', 'Gatotkaca', 'Campuran', hatch40d, 10, 'Umbaran 01 · Gatotkaca usia 40 hari'),
-    makeFlock('fl_umb01_k4', 'coop_umbaran_01', 'Kuntara', 'Campuran', hatch40d, 6, 'Umbaran 01 · Kuntara4 usia 40 hari'),
+    makeFlock('fl_umb01_gk', 'coop_umbaran_01', 'Gatotkaca', 'Campuran', hatch40d, 12, 'Umbaran 01 · Gatotkaca usia 40 hari'),
+    makeFlock('fl_umb01_k4', 'coop_umbaran_01', 'Kuntara', 'Campuran', hatch40d, 5, 'Umbaran 01 · Kuntara4 usia 40 hari'),
   ];
 
   const movements: FlockMovement[] = flocks.map((f) => ({
@@ -324,7 +326,8 @@ export function buildAndhikaSeedData(
     breed: IncubatorBatch['breed'],
     totalEggs: number,
     notes: string,
-    eggLogId: string
+    eggLogId: string,
+    hatchedTotal: number = 0
   ): IncubatorBatch => ({
     id,
     ownerId,
@@ -336,15 +339,15 @@ export function buildAndhikaSeedData(
     totalEggs,
     infertileCount: 0,
     crackedCount: 0,
-    hatchedTotal: 0,
+    hatchedTotal,
     transitLossCount: 0,
     status: 'aktif',
     notes,
   });
 
   const incubatorBatches: IncubatorBatch[] = [
-    makeIncBatch('ib_p1_gk', '2026-11-22', 'coop_indukan_1', 'Gatotkaca', 12, 'Periode 1 (22 Nov 2026) · 12 Gatotkaca', 'hist_p1_gk'),
-    makeIncBatch('ib_p1_k4', '2026-11-22', 'coop_indukan_2', 'Kuntara', 9, 'Periode 1 (22 Nov 2026) · 9 Kuntara4', 'hist_p1_k4'),
+    makeIncBatch('ib_p1_gk', '2026-11-22', 'coop_indukan_1', 'Gatotkaca', 12, 'Periode 1 (22 Nov 2026) · 12 Gatotkaca (2 sudah menetas ke DOC 01)', 'hist_p1_gk', 2),
+    makeIncBatch('ib_p1_k4', '2026-11-22', 'coop_indukan_2', 'Kuntara', 9, 'Periode 1 (22 Nov 2026) · 9 Kuntara4 (3 sudah menetas ke DOC 01)', 'hist_p1_k4', 3),
     makeIncBatch('ib_p2_gk', '2026-11-25', 'coop_indukan_1', 'Gatotkaca', 5, 'Periode 2 (25 Nov 2026) · 5 Gatotkaca', 'hist_p2_gk'),
     makeIncBatch('ib_p2_k4', '2026-11-25', 'coop_indukan_2', 'Kuntara', 5, 'Periode 2 (25 Nov 2026) · 5 Kuntara4', 'hist_p2_k4'),
     makeIncBatch('ib_p3_gk', '2026-12-02', 'coop_indukan_1', 'Gatotkaca', 9, 'Periode 3 (2 Des 2026) · 9 Gatotkaca', 'hist_p3_gk'),

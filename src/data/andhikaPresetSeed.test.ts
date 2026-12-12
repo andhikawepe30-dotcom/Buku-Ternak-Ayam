@@ -52,6 +52,12 @@ test('buildAndhikaSeedData populates exact coops, indukan, anakan, feed, finance
   assert.equal(seed.coops.filter((c) => c.type === 'PEMBESARAN').length, 1);
   assert.equal(seed.coops.filter((c) => c.type === 'UMBARAN').length, 1);
 
+  assert.equal(seed.coops.find((c) => c.id === 'coop_doc_01')?.capacity, 30);
+  assert.equal(seed.coops.find((c) => c.id === 'coop_doc_02')?.capacity, 30);
+  assert.equal(seed.coops.find((c) => c.id === 'coop_doc_03')?.capacity, 30);
+  assert.equal(seed.coops.find((c) => c.id === 'coop_pembesaran_01')?.capacity, 50);
+  assert.equal(seed.coops.find((c) => c.id === 'coop_umbaran_01')?.capacity, 50);
+
   assert.deepEqual(
     seed.coops.map((c) => c.name),
     [
@@ -77,18 +83,18 @@ test('buildAndhikaSeedData populates exact coops, indukan, anakan, feed, finance
   const totalAnakan = anakanFlocks.reduce((sum, f) => sum + f.quantity, 0);
   const totalBirds = seed.flocks.reduce((sum, f) => sum + f.quantity, 0);
 
-  assert.equal(seed.flocks.length, 23);
+  assert.equal(seed.flocks.length, 24);
   assert.equal(totalIndukan, 32);
-  assert.equal(totalAnakan, 81);
-  assert.equal(totalBirds, 113);
+  assert.equal(totalAnakan, 70);
+  assert.equal(totalBirds, 102);
 
-  // Per-coop Indukan verification (hatch dates & counts)
-  assert.equal(subtractMonthsISO('2026-12-09', 16), '2025-08-09');
-  assert.equal(subtractMonthsISO('2026-12-09', 14), '2025-10-09');
-  assert.equal(subtractMonthsISO('2026-12-09', 7), '2026-05-09');
-  assert.equal(subtractMonthsISO('2026-12-09', 5), '2026-07-09');
-  assert.equal(subtractMonthsISO('2026-12-09', 3), '2026-09-09');
-  assert.equal(subtractMonthsISO('2026-12-09', 2), '2026-10-09');
+  // Per-coop Indukan verification (hatch dates & counts relative to 2026-12-11)
+  assert.equal(subtractMonthsISO('2026-12-11', 16), '2025-08-11');
+  assert.equal(subtractMonthsISO('2026-12-11', 14), '2025-10-11');
+  assert.equal(subtractMonthsISO('2026-12-11', 7), '2026-05-11');
+  assert.equal(subtractMonthsISO('2026-12-11', 5), '2026-07-11');
+  assert.equal(subtractMonthsISO('2026-12-11', 3), '2026-09-11');
+  assert.equal(subtractMonthsISO('2026-12-11', 2), '2026-10-11');
 
   const qtyByCoop = (coopId: string) =>
     seed.flocks.filter((f) => f.coopId === coopId).reduce((sum, f) => sum + f.quantity, 0);
@@ -99,21 +105,25 @@ test('buildAndhikaSeedData populates exact coops, indukan, anakan, feed, finance
   assert.equal(qtyByCoop('coop_indukan_4'), 7);  // 1 Jantan Gatotkaca + 5 Betina Golden Permud + 1 Betina Kuntara
   assert.equal(qtyByCoop('coop_indukan_5'), 7);  // 1 Jantan Golden Permud + 6 Betina Sengkuni 1
 
-  // Per-coop Anakan verification (counts & ages)
-  assert.equal(qtyByCoop('coop_doc_01'), 14); // 8 + 6
+  // Per-coop Anakan verification (counts, dual DOC 01 age cohorts, & ages on 2026-12-11)
+  assert.equal(qtyByCoop('coop_doc_01'), 13); // 4+4 (8 hari) + 2+3 (1 hari)
   assert.equal(qtyByCoop('coop_doc_02'), 17); // 8 + 9
-  assert.equal(qtyByCoop('coop_doc_03'), 7);  // 4 + 3
-  assert.equal(qtyByCoop('coop_pembesaran_01'), 26); // 17 + 9
-  assert.equal(qtyByCoop('coop_umbaran_01'), 17); // 1 + 10 + 6
+  assert.equal(qtyByCoop('coop_doc_03'), 6);  // 4 + 2
+  assert.equal(qtyByCoop('coop_pembesaran_01'), 17); // 9 + 8
+  assert.equal(qtyByCoop('coop_umbaran_01'), 17); // 12 + 5
 
-  assert.equal(calculateAgeDays(seed.flocks.find((f) => f.coopId === 'coop_doc_01')!.hatchDate, ANDHIKA_REFERENCE_DATE), 5);
-  assert.equal(calculateAgeDays(seed.flocks.find((f) => f.coopId === 'coop_doc_02')!.hatchDate, ANDHIKA_REFERENCE_DATE), 9);
-  assert.equal(calculateAgeDays(seed.flocks.find((f) => f.coopId === 'coop_doc_03')!.hatchDate, ANDHIKA_REFERENCE_DATE), 15);
-  assert.equal(calculateAgeDays(seed.flocks.find((f) => f.coopId === 'coop_pembesaran_01')!.hatchDate, ANDHIKA_REFERENCE_DATE), 22);
+  const doc01Flocks = seed.flocks.filter((f) => f.coopId === 'coop_doc_01');
+  const doc01Ages = Array.from(
+    new Set(doc01Flocks.map((f) => calculateAgeDays(f.hatchDate, ANDHIKA_REFERENCE_DATE)))
+  ).sort((a, b) => b - a);
+  assert.deepEqual(doc01Ages, [8, 1]);
+  assert.equal(calculateAgeDays(seed.flocks.find((f) => f.coopId === 'coop_doc_02')!.hatchDate, ANDHIKA_REFERENCE_DATE), 12);
+  assert.equal(calculateAgeDays(seed.flocks.find((f) => f.coopId === 'coop_doc_03')!.hatchDate, ANDHIKA_REFERENCE_DATE), 18);
+  assert.equal(calculateAgeDays(seed.flocks.find((f) => f.coopId === 'coop_pembesaran_01')!.hatchDate, ANDHIKA_REFERENCE_DATE), 25);
   assert.equal(calculateAgeDays(seed.flocks.find((f) => f.coopId === 'coop_umbaran_01')!.hatchDate, ANDHIKA_REFERENCE_DATE), 40);
 
   // Movements match initial flocks
-  assert.equal(seed.movements.length, 23);
+  assert.equal(seed.movements.length, 24);
   assert.equal(seed.movements.every((m) => m.type === 'tambah'), true);
 
   // Feed stocks: Dedak 30, NH 811 30, NH 623 20, Jagung 0
@@ -136,13 +146,15 @@ test('buildAndhikaSeedData populates exact coops, indukan, anakan, feed, finance
   assert.equal(dec8Eggs, 5);
   assert.equal(dec9Eggs, 5);
 
-  // Incubator unit & 8 batches (Periode 1-4 = 21 + 10 + 19 + 20 = 70)
+  // Incubator unit & 8 batches (Periode 1 has 5 hatched -> 16 remaining; total 65 active eggs remaining)
   assert.equal(seed.incubators.length, 1);
   assert.equal(seed.incubators[0].name, 'Mesin Tetas 1');
   assert.equal(seed.incubators[0].capacity, 100);
   assert.equal(seed.incubatorBatches.length, 8);
   const totalIncubating = seed.incubatorBatches.reduce((s, b) => s + b.totalEggs, 0);
+  const totalHatched = seed.incubatorBatches.reduce((s, b) => s + b.hatchedTotal, 0);
   assert.equal(totalIncubating, 70);
+  assert.equal(totalHatched, 5);
 
   const byDate = (d: string) =>
     seed.incubatorBatches.filter((b) => b.entryDate === d).reduce((s, b) => s + b.totalEggs, 0);

@@ -89,6 +89,9 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
   const [useComboDedak, setUseComboDedak] = useState(false);
   const [dedakGrams, setDedakGrams] = useState('600');
   const [dedakContainer, setDedakContainer] = useState('1 ember sedang (600 g)');
+  const [useComboCorn, setUseComboCorn] = useState(false);
+  const [cornGrams, setCornGrams] = useState('300');
+  const [cornContainer, setCornContainer] = useState('1 takaran jagung giling (300 g)');
   const [feedNotes, setFeedNotes] = useState('');
   const [feedError, setFeedError] = useState<string | null>(null);
   const [feedSuccess, setFeedSuccess] = useState<string | null>(null);
@@ -124,6 +127,10 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
   const [quickGrowMixGrams, setQuickGrowMixGrams] = useState('150');
 
   const [quickFinisherCoopId, setQuickFinisherCoopId] = useState('');
+  const [quickFinisherNh623Grams, setQuickFinisherNh623Grams] = useState('645');
+  const [quickFinisherDedakGrams, setQuickFinisherDedakGrams] = useState('600');
+  const [quickFinisherCornEnabled, setQuickFinisherCornEnabled] = useState(true);
+  const [quickFinisherCornGrams, setQuickFinisherCornGrams] = useState('300');
   const [showCustomForm, setShowCustomForm] = useState(false);
 
   // Stock Correction & Feeding History Edit/Delete Modals
@@ -182,11 +189,13 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
       setPrimaryGrams('150');
       setPrimaryContainer('1 cepuk kecil (150 g)');
       setUseComboDedak(false);
+      setUseComboCorn(false);
     } else if (group === '21-45') {
       setPrimaryFeed('New Hope 811');
       setPrimaryGrams(String(220 * multiplier));
       setPrimaryContainer(`${multiplier} cepuk sedang (${220 * multiplier} g)`);
       setUseComboDedak(false);
+      setUseComboCorn(false);
     } else if (group === '46-90') {
       setPrimaryFeed('New Hope 623');
       setPrimaryGrams('645');
@@ -194,6 +203,9 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
       setUseComboDedak(true);
       setDedakGrams('600');
       setDedakContainer('1 ember sedang (600 g)');
+      setUseComboCorn(true);
+      setCornGrams('300');
+      setCornContainer('1 takaran jagung giling (300 g)');
     } else if (group === 'Indukan') {
       setPrimaryFeed('New Hope 623');
       setPrimaryGrams('1290');
@@ -201,6 +213,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
       setUseComboDedak(true);
       setDedakGrams('1200');
       setDedakContainer('2 ember sedang (600 g × 2)');
+      setUseComboCorn(false);
     }
     setShowCustomForm(true);
   };
@@ -311,28 +324,51 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
         setFeedError('Tambahkan kandang umbaran/panen terlebih dahulu.');
         return;
       }
-      entries.push(
-        {
+      const gNh = Number(quickFinisherNh623Grams) || 0;
+      const gDedak = Number(quickFinisherDedakGrams) || 0;
+      const gCorn = quickFinisherCornEnabled ? Number(quickFinisherCornGrams) || 0 : 0;
+      if (gNh < 0 || gDedak < 0 || gCorn < 0 || gNh + gDedak + gCorn <= 0) {
+        setFeedError('Minimal salah satu takaran pakan usia 46–90 hari harus lebih dari 0 g.');
+        return;
+      }
+      if (gNh > 0) {
+        entries.push({
           date: feedDate,
           session,
           coopId: targetCoopId,
           ageGroup: '46-90',
           feedType: 'New Hope 623',
-          gramsUsed: 645,
-          containerNote: '1 ember kecil (645 g)',
-          notes: 'Standar 46-90 hari',
-        },
-        {
+          gramsUsed: gNh,
+          containerNote:
+            gNh === 645 ? '1 ember kecil (645 g)' : `Takaran NH 623 (${gNh} g)`,
+          notes: 'Pakan 46-90 hari',
+        });
+      }
+      if (gDedak > 0) {
+        entries.push({
           date: feedDate,
           session,
           coopId: targetCoopId,
           ageGroup: '46-90',
           feedType: 'Dedak Padi',
-          gramsUsed: 600,
-          containerNote: '1 ember sedang (600 g)',
-          notes: 'Standar 46-90 hari',
-        }
-      );
+          gramsUsed: gDedak,
+          containerNote:
+            gDedak === 600 ? '1 ember sedang (600 g)' : `Takaran Dedak (${gDedak} g)`,
+          notes: 'Pakan 46-90 hari',
+        });
+      }
+      if (gCorn > 0) {
+        entries.push({
+          date: feedDate,
+          session,
+          coopId: targetCoopId,
+          ageGroup: '46-90',
+          feedType: 'Jagung Giling',
+          gramsUsed: gCorn,
+          containerNote: `Campuran Jagung Giling (${gCorn} g)`,
+          notes: 'Tambahan jagung giling usia 46-90 hari',
+        });
+      }
     } else if (group === 'Indukan') {
       targetCoopId = effectiveIndukanCoopId;
       if (!targetCoopId) {
@@ -430,6 +466,22 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
           feedType: 'Dedak Padi',
           gramsUsed: g2,
           containerNote: dedakContainer,
+          notes: feedNotes,
+        });
+      }
+    }
+
+    if (useComboCorn) {
+      const g3 = Number(cornGrams);
+      if (Number.isFinite(g3) && g3 > 0) {
+        entries.push({
+          date: feedDate,
+          session,
+          coopId: selectedCoopId,
+          ageGroup,
+          feedType: 'Jagung Giling',
+          gramsUsed: g3,
+          containerNote: cornContainer,
           notes: feedNotes,
         });
       }
@@ -946,37 +998,115 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
             </button>
           </div>
 
-          {/* 3. Anakan 46-90 Hari */}
+          {/* 3. Anakan 46-90 Hari (NH 623 + Dedak + Jagung Giling) */}
           <div className="bg-white border border-stone-200 rounded-xl p-4 flex flex-col justify-between gap-3">
-            <div className="space-y-1.5">
-              <div className="text-xs font-bold text-stone-900">3. Anakan 46–90 Hari</div>
-              <div className="text-[11px] text-emerald-700 font-medium">
-                2x sehari (Pagi &amp; Sore)
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-bold text-stone-900">3. Anakan 46–90 Hari</div>
+                <span className="text-[11px] font-medium text-emerald-700">2x/hari</span>
               </div>
-              <div className="text-xs text-stone-600 pt-1 space-y-0.5">
+              <div className="text-[11px] text-stone-500">
+                Acuan: NH 623 (645 g) + Dedak (600 g) + Jagung Giling
+              </div>
+              <div>
+                <label htmlFor="qk-finisher" className="block text-[11px] font-medium text-stone-600 mb-0.5">
+                  Kandang 46–90 Hari
+                </label>
+                <select
+                  id="qk-finisher"
+                  aria-label="Pilih Kandang Anakan 46-90 Hari"
+                  value={effectiveQuickFinisherCoopId}
+                  onChange={(e) => setQuickFinisherCoopId(e.target.value)}
+                  className="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
+                >
+                  {coops.length === 0 ? (
+                    <option value="">-- Belum ada kandang --</option>
+                  ) : (
+                    (finisherCoops.length > 0 ? finisherCoops : coops).map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
                 <div>
-                  <span className="font-semibold text-stone-800">NH 623:</span> 1 ember kecil (645 g)
+                  <label htmlFor="qk-fin-nh" className="block text-[11px] font-medium text-stone-600 mb-0.5">
+                    NH 623 (gram)
+                  </label>
+                  <input
+                    id="qk-fin-nh"
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={quickFinisherNh623Grams}
+                    onChange={(e) => setQuickFinisherNh623Grams(e.target.value)}
+                    className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
+                  />
                 </div>
                 <div>
-                  <span className="font-semibold text-stone-800">Dedak:</span> 1 ember sedang (600 g)
+                  <label htmlFor="qk-fin-dedak" className="block text-[11px] font-medium text-stone-600 mb-0.5">
+                    Dedak Padi (gram)
+                  </label>
+                  <input
+                    id="qk-fin-dedak"
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={quickFinisherDedakGrams}
+                    onChange={(e) => setQuickFinisherDedakGrams(e.target.value)}
+                    className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
+                  />
                 </div>
               </div>
-              <select
-                aria-label="Pilih Kandang Anakan 46-90 Hari"
-                value={effectiveQuickFinisherCoopId}
-                onChange={(e) => setQuickFinisherCoopId(e.target.value)}
-                className="w-full mt-1 px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
-              >
-                {coops.length === 0 ? (
-                  <option value="">-- Belum ada kandang --</option>
-                ) : (
-                  (finisherCoops.length > 0 ? finisherCoops : coops).map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))
-                )}
-              </select>
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-stone-700 cursor-pointer pt-0.5">
+                <input
+                  type="checkbox"
+                  checked={quickFinisherCornEnabled}
+                  onChange={(e) => setQuickFinisherCornEnabled(e.target.checked)}
+                  className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
+                />
+                Tambah Jagung Giling
+              </label>
+              {quickFinisherCornEnabled && (
+                <div className="p-2 bg-stone-50 border border-stone-200 rounded-lg space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="qk-fin-corn"
+                      className="text-[11px] font-medium text-stone-700 whitespace-nowrap"
+                    >
+                      Jagung Giling (g)
+                    </label>
+                    <input
+                      id="qk-fin-corn"
+                      type="number"
+                      aria-label="Takaran gram Jagung Giling 46-90 hari"
+                      min={1}
+                      step="any"
+                      value={quickFinisherCornGrams}
+                      onChange={(e) => setQuickFinisherCornGrams(e.target.value)}
+                      className="w-24 px-2 py-1 text-xs border border-stone-300 rounded bg-white font-mono-tabular text-right"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-1">
+                    {[150, 300, 450, 600].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setQuickFinisherCornGrams(String(preset))}
+                        className={`py-0.5 text-[10px] rounded border font-medium font-mono-tabular ${
+                          Number(quickFinisherCornGrams) === preset
+                            ? 'bg-stone-900 text-white border-stone-900'
+                            : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50'
+                        }`}
+                      >
+                        {preset}g
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
             <button
               type="button"
@@ -984,7 +1114,17 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
               onClick={() => handleQuickFeedAction('46-90')}
               className="w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40"
             >
-              Catat {session} (645 g + 600 g)
+              Catat {session} (
+              {[
+                Number(quickFinisherNh623Grams) > 0 ? `${Number(quickFinisherNh623Grams)}g` : null,
+                Number(quickFinisherDedakGrams) > 0 ? `${Number(quickFinisherDedakGrams)}g` : null,
+                quickFinisherCornEnabled && Number(quickFinisherCornGrams) > 0
+                  ? `${Number(quickFinisherCornGrams)}g`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(' + ') || '0g'}
+              )
             </button>
           </div>
 
@@ -1167,7 +1307,7 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                 </div>
               </div>
 
-              <div>
+              <div className="flex flex-wrap gap-4">
                 <label className="inline-flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
                   <input
                     type="checkbox"
@@ -1175,7 +1315,16 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                     onChange={(e) => setUseComboDedak(e.target.checked)}
                     className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
                   />
-                  Tambahkan campuran Dedak Padi sekaligus (untuk usia 46–90 hari / Indukan)
+                  Tambahkan campuran Dedak Padi sekaligus (usia 46–90 hari / Indukan)
+                </label>
+                <label className="inline-flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={useComboCorn}
+                    onChange={(e) => setUseComboCorn(e.target.checked)}
+                    className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
+                  />
+                  Tambahkan campuran Jagung Giling sekaligus (usia 46–90 hari)
                 </label>
               </div>
 
@@ -1209,6 +1358,36 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                 </div>
               )}
 
+              {useComboCorn && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3 bg-stone-50 border border-stone-200 rounded-lg">
+                  <div>
+                    <label htmlFor="fd-corn-g" className="block text-xs font-medium text-stone-700 mb-1">
+                      Takaran Jagung Giling (gram)
+                    </label>
+                    <input
+                      id="fd-corn-g"
+                      type="number"
+                      min={1}
+                      value={cornGrams}
+                      onChange={(e) => setCornGrams(e.target.value)}
+                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white font-mono-tabular"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="fd-corn-c" className="block text-xs font-medium text-stone-700 mb-1">
+                      Wadah Jagung Giling
+                    </label>
+                    <input
+                      id="fd-corn-c"
+                      type="text"
+                      value={cornContainer}
+                      onChange={(e) => setCornContainer(e.target.value)}
+                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <input
                   type="text"
@@ -1228,124 +1407,6 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
                 </button>
               </div>
             </form>
-          )}
-        </div>
-
-        {/* Tabel Riwayat Pemberian Pakan Harian */}
-        <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h3 className="text-sm font-bold text-stone-900">
-              Riwayat Pemberian Pakan Harian
-            </h3>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="date"
-                aria-label="Filter tanggal pakan"
-                value={historyDateFilter}
-                onChange={(e) => setHistoryDateFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular"
-              />
-              <select
-                aria-label="Filter kandang pakan"
-                value={historyCoopFilter}
-                onChange={(e) => setHistoryCoopFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
-              >
-                <option value="ALL">Semua Kandang</option>
-                {coops.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              {historyDateFilter && (
-                <button
-                  type="button"
-                  onClick={() => setHistoryDateFilter('')}
-                  className="text-xs text-stone-500 hover:text-stone-900 underline"
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-          </div>
-
-          {filteredLogs.length === 0 ? (
-            <div className="p-8 text-center text-sm text-stone-500">
-              Belum ada riwayat pemberian pakan tercatat.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
-                    <th className="py-3 px-4 font-medium">Tanggal</th>
-                    <th className="py-3 px-4 font-medium">Sesi</th>
-                    <th className="py-3 px-4 font-medium">Kandang</th>
-                    <th className="py-3 px-4 font-medium">Usia</th>
-                    <th className="py-3 px-4 font-medium">Pakan</th>
-                    <th className="py-3 px-4 font-medium text-right">Takaran</th>
-                    <th className="py-3 px-4 font-medium text-right">Biaya</th>
-                    <th className="py-3 px-4 font-medium text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
-                  {filteredLogs.map((l) => {
-                    const coop = coops.find((c) => c.id === l.coopId);
-                    const isWholeIndukan =
-                      l.ageGroup === 'Indukan' &&
-                      l.notes.toLowerCase().includes('seluruh koloni indukan');
-                    return (
-                      <tr key={l.id} className="hover:bg-stone-50/70">
-                        <td className="py-3 px-4 font-mono-tabular text-stone-700 whitespace-nowrap">{l.date}</td>
-                        <td className="py-3 px-4 font-medium text-stone-900">{l.session}</td>
-                        <td className="py-3 px-4 text-stone-700">
-                          {isWholeIndukan
-                            ? `Seluruh Koloni Indukan (${indukanCoops.length || 1} kandang)`
-                            : coop?.name || '-'}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-stone-600">{l.ageGroup}</td>
-                        <td className="py-3 px-4">
-                          <div className="font-medium text-stone-900">{l.feedType}</div>
-                          <div className="text-[11px] text-stone-500">{l.containerNote}</div>
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular whitespace-nowrap">
-                          {l.gramsUsed} g
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono-tabular text-stone-700 whitespace-nowrap">
-                          {formatRupiah(l.cost)}
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <div className="inline-flex items-center justify-end gap-1">
-                            <button
-                              type="button"
-                              aria-label={`Edit pakan ${l.date} ${l.session} ${l.feedType}`}
-                              onClick={() => openEditLogModal(l)}
-                              className="px-2 py-1 text-xs border border-stone-300 rounded-md hover:bg-stone-100 text-stone-700 inline-flex items-center gap-1 whitespace-nowrap"
-                            >
-                              <Pencil className="w-3 h-3" />
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              aria-label={`Hapus pakan ${l.date} ${l.session} ${l.feedType}`}
-                              onClick={() => {
-                                setDeleteLogError(null);
-                                setDeleteLogTarget(l);
-                              }}
-                              className="px-2 py-1 text-xs border border-stone-300 rounded-md hover:bg-red-50 text-red-700 inline-flex items-center gap-1 whitespace-nowrap"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                              Hapus
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
           )}
         </div>
       </section>
@@ -1564,6 +1625,134 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
               </table>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 3. Riwayat Pemberian Pakan Harian (Di bawah Menu Pakan & Gudang) */}
+      <section id="riwayat-pakan" className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold text-stone-900">
+              Riwayat Pemberian Pakan Harian
+            </h2>
+            <p className="text-xs text-stone-500 mt-0.5">
+              Tinjau seluruh input pakan di bawah stok gudang; gunakan tombol Edit atau Hapus jika
+              ada salah catat agar stok &amp; HPP otomatis disesuaikan.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="date"
+              aria-label="Filter tanggal pakan"
+              value={historyDateFilter}
+              onChange={(e) => setHistoryDateFilter(e.target.value)}
+              className="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
+            />
+            <select
+              aria-label="Filter kandang pakan"
+              value={historyCoopFilter}
+              onChange={(e) => setHistoryCoopFilter(e.target.value)}
+              className="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
+            >
+              <option value="ALL">Semua Kandang</option>
+              {coops.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            {historyDateFilter && (
+              <button
+                type="button"
+                onClick={() => setHistoryDateFilter('')}
+                className="text-xs text-stone-500 hover:text-stone-900 underline"
+              >
+                Reset
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
+          {filteredLogs.length === 0 ? (
+            <div className="p-8 text-center text-sm text-stone-500">
+              Belum ada riwayat pemberian pakan tercatat.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+                    <th className="py-3 px-4 font-medium">Tanggal</th>
+                    <th className="py-3 px-4 font-medium">Sesi</th>
+                    <th className="py-3 px-4 font-medium">Kandang</th>
+                    <th className="py-3 px-4 font-medium">Usia</th>
+                    <th className="py-3 px-4 font-medium">Pakan</th>
+                    <th className="py-3 px-4 font-medium text-right">Takaran</th>
+                    <th className="py-3 px-4 font-medium text-right">Biaya</th>
+                    <th className="py-3 px-4 font-medium text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
+                  {filteredLogs.map((l) => {
+                    const coop = coops.find((c) => c.id === l.coopId);
+                    const isWholeIndukan =
+                      l.ageGroup === 'Indukan' &&
+                      l.notes.toLowerCase().includes('seluruh koloni indukan');
+                    return (
+                      <tr key={l.id} className="hover:bg-stone-50/70">
+                        <td className="py-3 px-4 font-mono-tabular text-stone-700 whitespace-nowrap">
+                          {l.date}
+                        </td>
+                        <td className="py-3 px-4 font-medium text-stone-900">{l.session}</td>
+                        <td className="py-3 px-4 text-stone-700">
+                          {isWholeIndukan
+                            ? `Seluruh Koloni Indukan (${indukanCoops.length || 1} kandang)`
+                            : coop?.name || '-'}
+                        </td>
+                        <td className="py-3 px-4 text-xs text-stone-600">{l.ageGroup}</td>
+                        <td className="py-3 px-4">
+                          <div className="font-medium text-stone-900">{l.feedType}</div>
+                          <div className="text-[11px] text-stone-500">{l.containerNote}</div>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-tabular whitespace-nowrap">
+                          {l.gramsUsed} g
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-tabular text-stone-700 whitespace-nowrap">
+                          {formatRupiah(l.cost)}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <div className="inline-flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              aria-label={`Edit pakan ${l.date} ${l.session} ${l.feedType}`}
+                              onClick={() => openEditLogModal(l)}
+                              className="px-2 py-1 text-xs border border-stone-300 rounded-md hover:bg-stone-100 text-stone-700 inline-flex items-center gap-1 whitespace-nowrap"
+                            >
+                              <Pencil className="w-3 h-3" />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Hapus pakan ${l.date} ${l.session} ${l.feedType}`}
+                              onClick={() => {
+                                setDeleteLogError(null);
+                                setDeleteLogTarget(l);
+                              }}
+                              className="px-2 py-1 text-xs border border-stone-300 rounded-md hover:bg-red-50 text-red-700 inline-flex items-center gap-1 whitespace-nowrap"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              Hapus
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </section>
 

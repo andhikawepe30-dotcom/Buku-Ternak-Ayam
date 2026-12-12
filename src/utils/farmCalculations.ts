@@ -1,4 +1,5 @@
 import {
+  COOP_TYPE_META,
   Coop,
   CoopType,
   EggBreedType,
@@ -75,6 +76,69 @@ export function getRecommendedCoopType(ageDays: number): CoopType {
   if (ageDays <= 60) return 'UMBARAN';
   if (ageDays <= 100) return 'PANEN';
   return 'INDUKAN';
+}
+
+export function getCoopDefaultCapacity(type: CoopType): number {
+  return COOP_TYPE_META[type].defaultCapacity;
+}
+
+export function getCoopMaxCapacity(type: CoopType): number | null {
+  return COOP_TYPE_META[type].maxCapacity;
+}
+
+export function getEffectiveCoopCapacity(
+  coop: Pick<Coop, 'type' | 'capacity'>
+): number {
+  const maxCap = getCoopMaxCapacity(coop.type);
+  const safeCap = Math.max(1, Math.round(coop.capacity));
+  return maxCap !== null ? Math.min(safeCap, maxCap) : safeCap;
+}
+
+export function getCoopLiveOccupancy(
+  coopId: string,
+  flocks: Pick<FlockBatch, 'coopId' | 'quantity'>[]
+): number {
+  return flocks
+    .filter((f) => f.coopId === coopId && f.quantity > 0)
+    .reduce((sum, f) => sum + f.quantity, 0);
+}
+
+export function validateCoopCapacityValue(
+  type: CoopType,
+  capacity: number,
+  currentOccupancy: number = 0
+): number {
+  const rounded = Math.round(Number.isFinite(capacity) ? capacity : 0);
+  if (rounded < 1 || rounded > 100000) {
+    throw new Error('Kapasitas kandang harus antara 1 dan 100.000 ekor.');
+  }
+  const maxCap = getCoopMaxCapacity(type);
+  if (maxCap !== null && rounded > maxCap) {
+    throw new Error(
+      `Kapasitas ${COOP_TYPE_META[type].label} maksimal ${maxCap} ekor.`
+    );
+  }
+  if (currentOccupancy > 0 && rounded < currentOccupancy) {
+    throw new Error(
+      `Kapasitas kandang (${rounded} ekor) tidak boleh kurang dari isi kandang saat ini (${currentOccupancy} ekor).`
+    );
+  }
+  return rounded;
+}
+
+export function validateCoopPlacement(
+  coop: Pick<Coop, 'name' | 'type' | 'capacity'>,
+  currentOccupancy: number,
+  addingQty: number
+): void {
+  if (addingQty <= 0) return;
+  const effectiveCap = getEffectiveCoopCapacity(coop);
+  if (currentOccupancy + addingQty > effectiveCap) {
+    const remaining = Math.max(0, effectiveCap - currentOccupancy);
+    throw new Error(
+      `Kapasitas ${coop.name} maksimal ${effectiveCap} ekor (terisi ${currentOccupancy} ekor, sisa ruang ${remaining} ekor). Tidak bisa menambah ${addingQty} ekor.`
+    );
+  }
 }
 
 export function isHarvestReady(ageDays: number): boolean {
@@ -192,11 +256,12 @@ export function calculateStandardFeedCostForFlock(
   const price811PerG = getFeedPricePerKg('New Hope 811', options?.feedStocks) / 1000;
   const price623PerG = getFeedPricePerKg('New Hope 623', options?.feedStocks) / 1000;
   const priceDedakPerG = getFeedPricePerKg('Dedak Padi', options?.feedStocks) / 1000;
+  const priceCornPerG = getFeedPricePerKg('Jagung Giling', options?.feedStocks) / 1000;
 
   // Takaran harian standar per koloni:
   // 0-21 hr : NH 811 150g x 2 = 300g/hari
   // 22-45 hr: NH 811 220g x 2 = 440g/hari (baseline 1 cepuk sedang x 2)
-  // 46-90 hr: NH 623 645g x 2 (1290g) + Dedak 600g x 2 (1200g) / hari
+  // 46-90 hr: NH 623 645g x 2 (1290g) + Dedak 600g x 2 (1200g) + Jagung Giling 300g x 2 (600g) / hari
   // >90 hr  : Seluruh koloni indukan 1x atau 2x x (NH 623 645g x 2 + Dedak 600g x 2)
   const daysPhase1 = Math.min(ageDays, 21);
   const daysPhase2 = Math.max(0, Math.min(ageDays, 45) - 21);
@@ -206,8 +271,9 @@ export function calculateStandardFeedCostForFlock(
 
   const costPhase1Colony = daysPhase1 * (300 * price811PerG);
   const costPhase2Colony = daysPhase2 * (440 * price811PerG);
+  const costPhase3Colony =
+    daysPhase3 * (1290 * price623PerG + 1200 * priceDedakPerG + 600 * priceCornPerG);
   const sessionIndukanCost = 1290 * price623PerG + 1200 * priceDedakPerG;
-  const costPhase3Colony = daysPhase3 * sessionIndukanCost;
   const costPhase4Colony = daysPhase4 * indukanSessions * sessionIndukanCost;
 
   const totalColonyCost =
@@ -372,6 +438,8 @@ export interface IncubatorCountdownInfo {
   estimatedHatchDate: string;
   daysRemaining: number;
   incubationDay: number;
+  progressDays: number;
+  progressPercent: number;
   statusLevel:
     | 'lewat_jadwal'
     | 'menetas_hari_ini'
@@ -393,12 +461,19 @@ export function getIncubatorCountdown(
       ? 21
       : Math.round((hatchMs - todayMs) / (1000 * 60 * 60 * 24));
   const incubationDay = Math.max(0, calculateAgeDays(entryDate, todayISO));
+  const progressDays = Math.max(0, Math.min(21, incubationDay));
+  const progressPercent = Math.max(
+    0,
+    Math.min(100, Math.round((progressDays / 21) * 100))
+  );
 
   if (daysRemaining < 0) {
     return {
       estimatedHatchDate,
       daysRemaining,
       incubationDay,
+      progressDays,
+      progressPercent,
       statusLevel: 'lewat_jadwal',
       label: `Lewat H+${Math.abs(daysRemaining)} · Pantau tetas & pindah ke Kandang DOC`,
     };
@@ -408,6 +483,8 @@ export function getIncubatorCountdown(
       estimatedHatchDate,
       daysRemaining,
       incubationDay,
+      progressDays,
+      progressPercent,
       statusLevel: 'menetas_hari_ini',
       label: 'Hari Ini Menetas (H-0) · Siapkan Kandang DOC sekarang!',
     };
@@ -417,6 +494,8 @@ export function getIncubatorCountdown(
       estimatedHatchDate,
       daysRemaining,
       incubationDay,
+      progressDays,
+      progressPercent,
       statusLevel: 'segera_siapkan_doc',
       label: `${daysRemaining} hari lagi · Segera siapkan Kandang DOC & pemanas`,
     };
@@ -426,6 +505,8 @@ export function getIncubatorCountdown(
       estimatedHatchDate,
       daysRemaining,
       incubationDay,
+      progressDays,
+      progressPercent,
       statusLevel: 'siapkan_doc',
       label: `${daysRemaining} hari lagi · Mulai siapkan Kandang DOC`,
     };
@@ -434,8 +515,78 @@ export function getIncubatorCountdown(
     estimatedHatchDate,
     daysRemaining,
     incubationDay,
+    progressDays,
+    progressPercent,
     statusLevel: 'inkubasi_awal',
     label: `${daysRemaining} hari lagi (Hari ke-${incubationDay} inkubasi)`,
+  };
+}
+
+const FAILED_HATCH_NOTE_REGEX = /\[Gagal menetas:\s*(\d+)\s*btr\]/i;
+
+export function extractFailedHatchCount(
+  batch: Pick<IncubatorBatch, 'infertileCount' | 'notes'>
+): number {
+  const match = batch.notes.match(FAILED_HATCH_NOTE_REGEX);
+  if (!match) return 0;
+  const parsed = Number(match[1]);
+  if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+  return Math.min(batch.infertileCount, Math.round(parsed));
+}
+
+export function stripFailedHatchTag(notes: string): string {
+  return notes
+    .replace(FAILED_HATCH_NOTE_REGEX, '')
+    .replace(/^\s*·\s*/, '')
+    .trim();
+}
+
+export function formatCompletedBatchNotes(
+  existingNotes: string,
+  failedCount: number,
+  customNote: string = ''
+): string {
+  const safeFailed = Math.max(0, Math.round(failedCount));
+  const tag = `[Gagal menetas: ${safeFailed} btr]`;
+  const cleanCustom = customNote.trim();
+  const cleanExisting = stripFailedHatchTag(existingNotes);
+
+  const parts = [tag];
+  if (cleanCustom) parts.push(cleanCustom);
+  if (cleanExisting && cleanExisting !== cleanCustom) parts.push(cleanExisting);
+
+  return parts.join(' · ').slice(0, 300);
+}
+
+export interface IncubatorBatchConditionBreakdown {
+  remaining: number;
+  failedHatch: number;
+  candlingInfertile: number;
+  cracked: number;
+  hatched: number;
+  decidedEggs: number;
+}
+
+export function getIncubatorBatchConditionBreakdown(
+  batch: IncubatorBatch
+): IncubatorBatchConditionBreakdown {
+  const remaining = getIncubatorBatchRemaining(batch);
+  const failedHatch = extractFailedHatchCount(batch);
+  const candlingInfertile = Math.max(0, batch.infertileCount - failedHatch);
+  const decidedEggs =
+    batch.status === 'selesai'
+      ? batch.totalEggs
+      : Math.min(
+          batch.totalEggs,
+          batch.hatchedTotal + batch.infertileCount + batch.crackedCount
+        );
+  return {
+    remaining,
+    failedHatch,
+    candlingInfertile,
+    cracked: batch.crackedCount,
+    hatched: batch.hatchedTotal,
+    decidedEggs,
   };
 }
 
@@ -453,9 +604,15 @@ export interface IncubatorPeriodGroup {
   }[];
   totalEggs: number;
   infertileCount: number;
+  candlingInfertileCount: number;
+  failedHatchCount: number;
   crackedCount: number;
   hatchedTotal: number;
   remainingEggs: number;
+  evaluatedEggs: number;
+  fertilityRatePercent: number | null;
+  hatchRatePercent: number | null;
+  completionNotes: string[];
   status: 'aktif' | 'selesai';
 }
 
@@ -478,10 +635,44 @@ export function groupIncubatorBatchesByPeriod(
     const unit = incubators.find((u) => u.id === first.incubatorId);
     const totalEggs = groupBatches.reduce((s, b) => s + b.totalEggs, 0);
     const infertileCount = groupBatches.reduce((s, b) => s + b.infertileCount, 0);
+    const candlingInfertileCount = groupBatches.reduce(
+      (s, b) => s + getIncubatorBatchConditionBreakdown(b).candlingInfertile,
+      0
+    );
+    const failedHatchCount = groupBatches.reduce(
+      (s, b) => s + getIncubatorBatchConditionBreakdown(b).failedHatch,
+      0
+    );
     const crackedCount = groupBatches.reduce((s, b) => s + b.crackedCount, 0);
     const hatchedTotal = groupBatches.reduce((s, b) => s + b.hatchedTotal, 0);
     const remainingEggs = groupBatches.reduce((s, b) => s + getIncubatorBatchRemaining(b), 0);
-    const hasActive = groupBatches.some((b) => b.status === 'aktif' && getIncubatorBatchRemaining(b) > 0);
+    const evaluatedEggs = groupBatches.reduce(
+      (s, b) => s + getIncubatorBatchConditionBreakdown(b).decidedEggs,
+      0
+    );
+    const hasActive = groupBatches.some(
+      (b) => b.status === 'aktif' && getIncubatorBatchRemaining(b) > 0
+    );
+    const fertilityRatePercent =
+      evaluatedEggs > 0
+        ? Math.max(
+            0,
+            Math.min(100, Math.round(((evaluatedEggs - infertileCount) / evaluatedEggs) * 100))
+          )
+        : null;
+    const hatchRatePercent =
+      evaluatedEggs > 0
+        ? Math.max(0, Math.min(100, Math.round((hatchedTotal / evaluatedEggs) * 100)))
+        : null;
+
+    const completionNotes = Array.from(
+      new Set(
+        groupBatches
+          .filter((b) => b.status === 'selesai')
+          .map((b) => stripFailedHatchTag(b.notes))
+          .filter((n) => n.length > 0)
+      )
+    );
 
     const breedMap = new Map<EggBreedType, { totalEggs: number; remainingEggs: number }>();
     for (const b of groupBatches) {
@@ -504,9 +695,15 @@ export function groupIncubatorBatchesByPeriod(
       })),
       totalEggs,
       infertileCount,
+      candlingInfertileCount,
+      failedHatchCount,
       crackedCount,
       hatchedTotal,
       remainingEggs,
+      evaluatedEggs,
+      fertilityRatePercent,
+      hatchRatePercent,
+      completionNotes,
       status: hasActive ? 'aktif' : 'selesai',
     });
   }
@@ -514,6 +711,391 @@ export function groupIncubatorBatchesByPeriod(
   return groups.sort((a, b) => {
     if (a.status !== b.status) return a.status === 'aktif' ? -1 : 1;
     return a.entryDate.localeCompare(b.entryDate);
+  });
+}
+
+export interface IndukanFertilityNoteEntry {
+  batchId: string;
+  entryDate: string;
+  breed: EggBreedType;
+  totalEggs: number;
+  hatchedTotal: number;
+  failedHatchCount: number;
+  candlingInfertileCount: number;
+  crackedCount: number;
+  fertilityRatePercent: number;
+  note: string;
+}
+
+export type IndukanProductionStatus =
+  | 'maksimal'
+  | 'belum_maksimal'
+  | 'rendah'
+  | 'mulai_bertelur'
+  | 'calon_indukan';
+
+export type IndukanFertilityStatus = 'tinggi' | 'cukup' | 'rendah' | 'belum_data';
+
+export type IndukanDecisionCode =
+  | 'pertahankan'
+  | 'optimalkan_pakan'
+  | 'evaluasi_pejantan'
+  | 'pertimbangkan_ganti'
+  | 'tambah_pejantan'
+  | 'pantau_awal'
+  | 'rawat_calon';
+
+export interface IndukanPerformanceRow {
+  coop: Coop;
+  totalBirds: number;
+  maleCount: number;
+  femaleCount: number;
+  mixedCount: number;
+  productiveFemaleCount: number; // >= 180 hari (6 bln+)
+  startingFemaleCount: number;   // 150-179 hari (~5 bln)
+  youngFemaleCount: number;      // < 150 hari (< 5 bln)
+  activeLayingFemaleCount: number;
+  minFemaleAgeDays: number | null;
+  maxFemaleAgeDays: number | null;
+  maleToFemaleRatioLabel: string;
+  isRatioOverMale: boolean;
+  compositionSummary: string;
+  // Egg production
+  totalEggsRecorded: number;
+  eggsFromLogs: number;
+  eggsFromUnloggedBatches: number;
+  observationDays: number;
+  eggsPerDay: number;
+  targetDailyEggsOptimal: number; // 45% HDP benchmark
+  hdpPercent: number | null;
+  productionStatus: IndukanProductionStatus;
+  productionLabel: string;
+  // Fertility & hatchability
+  totalIncubatedEggs: number;
+  evaluatedEggs: number;
+  hatchedCount: number;
+  candlingInfertileCount: number;
+  failedHatchCount: number;
+  crackedCount: number;
+  activeIncubatingCount: number;
+  completedBatchesCount: number;
+  activeBatchesCount: number;
+  fertilityRatePercent: number | null;
+  hatchRatePercent: number | null;
+  fertilityStatus: IndukanFertilityStatus;
+  fertilityLabel: string;
+  fertilityNotes: IndukanFertilityNoteEntry[];
+  // Decision support
+  decisionCode: IndukanDecisionCode;
+  decisionLabel: string;
+  decisionDetail: string;
+}
+
+export function analyzeIndukanPerformance(
+  coops: Coop[],
+  flocks: FlockBatch[],
+  eggLogs: EggLog[],
+  incubatorBatches: IncubatorBatch[],
+  todayISO: string = getTodayISO()
+): IndukanPerformanceRow[] {
+  const indukanCoops = [...coops]
+    .filter((c) => c.type === 'INDUKAN')
+    .sort((a, b) => a.name.localeCompare(b.name, 'id', { numeric: true, sensitivity: 'base' }));
+
+  return indukanCoops.map((coop) => {
+    const coopFlocks = flocks.filter((f) => f.coopId === coop.id && f.quantity > 0);
+    const totalBirds = coopFlocks.reduce((s, f) => s + f.quantity, 0);
+    const maleCount = coopFlocks
+      .filter((f) => f.sex === 'Jantan')
+      .reduce((s, f) => s + f.quantity, 0);
+    const femaleFlocks = coopFlocks.filter((f) => f.sex === 'Betina');
+    const femaleCount = femaleFlocks.reduce((s, f) => s + f.quantity, 0);
+    const mixedCount = coopFlocks
+      .filter((f) => f.sex === 'Campuran')
+      .reduce((s, f) => s + f.quantity, 0);
+
+    const layingCohort = femaleFlocks.length > 0 ? femaleFlocks : coopFlocks.filter((f) => f.sex === 'Campuran');
+    let productiveFemaleCount = 0;
+    let startingFemaleCount = 0;
+    let youngFemaleCount = 0;
+    let minFemaleAgeDays: number | null = null;
+    let maxFemaleAgeDays: number | null = null;
+
+    for (const f of layingCohort) {
+      const age = calculateAgeDays(f.hatchDate, todayISO);
+      minFemaleAgeDays = minFemaleAgeDays === null ? age : Math.min(minFemaleAgeDays, age);
+      maxFemaleAgeDays = maxFemaleAgeDays === null ? age : Math.max(maxFemaleAgeDays, age);
+      if (age >= 180) {
+        productiveFemaleCount += f.quantity;
+      } else if (age >= 150) {
+        startingFemaleCount += f.quantity;
+      } else {
+        youngFemaleCount += f.quantity;
+      }
+    }
+
+    const activeLayingFemaleCount =
+      productiveFemaleCount > 0 ? productiveFemaleCount : startingFemaleCount;
+
+    const maleToFemaleRatioLabel =
+      maleCount === 0 && femaleCount === 0
+        ? 'Belum ada induk'
+        : maleCount === 0
+        ? 'Belum ada pejantan'
+        : femaleCount === 0
+        ? `${maleCount} Jantan (tanpa betina)`
+        : `1 : ${Number((femaleCount / maleCount).toFixed(1))}`;
+    const isRatioOverMale = maleCount > 0 && femaleCount > 0 && femaleCount / maleCount < 3;
+
+    const compositionSummary =
+      coopFlocks.length > 0
+        ? coopFlocks
+            .map(
+              (f) =>
+                `${f.quantity} ${f.sex} ${f.breed} (${formatChickenAge(
+                  calculateAgeDays(f.hatchDate, todayISO)
+                )})`
+            )
+            .join(' · ')
+        : 'Belum ada ayam di kandang ini';
+
+    // Egg production (deduplicated between eggLogs and incubatorBatches)
+    const coopEggLogs = eggLogs.filter((e) => e.coopId === coop.id);
+    const eggLogIdSet = new Set(coopEggLogs.map((e) => e.id));
+    const coopBatches = incubatorBatches.filter((b) => b.sourceCoopId === coop.id);
+    const unloggedBatches = coopBatches.filter((b) => !b.eggLogId || !eggLogIdSet.has(b.eggLogId));
+
+    const eggsFromLogs = coopEggLogs.reduce((s, e) => s + e.totalCollected, 0);
+    const eggsFromUnloggedBatches = unloggedBatches.reduce(
+      (s, b) => s + b.totalEggs + b.transitLossCount,
+      0
+    );
+    const totalEggsRecorded = eggsFromLogs + eggsFromUnloggedBatches;
+
+    const productionDates = [
+      ...coopEggLogs.map((e) => e.harvestDate),
+      ...unloggedBatches.map((b) => b.entryDate),
+    ]
+      .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= todayISO)
+      .sort();
+
+    const observationDays =
+      productionDates.length > 0
+        ? Math.max(1, calculateAgeDays(productionDates[0], todayISO) + 1)
+        : 0;
+
+    const eggsPerDay =
+      observationDays > 0 ? Number((totalEggsRecorded / observationDays).toFixed(2)) : 0;
+
+    const targetDailyEggsOptimal = Number((activeLayingFemaleCount * 0.45).toFixed(1));
+    const hdpPercent =
+      activeLayingFemaleCount > 0
+        ? observationDays > 0
+          ? Math.min(
+              100,
+              Math.round((totalEggsRecorded / (activeLayingFemaleCount * observationDays)) * 100)
+            )
+          : 0
+        : null;
+
+    let productionStatus: IndukanProductionStatus = 'calon_indukan';
+    let productionLabel = 'Calon Indukan (< 5 bln)';
+
+    if (productiveFemaleCount === 0 && startingFemaleCount === 0) {
+      productionStatus = 'calon_indukan';
+      productionLabel = 'Calon Indukan (< 5 bln)';
+    } else if (productiveFemaleCount === 0 && startingFemaleCount > 0 && totalEggsRecorded === 0) {
+      productionStatus = 'mulai_bertelur';
+      productionLabel = 'Usia Awal Bertelur (5–6 bln)';
+    } else if ((hdpPercent ?? 0) >= 45) {
+      productionStatus = 'maksimal';
+      productionLabel = 'Sudah Maksimal';
+    } else if ((hdpPercent ?? 0) >= 25) {
+      productionStatus = 'belum_maksimal';
+      productionLabel = 'Belum Maksimal';
+    } else {
+      productionStatus = 'rendah';
+      productionLabel = 'Produksi Rendah';
+    }
+
+    // Fertility & Hatchability across all batches from this Indukan coop
+    const totalIncubatedEggs = coopBatches.reduce((s, b) => s + b.totalEggs, 0);
+    let evaluatedEggs = 0;
+    let hatchedCount = 0;
+    let candlingInfertileCount = 0;
+    let failedHatchCount = 0;
+    let crackedCount = 0;
+    let activeIncubatingCount = 0;
+    let completedBatchesCount = 0;
+    let activeBatchesCount = 0;
+    const fertilityNotes: IndukanFertilityNoteEntry[] = [];
+
+    for (const b of coopBatches) {
+      const br = getIncubatorBatchConditionBreakdown(b);
+      evaluatedEggs += br.decidedEggs;
+      hatchedCount += br.hatched;
+      candlingInfertileCount += br.candlingInfertile;
+      failedHatchCount += br.failedHatch;
+      crackedCount += br.cracked;
+      if (b.status === 'aktif' && br.remaining > 0) {
+        activeIncubatingCount += br.remaining;
+        activeBatchesCount += 1;
+      } else {
+        completedBatchesCount += 1;
+      }
+
+      if (b.status === 'selesai') {
+        const batchFertility =
+          b.totalEggs > 0
+            ? Math.max(0, Math.min(100, Math.round(((b.totalEggs - b.infertileCount) / b.totalEggs) * 100)))
+            : 0;
+        fertilityNotes.push({
+          batchId: b.id,
+          entryDate: b.entryDate,
+          breed: b.breed,
+          totalEggs: b.totalEggs,
+          hatchedTotal: b.hatchedTotal,
+          failedHatchCount: br.failedHatch,
+          candlingInfertileCount: br.candlingInfertile,
+          crackedCount: b.crackedCount,
+          fertilityRatePercent: batchFertility,
+          note: b.notes,
+        });
+      }
+    }
+
+    fertilityNotes.sort((a, b) => b.entryDate.localeCompare(a.entryDate));
+
+    const totalNonFertile = candlingInfertileCount + failedHatchCount;
+    const fertilityRatePercent =
+      evaluatedEggs > 0
+        ? Math.max(0, Math.min(100, Math.round(((evaluatedEggs - totalNonFertile) / evaluatedEggs) * 100)))
+        : null;
+    const hatchRatePercent =
+      evaluatedEggs > 0
+        ? Math.max(0, Math.min(100, Math.round((hatchedCount / evaluatedEggs) * 100)))
+        : null;
+
+    let fertilityStatus: IndukanFertilityStatus = 'belum_data';
+    let fertilityLabel = 'Menunggu Hasil Tetas';
+    if (evaluatedEggs > 0 && fertilityRatePercent !== null) {
+      if (fertilityRatePercent >= 75) {
+        fertilityStatus = 'tinggi';
+        fertilityLabel = 'Fertilitas Tinggi';
+      } else if (fertilityRatePercent >= 50) {
+        fertilityStatus = 'cukup';
+        fertilityLabel = 'Fertilitas Cukup';
+      } else {
+        fertilityStatus = 'rendah';
+        fertilityLabel = 'Fertilitas Rendah';
+      }
+    }
+
+    // Decision recommendation
+    let decisionCode: IndukanDecisionCode = 'pertahankan';
+    let decisionLabel = 'Pertahankan Indukan';
+    let decisionDetail = '';
+
+    if (productionStatus === 'calon_indukan') {
+      decisionCode = 'rawat_calon';
+      decisionLabel = 'Pertahankan & Rawat Calon Indukan';
+      decisionDetail = `Betina masih berusia ${
+        maxFemaleAgeDays !== null ? formatChickenAge(maxFemaleAgeDays) : 'muda'
+      } (< 5 bln), belum masuk fase bertelur. Fokuskan pakan pertumbuhan agar siap produksi di usia 6 bulan.`;
+    } else if (productionStatus === 'mulai_bertelur') {
+      decisionCode = 'pantau_awal';
+      decisionLabel = isRatioOverMale
+        ? 'Pantau Awal · Kurangi Kelebihan Pejantan'
+        : 'Pantau Awal Masa Bertelur';
+      decisionDetail = isRatioOverMale
+        ? `Betina memasuki usia 5 bulan (awal belajar bertelur), namun rasio jantan terlalu padat (${maleToFemaleRatioLabel}). Idealnya 1 jantan : 4–6 betina agar betina tidak stres.`
+        : 'Betina memasuki usia 5 bulan (mulai belajar bertelur). Pantau hasil panen telur 2–4 minggu ke depan.';
+    } else if (maleCount === 0 && activeLayingFemaleCount > 0) {
+      decisionCode = 'tambah_pejantan';
+      decisionLabel = 'Perlu Tambah Pejantan Aktif';
+      decisionDetail =
+        'Belum ada pejantan di kandang ini sehingga telur tidak akan fertil untuk ditetaskan. Tambahkan 1 pejantan sehat (rasio ideal 1 : 4–6 betina).';
+    } else if (fertilityStatus === 'rendah' && evaluatedEggs >= 5) {
+      if (productionStatus === 'maksimal') {
+        decisionCode = 'evaluasi_pejantan';
+        decisionLabel = 'Pertahankan Betina · Evaluasi Pejantan';
+        decisionDetail = `Produksi telur betina sudah maksimal (${hdpPercent}% HDP), tetapi fertilitas baru ${fertilityRatePercent}% (${failedHatchCount} gagal menetas, ${candlingInfertileCount} infertil dari ${evaluatedEggs} telur dievaluasi). Periksa kesuburan/ganti pejantan dan cek kestabilan suhu mesin tetas.`;
+      } else {
+        decisionCode = 'pertimbangkan_ganti';
+        decisionLabel = 'Pertimbangkan Ganti Indukan / Pejantan';
+        decisionDetail = `Produksi telur (${hdpPercent}% HDP, belum maksimal) dan fertilitas (${fertilityRatePercent}% dari ${evaluatedEggs} telur dievaluasi) sama-sama di bawah standar. Pertimbangkan afkir betina tidak produktif atau tukar pejantan.`;
+      }
+    } else if (productionStatus === 'rendah') {
+      decisionCode = 'pertimbangkan_ganti';
+      decisionLabel = 'Pertimbangkan Ganti Indukan';
+      decisionDetail =
+        totalEggsRecorded === 0
+          ? `Betina sudah berusia produktif (${activeLayingFemaleCount} ekor), namun belum ada produksi telur tercatat. Cek kesehatan, pencahayaan, dan pakan bertelur atau pertimbangkan peremajaan indukan.`
+          : `Produksi telur sangat rendah (${hdpPercent}% HDP, ${eggsPerDay} btr/hari vs target optimal ${targetDailyEggsOptimal} btr/hari). Evaluasi afkir betina tua dan perbaikan nutrisi pakan.`;
+    } else if (productionStatus === 'belum_maksimal') {
+      decisionCode = 'optimalkan_pakan';
+      decisionLabel = 'Pertahankan · Optimalkan Pakan & Manajemen';
+      decisionDetail = `Produksi saat ini ${hdpPercent}% HDP (${eggsPerDay} btr/hari dari ${activeLayingFemaleCount} betina; target maksimal ≥ 45% atau ${targetDailyEggsOptimal} btr/hari). Pertahankan indukan sambil optimalkan pakan 2x/hari & cek betina muda yang baru mulai bertelur.${
+        activeBatchesCount > 0
+          ? ` Masih ada ${activeIncubatingCount} telur dalam inkubasi untuk evaluasi fertilitas lanjutan.`
+          : ''
+      }`;
+    } else {
+      decisionCode = 'pertahankan';
+      if (fertilityStatus === 'tinggi') {
+        decisionLabel = 'Pertahankan (Indukan Unggul)';
+        decisionDetail = `Produksi telur sudah maksimal (${hdpPercent}% HDP, ${eggsPerDay} btr/hari) dengan fertilitas tinggi (${fertilityRatePercent}%). Sangat layak dipertahankan sebagai koloni bibit utama.`;
+      } else if (fertilityStatus === 'cukup') {
+        decisionLabel = 'Pertahankan · Pantau Penetasan';
+        decisionDetail = `Produksi telur sudah maksimal (${hdpPercent}% HDP) dan fertilitas cukup (${fertilityRatePercent}%). Pertahankan indukan dan terus catat periode tetas selesai untuk menjaga daya tetas.`;
+      } else {
+        decisionLabel = 'Pertahankan · Tunggu Hasil Periode Tetas';
+        decisionDetail = `Produksi telur sudah maksimal (${hdpPercent}% HDP, ${eggsPerDay} btr/hari). Saat ini ${activeIncubatingCount} telur masih dalam proses mesin tetas; klik "Selesai" saat periode berakhir untuk menilai fertilitas akhir.`;
+      }
+    }
+
+    return {
+      coop,
+      totalBirds,
+      maleCount,
+      femaleCount,
+      mixedCount,
+      productiveFemaleCount,
+      startingFemaleCount,
+      youngFemaleCount,
+      activeLayingFemaleCount,
+      minFemaleAgeDays,
+      maxFemaleAgeDays,
+      maleToFemaleRatioLabel,
+      isRatioOverMale,
+      compositionSummary,
+      totalEggsRecorded,
+      eggsFromLogs,
+      eggsFromUnloggedBatches,
+      observationDays,
+      eggsPerDay,
+      targetDailyEggsOptimal,
+      hdpPercent,
+      productionStatus,
+      productionLabel,
+      totalIncubatedEggs,
+      evaluatedEggs,
+      hatchedCount,
+      candlingInfertileCount,
+      failedHatchCount,
+      crackedCount,
+      activeIncubatingCount,
+      completedBatchesCount,
+      activeBatchesCount,
+      fertilityRatePercent,
+      hatchRatePercent,
+      fertilityStatus,
+      fertilityLabel,
+      fertilityNotes,
+      decisionCode,
+      decisionLabel,
+      decisionDetail,
+    };
   });
 }
 
@@ -594,6 +1176,7 @@ export function estimateDailyFeedByCoops(
     } else {
       result['New Hope 623'] += 1.29; // 645g * 2
       result['Dedak Padi'] += 1.2; // 600g * 2
+      result['Jagung Giling'] += 0.6; // 300g * 2
     }
   }
 
@@ -615,6 +1198,7 @@ export function estimateDailyFeedByCoops(
       } else {
         result['New Hope 623'] += 1.29;
         result['Dedak Padi'] += 1.2;
+        result['Jagung Giling'] += 0.6;
       }
     }
   }

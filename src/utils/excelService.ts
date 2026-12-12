@@ -6,6 +6,7 @@ import {
   FeedType,
   SexType,
 } from '../types/farm';
+import { getCoopMaxCapacity } from './farmCalculations';
 
 export interface ImportedCoopRow {
   name: string;
@@ -158,11 +159,11 @@ export function buildExcelTemplateWorkbook(): XLSX.WorkBook {
 
   const kandangData = [
     ['Nama Kandang', 'Jenis Kandang', 'Kapasitas', 'Catatan'],
-    ['Kandang DOC 1', 'DOC', 100, 'Contoh - ubah sesuai kandang Anda'],
-    ['Kandang Pembesaran 1', 'Pembesaran', 100, 'Contoh'],
-    ['Kandang Umbaran 1', 'Umbaran', 150, 'Contoh'],
-    ['Kandang Panen 1', 'Panen', 120, 'Contoh'],
-    ['Kandang Indukan 1', 'Indukan', 30, 'Contoh koloni indukan'],
+    ['Kandang DOC 1', 'DOC', 30, 'Contoh - maksimal 30 ekor'],
+    ['Kandang Pembesaran 1', 'Pembesaran', 50, 'Contoh - maksimal 50 ekor'],
+    ['Kandang Umbaran 1', 'Umbaran', 50, 'Contoh - maksimal 50 ekor'],
+    ['Kandang Panen 1', 'Panen', 50, 'Contoh'],
+    ['Kandang Indukan 1', 'Indukan', 20, 'Contoh koloni indukan'],
   ];
   const wsKandang = XLSX.utils.aoa_to_sheet(kandangData);
   wsKandang['!cols'] = [{ wch: 24 }, { wch: 18 }, { wch: 12 }, { wch: 32 }];
@@ -170,8 +171,8 @@ export function buildExcelTemplateWorkbook(): XLSX.WorkBook {
 
   const ayamData = [
     ['Nama Kandang', 'Jenis Ayam', 'Jenis Kelamin', 'Tanggal Menetas', 'Jumlah Ekor', 'Harga Beli Per Ekor', 'Catatan'],
-    ['Kandang DOC 1', 'Gatotkaca', 'Campuran', '2026-12-01', 50, 8500, 'Contoh batch DOC'],
-    ['Kandang Indukan 1', 'Sengkuni 1', 'Betina', '2026-04-10', 20, 75000, 'Contoh indukan betina'],
+    ['Kandang DOC 1', 'Gatotkaca', 'Campuran', '2026-12-01', 25, 8500, 'Contoh batch DOC'],
+    ['Kandang Indukan 1', 'Sengkuni 1', 'Betina', '2026-04-10', 15, 75000, 'Contoh indukan betina'],
     ['Kandang Indukan 1', 'Sengkuni 1', 'Jantan', '2026-03-15', 4, 95000, 'Contoh pejantan'],
   ];
   const wsAyam = XLSX.utils.aoa_to_sheet(ayamData);
@@ -221,12 +222,19 @@ export function parseWorkbookBuffer(data: ArrayBuffer | Uint8Array): ParsedExcel
     rows.forEach((row, idx) => {
       const name = String(getField(row, ['Nama Kandang', 'Nama']) ?? '').trim();
       const type = normalizeCoopType(getField(row, ['Jenis Kandang', 'Jenis', 'Tipe']));
-      const capacity = Math.max(1, Math.round(toNumber(getField(row, ['Kapasitas']), 50)));
+      const rawCapacity = Math.max(1, Math.round(toNumber(getField(row, ['Kapasitas']), 30)));
       const notes = String(getField(row, ['Catatan', 'Keterangan']) ?? '').trim();
       if (!name) return;
       if (!type) {
         warnings.push(`Sheet Kandang baris ${idx + 2}: Jenis kandang tidak dikenali untuk "${name}".`);
         return;
+      }
+      const maxCap = getCoopMaxCapacity(type);
+      const capacity = maxCap !== null && rawCapacity > maxCap ? maxCap : rawCapacity;
+      if (maxCap !== null && rawCapacity > maxCap) {
+        warnings.push(
+          `Sheet Kandang baris ${idx + 2}: Kapasitas "${name}" disesuaikan ke batas maksimal ${maxCap} ekor.`
+        );
       }
       coops.push({ name, type, capacity, notes });
     });

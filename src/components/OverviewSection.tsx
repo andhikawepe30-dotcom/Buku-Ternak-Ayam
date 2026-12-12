@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, Download, Egg, FileSpreadsheet, TrendingUp, Users } from 'lucide-react';
 import { BREEDS, Coop, EggLog, FlockBatch, IncubatorBatch } from '../types/farm';
 import {
@@ -31,6 +31,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   onNavigate,
   onDownloadExcelTemplate,
 }) => {
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const activeFlocks = flocks.filter((f) => f.quantity > 0);
   const totalChickens = activeFlocks.reduce((sum, f) => sum + f.quantity, 0);
   const harvestReadyCount = activeFlocks
@@ -197,13 +198,23 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 key={breed.name}
                 className="bg-white border border-stone-200 rounded-xl overflow-hidden flex flex-col"
               >
-                <div className="aspect-square bg-stone-100 overflow-hidden">
-                  <img
-                    src={breed.image}
-                    alt={`Ayam Kampung ${breed.name}`}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
+                <div className="aspect-square bg-stone-100 overflow-hidden flex items-center justify-center">
+                  {failedImages[breed.name] ? (
+                    <div className="w-full h-full bg-gradient-to-br from-stone-100 to-stone-200 flex flex-col items-center justify-center p-4 text-center">
+                      <span className="text-sm font-bold text-stone-700">{breed.name}</span>
+                      <span className="text-xs text-stone-500 mt-1">{breed.character}</span>
+                    </div>
+                  ) : (
+                    <img
+                      src={breed.image}
+                      alt={`Ayam Kampung ${breed.name}`}
+                      referrerPolicy="no-referrer"
+                      onError={() =>
+                        setFailedImages((prev) => ({ ...prev, [breed.name]: true }))
+                      }
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                 </div>
                 <div className="p-4 flex-1 flex flex-col justify-between">
                   <div>

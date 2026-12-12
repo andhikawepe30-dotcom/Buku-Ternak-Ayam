@@ -1,26 +1,35 @@
 import React, { useMemo, useState } from 'react';
-import { Clock, Egg, Plus, Send, Sparkles } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, Egg, Plus, Send, Sparkles, TrendingUp } from 'lucide-react';
 import {
   BREEDS,
   BreedType,
   Coop,
   EggBreedType,
   EggLog,
+  FlockBatch,
   IncubatorBatch,
   IncubatorUnit,
   SexType,
 } from '../types/farm';
 import {
+  analyzeIndukanPerformance,
+  calculateAgeDays,
   extractReadableError,
+  getCoopLiveOccupancy,
+  getEffectiveCoopCapacity,
   getEggAvailableCount,
   getIncubatorBatchRemaining,
   getIncubatorOccupancy,
   getTodayISO,
   groupIncubatorBatchesByPeriod,
+  IncubatorPeriodGroup,
+  stripFailedHatchTag,
+  validateCoopPlacement,
 } from '../utils/farmCalculations';
 
 interface EggsAndIncubatorSectionProps {
   coops: Coop[];
+  flocks: FlockBatch[];
   eggLogs: EggLog[];
   incubators: IncubatorUnit[];
   incubatorBatches: IncubatorBatch[];
@@ -51,6 +60,10 @@ interface EggsAndIncubatorSectionProps {
     addCracked: number;
     markDone?: boolean;
   }) => Promise<void>;
+  onCompleteIncubatorPeriod: (input: {
+    batches: IncubatorBatch[];
+    note: string;
+  }) => Promise<{ totalFailedHatch: number }>;
   onHatchToDocCoop: (input: {
     batch: IncubatorBatch;
     hatchedCount: number;
@@ -65,6 +78,7 @@ interface EggsAndIncubatorSectionProps {
 
 export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = ({
   coops,
+  flocks,
   eggLogs,
   incubators,
   incubatorBatches,
@@ -72,11 +86,19 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
   onAddIncubatorUnit,
   onTransferEggs,
   onUpdateIncubatorCondition,
+  onCompleteIncubatorPeriod,
   onHatchToDocCoop,
 }) => {
   const today = getTodayISO();
   const indukanCoops = coops.filter((c) => c.type === 'INDUKAN');
   const docCoops = coops.filter((c) => c.type === 'DOC');
+  const candidateDocCoops = useMemo(
+    () =>
+      [...(docCoops.length > 0 ? docCoops : coops)].sort((a, b) =>
+        a.name.localeCompare(b.name, 'id', { numeric: true, sensitivity: 'base' })
+      ),
+    [coops, docCoops]
+  );
 
   // Egg form
   const [eggDate, setEggDate] = useState(today);
@@ -116,6 +138,10 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
   const [hatchBreed, setHatchBreed] = useState<BreedType>('Sengkuni 1');
   const [hatchDocCost, setHatchDocCost] = useState('4000');
 
+  // Finish period modal
+  const [finishingPeriod, setFinishingPeriod] = useState<IncubatorPeriodGroup | null>(null);
+  const [finishNote, setFinishNote] = useState('');
+
   const [incError, setIncError] = useState<string | null>(null);
   const [modalError, setModalError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -136,6 +162,11 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
           g.countdown.daysRemaining <= 5
       ),
     [periodGroups]
+  );
+
+  const indukanPerformance = useMemo(
+    () => analyzeIndukanPerformance(coops, flocks, eggLogs, incubatorBatches, today),
+    [coops, flocks, eggLogs, incubatorBatches, today]
   );
 
   const handleEggSubmit = async (e: React.FormEvent) => {
@@ -293,7 +324,8 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
     e.preventDefault();
     if (!hatchBatch) return;
     setModalError(null);
-    const targetCoop = hatchCoopId || docCoops[0]?.id || coops[0]?.id;
+    const targetCoopId = hatchCoopId || candidateDocCoops[0]?.id || '';
+    const targetCoop = candidateDocCoops.find((c) => c.id === targetCoopId);
     if (!targetCoop) {
       setModalError('Buat minimal 1 Kandang DOC terlebih dahulu di menu Kandang & Ayam.');
       return;
@@ -307,13 +339,24 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
       return;
     }
 
+    try {
+      validateCoopPlacement(
+        targetCoop,
+        getCoopLiveOccupancy(targetCoop.id, flocks),
+        count
+      );
+    } catch (err) {
+      setModalError(extractReadableError(err, 'Kapasitas Kandang DOC tidak mencukupi.'));
+      return;
+    }
+
     setBusy(true);
     try {
       await onHatchToDocCoop({
         batch: hatchBatch,
         hatchedCount: count,
         hatchDate,
-        targetCoopId: targetCoop,
+        targetCoopId: targetCoop.id,
         breed: hatchBreed,
         sex: 'Campuran',
         docUnitCost: Number(hatchDocCost) || 0,
@@ -322,6 +365,25 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
       setHatchBatch(null);
     } catch (err) {
       setModalError(extractReadableError(err, 'Gagal memanen DOC ke kandang.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCompletePeriodSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!finishingPeriod) return;
+    setModalError(null);
+    setBusy(true);
+    try {
+      await onCompleteIncubatorPeriod({
+        batches: finishingPeriod.batches,
+        note: finishNote,
+      });
+      setFinishingPeriod(null);
+      setFinishNote('');
+    } catch (err) {
+      setModalError(extractReadableError(err, 'Gagal menyelesaikan periode mesin tetas.'));
     } finally {
       setBusy(false);
     }
@@ -717,13 +779,42 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                               </span>
                             ))}
                           </div>
+                          {group.status === 'selesai' && (
+                            <div className="mt-1.5 space-y-1 text-[11px] text-stone-600">
+                              <div className="font-medium text-stone-700">
+                                {group.failedHatchCount > 0 ? (
+                                  <span className="text-red-700">
+                                    {group.failedHatchCount} btr gagal menetas
+                                  </span>
+                                ) : (
+                                  <span className="text-emerald-700">
+                                    Semua telur tuntas dievaluasi
+                                  </span>
+                                )}
+                                {group.fertilityRatePercent !== null && (
+                                  <span>
+                                    {' '}
+                                    · Fertilitas {group.fertilityRatePercent}% · Tetas{' '}
+                                    {group.hatchRatePercent}%
+                                  </span>
+                                )}
+                              </div>
+                              {group.completionNotes.map((n, idx) => (
+                                <div key={idx} className="text-stone-500 italic">
+                                  Catatan: {n}
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </td>
-                        <td className="py-3 px-4">
+                        <td className="py-3 px-4 min-w-[220px]">
                           <div className="font-mono-tabular text-xs font-semibold text-stone-900">
                             {cd.estimatedHatchDate}
                           </div>
                           {group.status === 'selesai' ? (
-                            <div className="text-[11px] text-stone-500 mt-0.5">Periode selesai</div>
+                            <div className="text-[11px] font-medium text-stone-600 mt-0.5">
+                              Periode selesai
+                            </div>
                           ) : (
                             <div
                               className={`text-[11px] font-medium mt-0.5 ${
@@ -737,12 +828,50 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                               {cd.label}
                             </div>
                           )}
+                          <div className="mt-2 space-y-1 max-w-[240px]">
+                            <div className="flex items-center justify-between text-[11px] font-mono-tabular text-stone-600">
+                              <span>Periode tetas: Hari {cd.progressDays} / 21</span>
+                              <span
+                                className={`font-semibold ${
+                                  cd.progressPercent >= 100 ? 'text-amber-700' : 'text-stone-800'
+                                }`}
+                              >
+                                {cd.progressPercent}%
+                              </span>
+                            </div>
+                            <div
+                              role="progressbar"
+                              aria-label={`Status periode menetas ${group.entryDate}`}
+                              aria-valuenow={cd.progressPercent}
+                              aria-valuemin={0}
+                              aria-valuemax={100}
+                              className="w-full h-2 bg-stone-200/80 rounded-full overflow-hidden"
+                            >
+                              <div
+                                className={`h-full transition-all rounded-full ${
+                                  cd.progressPercent >= 100
+                                    ? 'bg-amber-600'
+                                    : isUrgent
+                                    ? 'bg-amber-600'
+                                    : 'bg-emerald-700'
+                                }`}
+                                style={{ width: `${cd.progressPercent}%` }}
+                              />
+                            </div>
+                          </div>
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-stone-900">
                           {group.totalEggs} btr
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular text-amber-700">
-                          {group.infertileCount} / {group.crackedCount}
+                          <div>
+                            {group.infertileCount} / {group.crackedCount}
+                          </div>
+                          {group.failedHatchCount > 0 && (
+                            <div className="text-[10px] text-red-700">
+                              ({group.failedHatchCount} gagal)
+                            </div>
+                          )}
                         </td>
                         <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-700">
                           {group.hatchedTotal}
@@ -781,8 +910,21 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                                       setModalError(null);
                                       setHatchBatch(b);
                                       setHatchDate(today);
-                                      setHatchCount(String(Math.min(rem, 10)));
-                                      setHatchCoopId(docCoops[0]?.id || coops[0]?.id || '');
+                                      const bestCoop =
+                                        candidateDocCoops.find(
+                                          (c) =>
+                                            getCoopLiveOccupancy(c.id, flocks) <
+                                            getEffectiveCoopCapacity(c)
+                                        ) ?? candidateDocCoops[0];
+                                      const bestRemaining = bestCoop
+                                        ? Math.max(
+                                            1,
+                                            getEffectiveCoopCapacity(bestCoop) -
+                                              getCoopLiveOccupancy(bestCoop.id, flocks)
+                                          )
+                                        : rem;
+                                      setHatchCoopId(bestCoop?.id ?? '');
+                                      setHatchCount(String(Math.min(rem, bestRemaining, 10)));
                                       setHatchBreed(
                                         b.breed === 'Campuran' ? 'Sengkuni 1' : b.breed
                                       );
@@ -795,6 +937,20 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                                 </div>
                               );
                             })}
+                            {group.status === 'aktif' && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setModalError(null);
+                                  setFinishNote('');
+                                  setFinishingPeriod(group);
+                                }}
+                                className="mt-1 px-2.5 py-1 text-[11px] font-medium bg-stone-900 text-white rounded-md hover:bg-stone-800 inline-flex items-center gap-1 whitespace-nowrap"
+                              >
+                                <CheckCircle2 className="w-3 h-3" />
+                                Selesai
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -805,6 +961,246 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
             </div>
           )}
         </div>
+      </section>
+
+      {/* 3. Analisis Produktivitas & Fertilitas Setiap Indukan */}
+      <section className="space-y-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-bold text-stone-900">
+              Analisis Produktivitas &amp; Fertilitas Indukan
+            </h2>
+            <p className="text-xs text-stone-500 mt-0.5">
+              Evaluasi tingkat produksi telur harian (standar maksimal ayam kampung ≥ 45% HDP) serta
+              fertilitas telur dari hasil candling dan periode tetas selesai sebagai dasar
+              pertimbangan mempertahankan atau mengganti indukan.
+            </p>
+          </div>
+          <div className="text-[11px] text-stone-500 font-mono-tabular whitespace-nowrap">
+            {indukanPerformance.length} Kandang Indukan dipantau
+          </div>
+        </div>
+
+        {indukanPerformance.length === 0 ? (
+          <div className="bg-white border border-stone-200 rounded-xl p-6 text-center text-sm text-stone-500">
+            Belum ada Kandang Indukan terdaftar. Tambahkan kandang bertipe Indukan di menu Kandang &amp; Ayam.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {indukanPerformance.map((row) => {
+              const prodBadgeClass =
+                row.productionStatus === 'maksimal'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : row.productionStatus === 'belum_maksimal'
+                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                  : row.productionStatus === 'rendah'
+                  ? 'bg-red-50 text-red-800 border-red-200'
+                  : 'bg-stone-100 text-stone-700 border-stone-200';
+
+              const fertBadgeClass =
+                row.fertilityStatus === 'tinggi'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : row.fertilityStatus === 'cukup'
+                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                  : row.fertilityStatus === 'rendah'
+                  ? 'bg-red-50 text-red-800 border-red-200'
+                  : 'bg-stone-100 text-stone-600 border-stone-200';
+
+              const decisionBoxClass =
+                row.decisionCode === 'pertahankan'
+                  ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+                  : row.decisionCode === 'pertimbangkan_ganti' ||
+                    row.decisionCode === 'tambah_pejantan'
+                  ? 'bg-red-50/70 border-red-200 text-red-950'
+                  : row.decisionCode === 'evaluasi_pejantan' ||
+                    row.decisionCode === 'optimalkan_pakan' ||
+                    row.decisionCode === 'pantau_awal'
+                  ? 'bg-amber-50/70 border-amber-200 text-amber-950'
+                  : 'bg-stone-50 border-stone-200 text-stone-900';
+
+              const prodBarPercent =
+                row.hdpPercent !== null
+                  ? Math.min(100, Math.round((row.hdpPercent / 45) * 100))
+                  : 0;
+
+              return (
+                <article
+                  key={row.coop.id}
+                  data-testid={`indukan-card-${row.coop.id}`}
+                  className="bg-white border border-stone-200 rounded-xl p-5 space-y-4"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-1 min-w-0">
+                      <h3 className="text-sm font-bold text-stone-900">{row.coop.name}</h3>
+                      <p className="text-xs text-stone-600 leading-relaxed">
+                        {row.compositionSummary}
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <span className="text-[11px] font-mono-tabular font-semibold px-2 py-0.5 rounded border border-stone-200 bg-stone-50 text-stone-700">
+                        Rasio J:B = {row.maleToFemaleRatioLabel}
+                      </span>
+                      {row.isRatioOverMale && (
+                        <span className="text-[10px] font-medium text-amber-700">
+                          Rasio pejantan padat (ideal 1:4–6)
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {/* Produksi Telur */}
+                    <div className="bg-stone-50/80 border border-stone-200/80 rounded-lg p-3.5 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-stone-600 flex items-center gap-1">
+                          <TrendingUp className="w-3.5 h-3.5 text-stone-500" />
+                          Produksi Telur
+                        </span>
+                        <span
+                          className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${prodBadgeClass}`}
+                        >
+                          {row.productionLabel}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                        {row.hdpPercent !== null ? (
+                          <div className="font-mono-tabular text-lg font-bold text-stone-900">
+                            {row.hdpPercent}%
+                            <span className="text-[11px] font-normal text-stone-500 ml-1">
+                              HDP
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="text-sm font-bold text-stone-700">
+                            Belum Bertelur
+                          </div>
+                        )}
+                        <div className="text-[11px] font-mono-tabular text-stone-600">
+                          {row.totalEggsRecorded} btr ({row.eggsPerDay}/hr)
+                        </div>
+                      </div>
+                      {row.activeLayingFemaleCount > 0 ? (
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center justify-between gap-x-2 text-[10px] text-stone-500 font-mono-tabular">
+                            <span>{row.activeLayingFemaleCount} betina usia bertelur</span>
+                            <span>Target ≥ 45% ({row.targetDailyEggsOptimal}/hr)</span>
+                          </div>
+                          <div className="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all ${
+                                row.productionStatus === 'maksimal'
+                                  ? 'bg-emerald-700'
+                                  : row.productionStatus === 'belum_maksimal'
+                                  ? 'bg-amber-600'
+                                  : 'bg-red-600'
+                              }`}
+                              style={{ width: `${prodBarPercent}%` }}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-[11px] text-stone-500">
+                          Usia betina belum memasuki masa bertelur (5–6 bulan).
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Fertilitas & Daya Tetas */}
+                    <div className="bg-stone-50/80 border border-stone-200/80 rounded-lg p-3.5 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-stone-600 flex items-center gap-1">
+                          <Egg className="w-3.5 h-3.5 text-stone-500" />
+                          Fertilitas Telur
+                        </span>
+                        <span
+                          className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${fertBadgeClass}`}
+                        >
+                          {row.fertilityLabel}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                        {row.fertilityRatePercent !== null ? (
+                          <div className="font-mono-tabular text-lg font-bold text-stone-900">
+                            {row.fertilityRatePercent}%
+                            {row.hatchRatePercent !== null && (
+                              <span className="text-[11px] font-normal text-stone-500 ml-1">
+                                (Tetas {row.hatchRatePercent}%)
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="text-sm font-bold text-stone-700">
+                            Belum Dinilai
+                          </div>
+                        )}
+                        <div className="text-[11px] font-mono-tabular text-stone-600">
+                          {row.totalIncubatedEggs} masuk tetas
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px] font-mono-tabular text-stone-600">
+                        <div>Menetas: {row.hatchedCount} btr</div>
+                        <div className={row.failedHatchCount > 0 ? 'text-red-700 font-medium' : ''}>
+                          Gagal tetas: {row.failedHatchCount} btr
+                        </div>
+                        <div>Infertil/Pecah: {row.candlingInfertileCount}/{row.crackedCount}</div>
+                        <div>Aktif di mesin: {row.activeIncubatingCount} btr</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Catatan Fertilitas Periode Selesai */}
+                  {row.fertilityNotes.length > 0 && (
+                    <div className="border-t border-stone-100 pt-3 space-y-1.5">
+                      <div className="text-[11px] font-semibold text-stone-700">
+                        Catatan Evaluasi Periode Selesai ({row.fertilityNotes.length} periode)
+                      </div>
+                      <div className="space-y-1 max-h-28 overflow-y-auto pr-1">
+                        {row.fertilityNotes.map((entry) => {
+                          const cleanNote = stripFailedHatchTag(entry.note);
+                          return (
+                            <div
+                              key={entry.batchId}
+                              className="text-[11px] bg-stone-50 border border-stone-200/70 rounded-md px-2.5 py-1.5 text-stone-700"
+                            >
+                              <span className="font-mono-tabular font-semibold text-stone-900">
+                                Periode {entry.entryDate}
+                              </span>{' '}
+                              ({entry.breed}): {entry.hatchedTotal}/{entry.totalEggs} menetas ·{' '}
+                              <span className="text-red-700 font-medium">
+                                {entry.failedHatchCount} gagal menetas
+                              </span>{' '}
+                              · Fertilitas {entry.fertilityRatePercent}%
+                              {cleanNote && (
+                                <span className="text-stone-500"> — {cleanNote}</span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Rekomendasi */}
+                  <div className={`border rounded-lg p-3 text-xs space-y-1 ${decisionBoxClass}`}>
+                    <div className="font-bold flex items-center gap-1.5">
+                      {row.decisionCode === 'pertimbangkan_ganti' ||
+                      row.decisionCode === 'evaluasi_pejantan' ||
+                      row.decisionCode === 'tambah_pejantan' ? (
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                      {row.decisionLabel}
+                    </div>
+                    <p className="text-[11px] leading-relaxed opacity-90">
+                      {row.decisionDetail}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Modal Transfer ke Mesin Tetas */}
@@ -1069,12 +1465,49 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                 onChange={(e) => setHatchCoopId(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
               >
-                {(docCoops.length > 0 ? docCoops : coops).map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
+                {candidateDocCoops.map((c) => {
+                  const occ = getCoopLiveOccupancy(c.id, flocks);
+                  const cap = getEffectiveCoopCapacity(c);
+                  const space = Math.max(0, cap - occ);
+                  return (
+                    <option key={c.id} value={c.id}>
+                      {c.name} ({occ}/{cap} ekor · sisa {space})
+                    </option>
+                  );
+                })}
               </select>
+              {(() => {
+                const selectedCoop = candidateDocCoops.find((c) => c.id === hatchCoopId);
+                if (!selectedCoop) return null;
+                const occ = getCoopLiveOccupancy(selectedCoop.id, flocks);
+                const cap = getEffectiveCoopCapacity(selectedCoop);
+                const existingInCoop = flocks
+                  .filter((f) => f.coopId === selectedCoop.id && f.quantity > 0)
+                  .sort((a, b) => a.hatchDate.localeCompare(b.hatchDate));
+                return (
+                  <div className="mt-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200 text-[11px] text-stone-700 space-y-1">
+                    <div className="font-medium font-mono-tabular text-stone-900">
+                      Terisi saat ini: {occ} / {cap} ekor (sisa ruang {Math.max(0, cap - occ)} ekor)
+                    </div>
+                    {existingInCoop.length > 0 ? (
+                      <div className="text-stone-600">
+                        Usia penghuni saat ini:{' '}
+                        {existingInCoop
+                          .map(
+                            (f) =>
+                              `${calculateAgeDays(f.hatchDate, today)} hr (${f.quantity} ${f.breed} · tetas ${f.hatchDate})`
+                          )
+                          .join(', ')}
+                        . Penambahan akan dicatat sesuai tanggal menetas di atas agar setiap usia tetap terpantau.
+                      </div>
+                    ) : (
+                      <div className="text-stone-500">
+                        Kandang masih kosong dan siap menampung DOC baru.
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -1122,6 +1555,83 @@ export const EggsAndIncubatorSection: React.FC<EggsAndIncubatorSectionProps> = (
                 className="px-4 py-2 text-xs font-medium bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
               >
                 Masukkan ke Kandang DOC
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+      {/* Modal Selesaikan Periode Mesin Tetas */}
+      {finishingPeriod && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Selesaikan Periode Mesin Tetas"
+          className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+        >
+          <form
+            onSubmit={handleCompletePeriodSubmit}
+            className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6 space-y-4"
+          >
+            <h3 className="text-base font-bold text-stone-900">
+              Selesaikan Periode {finishingPeriod.entryDate}
+            </h3>
+            {modalError && (
+              <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                {modalError}
+              </div>
+            )}
+            <p className="text-xs text-stone-600 leading-relaxed">
+              Semua sisa telur yang belum menetas pada periode ini ({finishingPeriod.remainingEggs}{' '}
+              butir) akan otomatis dicatat sebagai{' '}
+              <strong className="text-red-700">gagal menetas</strong> dan dimasukkan ke catatan
+              analisis fertilitas masing-masing indukan.
+            </p>
+            <div className="bg-stone-50 border border-stone-200 rounded-lg p-3 space-y-1.5 text-xs">
+              {finishingPeriod.batches
+                .filter((b) => b.status !== 'selesai')
+                .map((b) => {
+                  const coopName =
+                    coops.find((c) => c.id === b.sourceCoopId)?.name || 'Kandang Indukan';
+                  const rem = getIncubatorBatchRemaining(b);
+                  return (
+                    <div key={b.id} className="flex items-center justify-between gap-2">
+                      <span className="text-stone-700">
+                        {b.breed} ({coopName})
+                      </span>
+                      <span className="font-mono-tabular font-semibold text-red-700">
+                        {rem} btr gagal menetas
+                      </span>
+                    </div>
+                  );
+                })}
+            </div>
+            <div>
+              <label htmlFor="fin-note" className="block text-xs font-medium text-stone-700 mb-1">
+                Catatan Analisis Fertilitas (opsional)
+              </label>
+              <input
+                id="fin-note"
+                type="text"
+                value={finishNote}
+                onChange={(e) => setFinishNote(e.target.value)}
+                placeholder="Contoh: Banyak telur tidak dibuahi, cek pejantan atau kelembaban mesin"
+                className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setFinishingPeriod(null)}
+                className="px-4 py-2 text-xs border border-stone-300 rounded-lg text-stone-700"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className="px-4 py-2 text-xs font-medium bg-stone-900 text-white rounded-lg hover:bg-stone-800"
+              >
+                Tandai Selesai &amp; Catat Gagal Menetas
               </button>
             </div>
           </form>

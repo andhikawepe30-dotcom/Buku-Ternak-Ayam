@@ -20,10 +20,16 @@ import {
   extractReadableError,
   formatChickenAge,
   formatRupiah,
+  getCoopDefaultCapacity,
+  getCoopLiveOccupancy,
+  getCoopMaxCapacity,
+  getEffectiveCoopCapacity,
   getHatchDateFromAgeDays,
   getIndukanFeedingRecommendation,
   getTodayISO,
   resolveFlockOriginCoopName,
+  validateCoopCapacityValue,
+  validateCoopPlacement,
 } from '../utils/farmCalculations';
 
 interface CoopsAndFlocksSectionProps {
@@ -103,7 +109,9 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
   // Coop form
   const [coopName, setCoopName] = useState('');
   const [coopType, setCoopType] = useState<CoopType>('DOC');
-  const [coopCapacity, setCoopCapacity] = useState('100');
+  const [coopCapacity, setCoopCapacity] = useState(
+    String(getCoopDefaultCapacity('DOC'))
+  );
   const [coopNotes, setCoopNotes] = useState('');
   const [coopError, setCoopError] = useState<string | null>(null);
 
@@ -159,7 +167,15 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
   const [modalError, setModalError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const effectiveCoopId = flockCoopId || coops[0]?.id || '';
+  const sortedCoops = useMemo(
+    () =>
+      [...coops].sort((a, b) =>
+        a.name.localeCompare(b.name, 'id', { numeric: true, sensitivity: 'base' })
+      ),
+    [coops]
+  );
+
+  const effectiveCoopId = flockCoopId || sortedCoops[0]?.id || '';
 
   const indukanRec = useMemo(
     () => getIndukanFeedingRecommendation(feedStocks),
@@ -212,14 +228,6 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
       });
   }, [flocks, coops, movements, priceReferences, today, econOptions, filterCoop, filterBreed, onlyHarvestReady]);
 
-  const sortedCoops = useMemo(
-    () =>
-      [...coops].sort((a, b) =>
-        a.name.localeCompare(b.name, 'id', { numeric: true, sensitivity: 'base' })
-      ),
-    [coops]
-  );
-
   const coopRecapGroups = useMemo(() => {
     return sortedCoops
       .filter((coop) => filterCoop === 'ALL' || coop.id === filterCoop)
@@ -254,16 +262,24 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
       setCoopError('Nama kandang wajib diisi.');
       return;
     }
+    let validatedCap: number;
+    try {
+      validatedCap = validateCoopCapacityValue(coopType, Number(coopCapacity));
+    } catch (err) {
+      setCoopError(extractReadableError(err, 'Kapasitas kandang tidak valid.'));
+      return;
+    }
     setBusy(true);
     try {
       await onAddCoop({
         name: coopName,
         type: coopType,
-        capacity: Number(coopCapacity) || 50,
+        capacity: validatedCap,
         notes: coopNotes,
       });
       setCoopName('');
       setCoopNotes('');
+      setCoopCapacity(String(getCoopDefaultCapacity(coopType)));
     } catch (err) {
       setCoopError(extractReadableError(err, 'Gagal menyimpan kandang.'));
     } finally {
@@ -272,9 +288,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
   };
 
   const handleDeleteCoop = async (coop: Coop) => {
-    const liveCount = flocks
-      .filter((f) => f.coopId === coop.id && f.quantity > 0)
-      .reduce((s, f) => s + f.quantity, 0);
+    const liveCount = getCoopLiveOccupancy(coop.id, flocks);
     if (liveCount > 0) {
       setCoopError(
         `Kandang "${coop.name}" masih berisi ${liveCount} ekor ayam. Pindahkan atau jual ayam terlebih dahulu.`
@@ -299,10 +313,23 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
       setFlockError('Buat minimal 1 kandang terlebih dahulu.');
       return;
     }
-    const qty = Number(flockQty);
-    if (!Number.isFinite(qty) || qty <= 0) {
+    const qty = Math.round(Number(flockQty) || 0);
+    if (qty <= 0) {
       setFlockError('Jumlah ayam harus lebih dari 0.');
       return;
+    }
+    const targetCoop = coops.find((c) => c.id === effectiveCoopId);
+    if (targetCoop) {
+      try {
+        validateCoopPlacement(
+          targetCoop,
+          getCoopLiveOccupancy(targetCoop.id, flocks),
+          qty
+        );
+      } catch (err) {
+        setFlockError(extractReadableError(err, 'Kapasitas kandang tujuan tidak mencukupi.'));
+        return;
+      }
     }
     setBusy(true);
     try {
@@ -317,7 +344,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
         notes: flockNotes,
         recordFinanceExpense: flockSource === 'beli_peternak' && flockRecordExpense,
       });
-      setFlockQty('25');
+      setFlockQty('10');
       setFlockNotes('');
     } catch (err) {
       setFlockError(extractReadableError(err, 'Gagal menambahkan data ayam.'));
@@ -338,6 +365,19 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
     if (qty < 1 || qty > moveTarget.quantity) {
       setModalError(`Jumlah pindah harus antara 1 dan ${moveTarget.quantity} ekor.`);
       return;
+    }
+    const targetCoop = coops.find((c) => c.id === moveToCoopId);
+    if (targetCoop) {
+      try {
+        validateCoopPlacement(
+          targetCoop,
+          getCoopLiveOccupancy(targetCoop.id, flocks),
+          qty
+        );
+      } catch (err) {
+        setModalError(extractReadableError(err, 'Kapasitas kandang tujuan tidak mencukupi.'));
+        return;
+      }
     }
     setBusy(true);
     try {
@@ -425,9 +465,15 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
       setModalError('Nama kandang wajib diisi.');
       return;
     }
-    const cap = Math.round(Number(editCoopCap) || 0);
-    if (cap < 1) {
-      setModalError('Kapasitas kandang minimal 1 ekor.');
+    let cap: number;
+    try {
+      cap = validateCoopCapacityValue(
+        editCoopType,
+        Number(editCoopCap),
+        getCoopLiveOccupancy(editCoopTarget.id, flocks)
+      );
+    } catch (err) {
+      setModalError(extractReadableError(err, 'Kapasitas kandang tidak valid.'));
       return;
     }
     setBusy(true);
@@ -463,10 +509,25 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
     e.preventDefault();
     if (!editFlockTarget) return;
     setModalError(null);
-    const qty = Number(editFlockQty);
+    const qty = Math.round(Number(editFlockQty));
     if (!Number.isFinite(qty) || qty < 0) {
       setModalError('Jumlah ayam tidak boleh negatif.');
       return;
+    }
+    if (qty > editFlockTarget.quantity) {
+      const coop = coops.find((c) => c.id === editFlockTarget.coopId);
+      if (coop) {
+        try {
+          const otherOccupancy = Math.max(
+            0,
+            getCoopLiveOccupancy(coop.id, flocks) - editFlockTarget.quantity
+          );
+          validateCoopPlacement(coop, otherOccupancy, qty);
+        } catch (err) {
+          setModalError(extractReadableError(err, 'Jumlah melebihi kapasitas kandang.'));
+          return;
+        }
+      }
     }
     if (!editFlockHatchDate) {
       setModalError('Tanggal menetas wajib diisi.');
@@ -484,7 +545,7 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
         breed: editFlockBreed,
         sex: editFlockSex,
         hatchDate: editFlockHatchDate,
-        quantity: Math.round(qty),
+        quantity: qty,
         acquisitionCostPerBird: cost,
         notes: editFlockNotes,
       });
@@ -542,7 +603,11 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 <select
                   id="coop-type"
                   value={coopType}
-                  onChange={(e) => setCoopType(e.target.value as CoopType)}
+                  onChange={(e) => {
+                    const nextType = e.target.value as CoopType;
+                    setCoopType(nextType);
+                    setCoopCapacity(String(getCoopDefaultCapacity(nextType)));
+                  }}
                   className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 >
                   {(Object.keys(COOP_TYPE_META) as CoopType[]).map((key) => (
@@ -560,10 +625,16 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                   id="coop-cap"
                   type="number"
                   min={1}
+                  max={getCoopMaxCapacity(coopType) ?? undefined}
                   value={coopCapacity}
                   onChange={(e) => setCoopCapacity(e.target.value)}
                   className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
+                {getCoopMaxCapacity(coopType) !== null && (
+                  <p className="text-[11px] text-stone-500 mt-1">
+                    Maksimal {getCoopMaxCapacity(coopType)} ekor
+                  </p>
+                )}
               </div>
             </div>
             <div>
@@ -734,14 +805,18 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 onChange={(e) => setFlockCoopId(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
               >
-                {coops.length === 0 ? (
+                {sortedCoops.length === 0 ? (
                   <option value="">-- Buat kandang dahulu --</option>
                 ) : (
-                  coops.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} ({COOP_TYPE_META[c.type].label})
-                    </option>
-                  ))
+                  sortedCoops.map((c) => {
+                    const occ = getCoopLiveOccupancy(c.id, flocks);
+                    const cap = getEffectiveCoopCapacity(c);
+                    return (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({occ}/{cap} ekor)
+                      </option>
+                    );
+                  })
                 )}
               </select>
             </div>
@@ -877,6 +952,11 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
           <div className="space-y-4">
             {coopRecapGroups.map(({ coop, items, totalBirds }) => {
               const meta = COOP_TYPE_META[coop.type];
+              const ageSummaryMap = new Map<string, number>();
+              for (const item of items) {
+                const key = `${item.econ.ageDays} hr (tetas ${item.flock.hatchDate})`;
+                ageSummaryMap.set(key, (ageSummaryMap.get(key) ?? 0) + item.flock.quantity);
+              }
               return (
                 <div
                   key={coop.id}
@@ -894,6 +974,11 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                       </div>
                       {coop.notes && (
                         <p className="text-xs text-stone-500 mt-0.5">{coop.notes}</p>
+                      )}
+                      {ageSummaryMap.size > 1 && (
+                        <p className="text-[11px] font-medium text-emerald-800 mt-0.5 font-mono-tabular">
+                          Kelompok usia: {Array.from(ageSummaryMap.entries()).map(([k, q]) => `${k}: ${q} ekor`).join(' · ')}
+                        </p>
                       )}
                     </div>
 
@@ -1002,8 +1087,14 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                                       onClick={() => {
                                         setModalError(null);
                                         setMoveTarget(flock);
-                                        const other = coops.find((c) => c.id !== flock.coopId);
-                                        setMoveToCoopId(other?.id ?? flock.coopId);
+                                        const others = sortedCoops.filter((c) => c.id !== flock.coopId);
+                                        const firstWithSpace =
+                                          others.find(
+                                            (c) =>
+                                              getCoopLiveOccupancy(c.id, flocks) <
+                                              getEffectiveCoopCapacity(c)
+                                          ) ?? others[0];
+                                        setMoveToCoopId(firstWithSpace?.id ?? flock.coopId);
                                         setMoveQty(String(flock.quantity));
                                       }}
                                       className="px-2 py-1 text-xs border border-stone-300 rounded-md hover:bg-stone-100 text-stone-700 inline-flex items-center gap-1 whitespace-nowrap"
@@ -1176,11 +1267,18 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 onChange={(e) => setMoveToCoopId(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
               >
-                {coops.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} ({COOP_TYPE_META[c.type].label})
-                  </option>
-                ))}
+                {sortedCoops
+                  .filter((c) => c.id !== moveTarget.coopId)
+                  .map((c) => {
+                    const occ = getCoopLiveOccupancy(c.id, flocks);
+                    const cap = getEffectiveCoopCapacity(c);
+                    const space = Math.max(0, cap - occ);
+                    return (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({occ}/{cap} ekor · sisa {space})
+                      </option>
+                    );
+                  })}
               </select>
             </div>
             <div>
@@ -1423,7 +1521,15 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                 <select
                   id="ed-cp-type"
                   value={editCoopType}
-                  onChange={(e) => setEditCoopType(e.target.value as CoopType)}
+                  onChange={(e) => {
+                    const nextType = e.target.value as CoopType;
+                    setEditCoopType(nextType);
+                    const maxCap = getCoopMaxCapacity(nextType);
+                    const currentNum = Number(editCoopCap) || 0;
+                    if (maxCap !== null && currentNum > maxCap) {
+                      setEditCoopCap(String(maxCap));
+                    }
+                  }}
                   className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
                 >
                   {(Object.keys(COOP_TYPE_META) as CoopType[]).map((key) => (
@@ -1441,10 +1547,16 @@ export const CoopsAndFlocksSection: React.FC<CoopsAndFlocksSectionProps> = ({
                   id="ed-cp-cap"
                   type="number"
                   min={1}
+                  max={getCoopMaxCapacity(editCoopType) ?? undefined}
                   value={editCoopCap}
                   onChange={(e) => setEditCoopCap(e.target.value)}
                   className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono-tabular"
                 />
+                {getCoopMaxCapacity(editCoopType) !== null && (
+                  <p className="text-[11px] text-stone-500 mt-1">
+                    Maksimal {getCoopMaxCapacity(editCoopType)} ekor
+                  </p>
+                )}
               </div>
             </div>
             <div>
