@@ -514,6 +514,7 @@ function FarmWorkspace() {
             {activeTab === 'pakan' && (
               <FeedingAndWarehouseSection
                 coops={farmData.coops}
+                flocks={farmData.flocks}
                 feedingLogs={farmData.feedingLogs}
                 feedStocks={farmData.feedStocks}
                 forecasts={feedForecasts}

@@ -5,6 +5,7 @@ import {
   EggBreedType,
   EggLog,
   FEED_DEFAULTS,
+  FeedAgeGroup,
   FeedingLog,
   FeedStock,
   FeedType,
@@ -1125,6 +1126,319 @@ export function getIndukanFeedingRecommendation(
     reason: isStockTight
       ? 'Stok NH 623 / Dedak menipis (< 14 hari pemakaian 2x) — disarankan 1x sehari untuk menghemat pakan.'
       : 'Stok NH 623 & Dedak memadai — dapat diberikan 2x sehari (Pagi & Sore).',
+  };
+}
+
+export interface AgeFeedIntakeStandard {
+  gramsPerDay: number;
+  bracketLabel: string;
+  feedPlan: 'nh811' | 'finisher_mix';
+}
+
+export function getDailyFeedGramsPerBirdByAge(ageDays: number): AgeFeedIntakeStandard {
+  const safeAge = Math.max(1, Math.round(Number.isFinite(ageDays) ? ageDays : 1));
+  if (safeAge <= 7) {
+    return { gramsPerDay: 10, bracketLabel: '1–7 hr', feedPlan: 'nh811' };
+  }
+  if (safeAge <= 14) {
+    return { gramsPerDay: 18, bracketLabel: '8–14 hr', feedPlan: 'nh811' };
+  }
+  if (safeAge <= 21) {
+    return { gramsPerDay: 26, bracketLabel: '15–21 hr', feedPlan: 'nh811' };
+  }
+  if (safeAge <= 28) {
+    return { gramsPerDay: 35, bracketLabel: '22–28 hr', feedPlan: 'nh811' };
+  }
+  if (safeAge <= 35) {
+    return { gramsPerDay: 45, bracketLabel: '29–35 hr', feedPlan: 'nh811' };
+  }
+  if (safeAge <= 45) {
+    return { gramsPerDay: 55, bracketLabel: '36–45 hr', feedPlan: 'nh811' };
+  }
+  if (safeAge <= 60) {
+    return { gramsPerDay: 68, bracketLabel: '46–60 hr', feedPlan: 'finisher_mix' };
+  }
+  if (safeAge <= 90) {
+    return { gramsPerDay: 82, bracketLabel: '61–90 hr', feedPlan: 'finisher_mix' };
+  }
+  return { gramsPerDay: 95, bracketLabel: '> 90 hr', feedPlan: 'finisher_mix' };
+}
+
+export interface GrowerAgeCohortFeedDetail {
+  ageDays: number;
+  bracketLabel: string;
+  quantity: number;
+  gramsPerBirdPerDay: number;
+  dailyGrams: number;
+  sessionGrams: number;
+  feedPlan: 'nh811' | 'finisher_mix';
+  breedsSummary: string;
+}
+
+export interface GrowerCoopFeedAnalysis {
+  coop: Coop;
+  totalBirds: number;
+  minAgeDays: number;
+  maxAgeDays: number;
+  avgAgeDays: number;
+  recommendedAgeGroup: Exclude<FeedAgeGroup, 'Indukan'>;
+  ageCohorts: GrowerAgeCohortFeedDetail[];
+  dailyStandardGrams: number;
+  sessionStandardGrams: number;
+  sessionFeedBreakdown: { feedType: FeedType; grams: number }[];
+  formulaSummary: string;
+  loggedDateGrams: number;
+  loggedMorningGrams: number;
+  loggedAfternoonGrams: number;
+  complianceStatus: 'kosong' | 'belum_dicatat' | 'sesuai' | 'kurang' | 'berlebih';
+  complianceLabel: string;
+}
+
+const GROWER_COOP_ORDER: Record<CoopType, number> = {
+  DOC: 1,
+  PEMBESARAN: 2,
+  UMBARAN: 3,
+  PANEN: 4,
+  INDUKAN: 5,
+};
+
+export function analyzeGrowerCoopFeedStandard(
+  coop: Coop,
+  flocks: FlockBatch[],
+  feedingLogs: FeedingLog[],
+  todayISO: string = getTodayISO(),
+  targetDateISO: string = todayISO
+): GrowerCoopFeedAnalysis {
+  const coopFlocks = flocks.filter((f) => f.coopId === coop.id && f.quantity > 0);
+  const totalBirds = coopFlocks.reduce((s, f) => s + f.quantity, 0);
+
+  // Group live flocks by exact ageDays so mixed-age coops (like Kandang DOC 01) show each cohort cleanly
+  const ageMap = new Map<
+    number,
+    { ageDays: number; quantity: number; breeds: Map<string, number> }
+  >();
+
+  let minAgeDays = 0;
+  let maxAgeDays = 0;
+  let weightedAgeSum = 0;
+
+  if (coopFlocks.length > 0) {
+    minAgeDays = Infinity;
+    maxAgeDays = 0;
+    for (const f of coopFlocks) {
+      const age = Math.max(1, calculateAgeDays(f.hatchDate, todayISO));
+      minAgeDays = Math.min(minAgeDays, age);
+      maxAgeDays = Math.max(maxAgeDays, age);
+      weightedAgeSum += age * f.quantity;
+
+      const cur = ageMap.get(age) ?? {
+        ageDays: age,
+        quantity: 0,
+        breeds: new Map<string, number>(),
+      };
+      cur.quantity += f.quantity;
+      cur.breeds.set(f.breed, (cur.breeds.get(f.breed) ?? 0) + f.quantity);
+      ageMap.set(age, cur);
+    }
+  }
+
+  const avgAgeDays = totalBirds > 0 ? Math.round(weightedAgeSum / totalBirds) : 0;
+
+  const ageCohorts: GrowerAgeCohortFeedDetail[] = Array.from(ageMap.values())
+    .sort((a, b) => b.ageDays - a.ageDays)
+    .map((c) => {
+      const std = getDailyFeedGramsPerBirdByAge(c.ageDays);
+      const dailyGrams = Math.round(c.quantity * std.gramsPerDay);
+      const sessionGrams = Math.round(dailyGrams / 2);
+      const breedsSummary = Array.from(c.breeds.entries())
+        .map(([breed, qty]) => `${qty} ${breed}`)
+        .join(', ');
+      return {
+        ageDays: c.ageDays,
+        bracketLabel: std.bracketLabel,
+        quantity: c.quantity,
+        gramsPerBirdPerDay: std.gramsPerDay,
+        dailyGrams,
+        sessionGrams,
+        feedPlan: std.feedPlan,
+        breedsSummary,
+      };
+    });
+
+  const dailyStandardGrams = ageCohorts.reduce((s, c) => s + c.dailyGrams, 0);
+  const sessionStandardGrams = Math.round(dailyStandardGrams / 2);
+
+  // Split recommended session grams into feed types based on age cohorts
+  const feedTotals = new Map<FeedType, number>();
+  for (const cohort of ageCohorts) {
+    const halfDaily = cohort.dailyGrams / 2;
+    if (cohort.feedPlan === 'nh811') {
+      feedTotals.set('New Hope 811', (feedTotals.get('New Hope 811') ?? 0) + halfDaily);
+    } else {
+      // Proportional to 46-90d mix: 645 NH623 : 600 Dedak : 300 Jagung (total 1545)
+      const nh623 = (halfDaily * 645) / 1545;
+      const dedak = (halfDaily * 600) / 1545;
+      const jagung = halfDaily - nh623 - dedak;
+      feedTotals.set('New Hope 623', (feedTotals.get('New Hope 623') ?? 0) + nh623);
+      feedTotals.set('Dedak Padi', (feedTotals.get('Dedak Padi') ?? 0) + dedak);
+      feedTotals.set('Jagung Giling', (feedTotals.get('Jagung Giling') ?? 0) + jagung);
+    }
+  }
+
+  const sessionFeedBreakdown: { feedType: FeedType; grams: number }[] = (
+    ['New Hope 811', 'New Hope 623', 'Dedak Padi', 'Jagung Giling'] as FeedType[]
+  )
+    .map((ft) => ({
+      feedType: ft,
+      grams: Math.round(feedTotals.get(ft) ?? 0),
+    }))
+    .filter((item) => item.grams > 0);
+
+  // Ensure sum of rounded feed breakdown matches sessionStandardGrams when total > 0
+  if (sessionFeedBreakdown.length > 0 && sessionStandardGrams > 0) {
+    const sumBreakdown = sessionFeedBreakdown.reduce((s, b) => s + b.grams, 0);
+    const diff = sessionStandardGrams - sumBreakdown;
+    if (diff !== 0) {
+      sessionFeedBreakdown[0].grams = Math.max(1, sessionFeedBreakdown[0].grams + diff);
+    }
+  }
+
+  let recommendedAgeGroup: Exclude<FeedAgeGroup, 'Indukan'> = '0-21';
+  if (totalBirds > 0) {
+    if (maxAgeDays <= 21) recommendedAgeGroup = '0-21';
+    else if (maxAgeDays <= 45) recommendedAgeGroup = '21-45';
+    else recommendedAgeGroup = '46-90';
+  } else {
+    recommendedAgeGroup =
+      coop.type === 'DOC' ? '0-21' : coop.type === 'PEMBESARAN' ? '21-45' : '46-90';
+  }
+
+  const formulaSummary =
+    totalBirds > 0
+      ? `${ageCohorts
+          .map((c) => `${c.quantity} ekor (${c.ageDays} hr × ${c.gramsPerBirdPerDay} g)`)
+          .join(' + ')} = ${dailyStandardGrams} g/hari → ${sessionStandardGrams} g/sesi`
+      : 'Kandang kosong (0 ekor) — belum membutuhkan pakan.';
+
+  const logsOnDate = feedingLogs.filter(
+    (l) => l.coopId === coop.id && l.date === targetDateISO
+  );
+  const loggedMorningGrams = logsOnDate
+    .filter((l) => l.session === 'Pagi')
+    .reduce((s, l) => s + l.gramsUsed, 0);
+  const loggedAfternoonGrams = logsOnDate
+    .filter((l) => l.session === 'Sore')
+    .reduce((s, l) => s + l.gramsUsed, 0);
+  const loggedDateGrams = Math.round(loggedMorningGrams + loggedAfternoonGrams);
+
+  let complianceStatus: GrowerCoopFeedAnalysis['complianceStatus'] = 'belum_dicatat';
+  let complianceLabel = 'Belum dicatat hari ini';
+
+  if (totalBirds === 0) {
+    complianceStatus = 'kosong';
+    complianceLabel = 'Kandang Kosong';
+  } else if (loggedDateGrams === 0) {
+    complianceStatus = 'belum_dicatat';
+    complianceLabel = 'Belum dicatat';
+  } else {
+    const ratio = dailyStandardGrams > 0 ? loggedDateGrams / dailyStandardGrams : 1;
+    if (ratio < 0.85) {
+      complianceStatus = 'kurang';
+      complianceLabel = `Tercatat ${loggedDateGrams} g (< standar ${dailyStandardGrams} g/hr)`;
+    } else if (ratio <= 1.15) {
+      complianceStatus = 'sesuai';
+      complianceLabel = `Sesuai Standar (${loggedDateGrams} / ${dailyStandardGrams} g/hr)`;
+    } else {
+      complianceStatus = 'berlebih';
+      complianceLabel = `Di Atas Standar (${loggedDateGrams} / ${dailyStandardGrams} g/hr)`;
+    }
+  }
+
+  return {
+    coop,
+    totalBirds,
+    minAgeDays: totalBirds > 0 ? minAgeDays : 0,
+    maxAgeDays,
+    avgAgeDays,
+    recommendedAgeGroup,
+    ageCohorts,
+    dailyStandardGrams,
+    sessionStandardGrams,
+    sessionFeedBreakdown,
+    formulaSummary,
+    loggedDateGrams,
+    loggedMorningGrams: Math.round(loggedMorningGrams),
+    loggedAfternoonGrams: Math.round(loggedAfternoonGrams),
+    complianceStatus,
+    complianceLabel,
+  };
+}
+
+export function analyzeAllGrowerCoopsFeedStandards(
+  coops: Coop[],
+  flocks: FlockBatch[],
+  feedingLogs: FeedingLog[],
+  todayISO: string = getTodayISO(),
+  targetDateISO: string = todayISO
+): GrowerCoopFeedAnalysis[] {
+  return [...coops]
+    .filter((c) => c.type !== 'INDUKAN')
+    .sort((a, b) => {
+      const orderDiff = GROWER_COOP_ORDER[a.type] - GROWER_COOP_ORDER[b.type];
+      if (orderDiff !== 0) return orderDiff;
+      return a.name.localeCompare(b.name, 'id', { numeric: true, sensitivity: 'base' });
+    })
+    .map((coop) =>
+      analyzeGrowerCoopFeedStandard(coop, flocks, feedingLogs, todayISO, targetDateISO)
+    );
+}
+
+export interface GrowerFeedStandardSummary {
+  activeCoopsCount: number;
+  totalGrowerBirds: number;
+  totalDailyGrams: number;
+  totalSessionGrams: number;
+  loggedTodayCoopsCount: number;
+  sessionNeedsByFeed: { feedType: FeedType; grams: number }[];
+  dailyNeedsByFeed: { feedType: FeedType; grams: number }[];
+}
+
+export function summarizeGrowerFeedStandards(
+  analyses: GrowerCoopFeedAnalysis[]
+): GrowerFeedStandardSummary {
+  const active = analyses.filter((a) => a.totalBirds > 0);
+  const feedSessionMap = new Map<FeedType, number>();
+
+  for (const a of active) {
+    for (const part of a.sessionFeedBreakdown) {
+      feedSessionMap.set(part.feedType, (feedSessionMap.get(part.feedType) ?? 0) + part.grams);
+    }
+  }
+
+  const orderedTypes: FeedType[] = [
+    'New Hope 811',
+    'New Hope 623',
+    'Dedak Padi',
+    'Jagung Giling',
+  ];
+
+  const sessionNeedsByFeed = orderedTypes
+    .map((ft) => ({ feedType: ft, grams: Math.round(feedSessionMap.get(ft) ?? 0) }))
+    .filter((i) => i.grams > 0);
+
+  const dailyNeedsByFeed = sessionNeedsByFeed.map((i) => ({
+    feedType: i.feedType,
+    grams: i.grams * 2,
+  }));
+
+  return {
+    activeCoopsCount: active.length,
+    totalGrowerBirds: active.reduce((s, a) => s + a.totalBirds, 0),
+    totalDailyGrams: active.reduce((s, a) => s + a.dailyStandardGrams, 0),
+    totalSessionGrams: active.reduce((s, a) => s + a.sessionStandardGrams, 0),
+    loggedTodayCoopsCount: active.filter((a) => a.loggedDateGrams > 0).length,
+    sessionNeedsByFeed,
+    dailyNeedsByFeed,
   };
 }
 

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  analyzeAllGrowerCoopsFeedStandards,
+  analyzeGrowerCoopFeedStandard,
   analyzeIndukanPerformance,
   appendOriginCoopToNotes,
   calculateAgeDays,
@@ -13,6 +15,7 @@ import {
   formatCompletedBatchNotes,
   getCoopDefaultCapacity,
   getCoopMaxCapacity,
+  getDailyFeedGramsPerBirdByAge,
   getEggAvailableCount,
   getHatchDateFromAgeDays,
   getIncubatorBatchConditionBreakdown,
@@ -26,6 +29,7 @@ import {
   reconcileFeedingLogFlockDeltas,
   resolveFlockOriginCoopName,
   sanitizeReportFilename,
+  summarizeGrowerFeedStandards,
   validateCoopCapacityValue,
   validateCoopPlacement,
 } from './farmCalculations';
@@ -644,4 +648,228 @@ test('analyzeIndukanPerformance scores egg production max/belum maksimal and fer
   assert.equal(ind2Post.fertilityRatePercent, 33);
   assert.equal(ind2Post.decisionCode, 'pertimbangkan_ganti');
 });
+
+test('getDailyFeedGramsPerBirdByAge maps chicken age brackets accurately', () => {
+  assert.deepEqual(getDailyFeedGramsPerBirdByAge(1), {
+    gramsPerDay: 10,
+    bracketLabel: '1–7 hr',
+    feedPlan: 'nh811',
+  });
+  assert.deepEqual(getDailyFeedGramsPerBirdByAge(8), {
+    gramsPerDay: 18,
+    bracketLabel: '8–14 hr',
+    feedPlan: 'nh811',
+  });
+  assert.deepEqual(getDailyFeedGramsPerBirdByAge(18), {
+    gramsPerDay: 26,
+    bracketLabel: '15–21 hr',
+    feedPlan: 'nh811',
+  });
+  assert.deepEqual(getDailyFeedGramsPerBirdByAge(25), {
+    gramsPerDay: 35,
+    bracketLabel: '22–28 hr',
+    feedPlan: 'nh811',
+  });
+  assert.deepEqual(getDailyFeedGramsPerBirdByAge(32), {
+    gramsPerDay: 45,
+    bracketLabel: '29–35 hr',
+    feedPlan: 'nh811',
+  });
+  assert.deepEqual(getDailyFeedGramsPerBirdByAge(40), {
+    gramsPerDay: 55,
+    bracketLabel: '36–45 hr',
+    feedPlan: 'nh811',
+  });
+  assert.deepEqual(getDailyFeedGramsPerBirdByAge(55), {
+    gramsPerDay: 68,
+    bracketLabel: '46–60 hr',
+    feedPlan: 'finisher_mix',
+  });
+  assert.deepEqual(getDailyFeedGramsPerBirdByAge(75), {
+    gramsPerDay: 82,
+    bracketLabel: '61–90 hr',
+    feedPlan: 'finisher_mix',
+  });
+  assert.deepEqual(getDailyFeedGramsPerBirdByAge(100), {
+    gramsPerDay: 95,
+    bracketLabel: '> 90 hr',
+    feedPlan: 'finisher_mix',
+  });
+});
+
+test('analyzeAllGrowerCoopsFeedStandards calculates per-coop standards by age and headcount', () => {
+  const seed = buildAndhikaSeedData('u1', '2026-12-11');
+  const analyses = analyzeAllGrowerCoopsFeedStandards(
+    seed.coops,
+    seed.flocks,
+    [],
+    '2026-12-11',
+    '2026-12-11'
+  );
+
+  // Should exclude INDUKAN coops and list 5 grower coops DOC -> Pembesaran -> Umbaran
+  assert.deepEqual(
+    analyses.map((a) => a.coop.name),
+    [
+      'Kandang DOC 01',
+      'Kandang DOC 02',
+      'Kandang DOC 03',
+      'Kandang Pembesaran 01',
+      'Kandang Umbaran 01',
+    ]
+  );
+
+  // Kandang DOC 01 has mixed ages: 8 birds at 8d (18g) + 5 birds at 1d (10g) = 194 g/day -> 97 g/session
+  const doc01 = analyses[0];
+  assert.equal(doc01.totalBirds, 13);
+  assert.equal(doc01.minAgeDays, 1);
+  assert.equal(doc01.maxAgeDays, 8);
+  assert.equal(doc01.ageCohorts.length, 2);
+  assert.equal(doc01.dailyStandardGrams, 194);
+  assert.equal(doc01.sessionStandardGrams, 97);
+  assert.deepEqual(doc01.sessionFeedBreakdown, [{ feedType: 'New Hope 811', grams: 97 }]);
+  assert.equal(doc01.complianceStatus, 'belum_dicatat');
+
+  // DOC 02: 17 birds at 12d (18g) = 306 g/day -> 153 g/session
+  assert.equal(analyses[1].dailyStandardGrams, 306);
+  assert.equal(analyses[1].sessionStandardGrams, 153);
+
+  // DOC 03: 6 birds at 18d (26g) = 156 g/day -> 78 g/session
+  assert.equal(analyses[2].dailyStandardGrams, 156);
+  assert.equal(analyses[2].sessionStandardGrams, 78);
+
+  // Pembesaran 01: 17 birds at 25d (35g) = 595 g/day -> 298 g/session
+  assert.equal(analyses[3].dailyStandardGrams, 595);
+  assert.equal(analyses[3].sessionStandardGrams, 298);
+
+  // Umbaran 01: 17 birds at 40d (55g) = 935 g/day -> 468 g/session
+  assert.equal(analyses[4].dailyStandardGrams, 935);
+  assert.equal(analyses[4].sessionStandardGrams, 468);
+
+  const summary = summarizeGrowerFeedStandards(analyses);
+  assert.equal(summary.activeCoopsCount, 5);
+  assert.equal(summary.totalGrowerBirds, 70);
+  assert.equal(summary.totalDailyGrams, 194 + 306 + 156 + 595 + 935);
+  assert.equal(summary.totalSessionGrams, 97 + 153 + 78 + 298 + 468);
+  assert.equal(summary.loggedTodayCoopsCount, 0);
+});
+
+test('analyzeGrowerCoopFeedStandard handles finisher mix, compliance states, and empty coops', () => {
+  const finisherCoop: Coop = {
+    id: 'c_umb_fin',
+    ownerId: 'u1',
+    name: 'Kandang Umbaran 02',
+    type: 'UMBARAN',
+    capacity: 50,
+    notes: '',
+  };
+  const emptyCoop: Coop = {
+    id: 'c_doc_empty',
+    ownerId: 'u1',
+    name: 'Kandang DOC Kosong',
+    type: 'DOC',
+    capacity: 30,
+    notes: '',
+  };
+  const flocks: FlockBatch[] = [
+    {
+      id: 'f_fin',
+      ownerId: 'u1',
+      coopId: 'c_umb_fin',
+      breed: 'Gatotkaca',
+      sex: 'Campuran',
+      hatchDate: '2026-10-12', // 60 days on 2026-12-11 -> 68 g/bird/day
+      quantity: 20,
+      initialQuantity: 20,
+      source: 'tetas_sendiri',
+      acquisitionCostPerBird: 0,
+      allocatedFeedCost: 0,
+      allocatedOpsCost: 0,
+      notes: '',
+    },
+  ];
+
+  // Empty coop check
+  const emptyAnalysis = analyzeGrowerCoopFeedStandard(
+    emptyCoop,
+    flocks,
+    [],
+    '2026-12-11',
+    '2026-12-11'
+  );
+  assert.equal(emptyAnalysis.complianceStatus, 'kosong');
+  assert.equal(emptyAnalysis.dailyStandardGrams, 0);
+
+  // Finisher mix check (20 birds * 68g = 1360 g/day -> 680 g/session split into NH623, Dedak, Jagung)
+  const finBelum = analyzeGrowerCoopFeedStandard(
+    finisherCoop,
+    flocks,
+    [],
+    '2026-12-11',
+    '2026-12-11'
+  );
+  assert.equal(finBelum.recommendedAgeGroup, '46-90');
+  assert.equal(finBelum.dailyStandardGrams, 1360);
+  assert.equal(finBelum.sessionStandardGrams, 680);
+  assert.equal(finBelum.sessionFeedBreakdown.length, 3);
+  assert.equal(
+    finBelum.sessionFeedBreakdown.reduce((s, p) => s + p.grams, 0),
+    680
+  );
+  assert.equal(finBelum.complianceStatus, 'belum_dicatat');
+
+  // Partial day logging -> 'kurang'
+  const logsKurang: FeedingLog[] = [
+    {
+      id: 'fl1',
+      ownerId: 'u1',
+      date: '2026-12-11',
+      session: 'Pagi',
+      coopId: 'c_umb_fin',
+      ageGroup: '46-90',
+      feedType: 'New Hope 623',
+      gramsUsed: 680,
+      cost: 6000,
+      containerNote: 'Pagi',
+      notes: '',
+    },
+  ];
+  const finKurang = analyzeGrowerCoopFeedStandard(
+    finisherCoop,
+    flocks,
+    logsKurang,
+    '2026-12-11',
+    '2026-12-11'
+  );
+  assert.equal(finKurang.loggedMorningGrams, 680);
+  assert.equal(finKurang.complianceStatus, 'kurang');
+
+  // Full day logging -> 'sesuai'
+  const logsSesuai: FeedingLog[] = [
+    ...logsKurang,
+    {
+      id: 'fl2',
+      ownerId: 'u1',
+      date: '2026-12-11',
+      session: 'Sore',
+      coopId: 'c_umb_fin',
+      ageGroup: '46-90',
+      feedType: 'Dedak Padi',
+      gramsUsed: 680,
+      cost: 3000,
+      containerNote: 'Sore',
+      notes: '',
+    },
+  ];
+  const finSesuai = analyzeGrowerCoopFeedStandard(
+    finisherCoop,
+    flocks,
+    logsSesuai,
+    '2026-12-11',
+    '2026-12-11'
+  );
+  assert.equal(finSesuai.loggedDateGrams, 1360);
+  assert.equal(finSesuai.complianceStatus, 'sesuai');
+});
+
 

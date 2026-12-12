@@ -1,5 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, PackagePlus, Pencil, Scale, Trash2, Utensils } from 'lucide-react';
+import {
+  Calculator,
+  Check,
+  ChevronDown,
+  PackagePlus,
+  Pencil,
+  RotateCcw,
+  Scale,
+  Trash2,
+  Utensils,
+} from 'lucide-react';
 import {
   COOP_TYPE_META,
   Coop,
@@ -10,17 +20,22 @@ import {
   FeedStock,
   FeedType,
   FeedingLog,
+  FlockBatch,
 } from '../types/farm';
 import {
   FeedStockForecast,
+  GrowerCoopFeedAnalysis,
+  analyzeAllGrowerCoopsFeedStandards,
   extractReadableError,
   formatRupiah,
   getIndukanFeedingRecommendation,
   getTodayISO,
+  summarizeGrowerFeedStandards,
 } from '../utils/farmCalculations';
 
 interface FeedingAndWarehouseSectionProps {
   coops: Coop[];
+  flocks: FlockBatch[];
   feedingLogs: FeedingLog[];
   feedStocks: FeedStock[];
   forecasts: FeedStockForecast[];
@@ -65,8 +80,46 @@ interface FeedingAndWarehouseSectionProps {
   }) => Promise<void>;
 }
 
+interface CoopFeedDraft {
+  primaryFeed: FeedType;
+  primaryGrams: string;
+  mixEnabled: boolean;
+  mixFeed: FeedType;
+  mixGrams: string;
+  nh623Grams: string;
+  dedakGrams: string;
+  cornEnabled: boolean;
+  cornGrams: string;
+}
+
+function buildDefaultDraftForAnalysis(analysis: GrowerCoopFeedAnalysis): CoopFeedDraft {
+  const isFinisher = analysis.recommendedAgeGroup === '46-90';
+  const nh623 =
+    analysis.sessionFeedBreakdown.find((b) => b.feedType === 'New Hope 623')?.grams ?? 0;
+  const dedak =
+    analysis.sessionFeedBreakdown.find((b) => b.feedType === 'Dedak Padi')?.grams ?? 0;
+  const jagung =
+    analysis.sessionFeedBreakdown.find((b) => b.feedType === 'Jagung Giling')?.grams ?? 0;
+  const nh811 =
+    analysis.sessionFeedBreakdown.find((b) => b.feedType === 'New Hope 811')?.grams ??
+    analysis.sessionStandardGrams;
+
+  return {
+    primaryFeed: isFinisher ? 'New Hope 623' : 'New Hope 811',
+    primaryGrams: String(Math.max(0, nh811)),
+    mixEnabled: false,
+    mixFeed: 'Dedak Padi',
+    mixGrams: '50',
+    nh623Grams: String(nh623 > 0 ? nh623 : 0),
+    dedakGrams: String(dedak > 0 ? dedak : 0),
+    cornEnabled: jagung > 0 || isFinisher,
+    cornGrams: String(jagung > 0 ? jagung : 0),
+  };
+}
+
 export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProps> = ({
   coops,
+  flocks,
   feedingLogs,
   feedStocks,
   forecasts,
@@ -111,26 +164,8 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
   const [restockError, setRestockError] = useState<string | null>(null);
   const [restockSuccess, setRestockSuccess] = useState<string | null>(null);
 
-  // Quick Simple & Flexible Input State
-  const [quickDocCoopId, setQuickDocCoopId] = useState('');
-  const [quickDocFeed, setQuickDocFeed] = useState<FeedType>('New Hope 811');
-  const [quickDocGrams, setQuickDocGrams] = useState('150');
-  const [quickDocMixEnabled, setQuickDocMixEnabled] = useState(false);
-  const [quickDocMixFeed, setQuickDocMixFeed] = useState<FeedType>('Dedak Padi');
-  const [quickDocMixGrams, setQuickDocMixGrams] = useState('50');
-
-  const [quickGrowCoopId, setQuickGrowCoopId] = useState('');
-  const [quickGrowFeed, setQuickGrowFeed] = useState<FeedType>('New Hope 811');
-  const [quickGrowGrams, setQuickGrowGrams] = useState('220');
-  const [quickGrowMixEnabled, setQuickGrowMixEnabled] = useState(false);
-  const [quickGrowMixFeed, setQuickGrowMixFeed] = useState<FeedType>('Dedak Padi');
-  const [quickGrowMixGrams, setQuickGrowMixGrams] = useState('150');
-
-  const [quickFinisherCoopId, setQuickFinisherCoopId] = useState('');
-  const [quickFinisherNh623Grams, setQuickFinisherNh623Grams] = useState('645');
-  const [quickFinisherDedakGrams, setQuickFinisherDedakGrams] = useState('600');
-  const [quickFinisherCornEnabled, setQuickFinisherCornEnabled] = useState(true);
-  const [quickFinisherCornGrams, setQuickFinisherCornGrams] = useState('300');
+  // Per-coop grower draft overrides (DOC -> Pembesaran -> Umbaran -> Panen)
+  const [coopDrafts, setCoopDrafts] = useState<Record<string, CoopFeedDraft>>({});
   const [showCustomForm, setShowCustomForm] = useState(false);
 
   // Stock Correction & Feeding History Edit/Delete Modals
@@ -155,25 +190,18 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
 
   const [busy, setBusy] = useState(false);
 
-  const docCoops = useMemo(() => coops.filter((c) => c.type === 'DOC'), [coops]);
-  const growCoops = useMemo(() => {
-    const pembesaran = coops.filter((c) => c.type === 'PEMBESARAN');
-    if (pembesaran.length > 0) {
-      return [...pembesaran, ...coops.filter((c) => c.type === 'UMBARAN')];
-    }
-    return coops.filter((c) => c.type === 'UMBARAN');
-  }, [coops]);
-  const finisherCoops = useMemo(
-    () => coops.filter((c) => c.type === 'UMBARAN' || c.type === 'PANEN'),
-    [coops]
-  );
   const indukanCoops = useMemo(() => coops.filter((c) => c.type === 'INDUKAN'), [coops]);
-
-  const effectiveQuickDocCoopId = quickDocCoopId || docCoops[0]?.id || coops[0]?.id || '';
-  const effectiveQuickGrowCoopId = quickGrowCoopId || growCoops[0]?.id || coops[0]?.id || '';
-  const effectiveQuickFinisherCoopId =
-    quickFinisherCoopId || finisherCoops[0]?.id || coops[0]?.id || '';
   const effectiveIndukanCoopId = indukanCoops[0]?.id || coops[0]?.id || '';
+
+  const growerAnalyses = useMemo(
+    () => analyzeAllGrowerCoopsFeedStandards(coops, flocks, feedingLogs, today, feedDate),
+    [coops, flocks, feedingLogs, today, feedDate]
+  );
+
+  const growerSummary = useMemo(
+    () => summarizeGrowerFeedStandards(growerAnalyses),
+    [growerAnalyses]
+  );
 
   const indukanRec = useMemo(
     () => getIndukanFeedingRecommendation(feedStocks),
@@ -181,6 +209,30 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
   );
 
   const selectedCoopId = coopId || coops[0]?.id || '';
+
+  const getDraft = (analysis: GrowerCoopFeedAnalysis): CoopFeedDraft =>
+    coopDrafts[analysis.coop.id] ?? buildDefaultDraftForAnalysis(analysis);
+
+  const updateCoopDraft = (
+    analysis: GrowerCoopFeedAnalysis,
+    patch: Partial<CoopFeedDraft>
+  ) => {
+    setCoopDrafts((prev) => ({
+      ...prev,
+      [analysis.coop.id]: {
+        ...(prev[analysis.coop.id] ?? buildDefaultDraftForAnalysis(analysis)),
+        ...patch,
+      },
+    }));
+  };
+
+  const resetCoopDraft = (targetCoopId: string) => {
+    setCoopDrafts((prev) => {
+      const next = { ...prev };
+      delete next[targetCoopId];
+      return next;
+    });
+  };
 
   const applyStandardPreset = (group: FeedAgeGroup, multiplier = 1) => {
     setAgeGroup(group);
@@ -218,11 +270,11 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
     setShowCustomForm(true);
   };
 
-  const handleQuickFeedAction = async (group: FeedAgeGroup) => {
+  const handleGrowerCoopFeedAction = async (analysis: GrowerCoopFeedAnalysis) => {
     setFeedError(null);
     setFeedSuccess(null);
-
-    let targetCoopId = '';
+    const draft = getDraft(analysis);
+    const isFinisher = analysis.recommendedAgeGroup === '46-90';
     const entries: {
       date: string;
       session: FeedSession;
@@ -234,183 +286,182 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
       notes: string;
     }[] = [];
 
-    if (group === '0-21') {
-      targetCoopId = effectiveQuickDocCoopId;
-      if (!targetCoopId) {
-        setFeedError('Tambahkan minimal 1 Kandang DOC terlebih dahulu.');
-        return;
-      }
-      const g1 = Number(quickDocGrams);
-      if (!Number.isFinite(g1) || g1 <= 0) {
-        setFeedError('Takaran gram pakan DOC harus lebih dari 0.');
-        return;
-      }
-      const containerLabel =
-        quickDocFeed === 'New Hope 811' && g1 === 150
-          ? '1 cepuk kecil (150 g)'
-          : `Takaran fleksibel DOC (${g1} g)`;
-      entries.push({
-        date: feedDate,
-        session,
-        coopId: targetCoopId,
-        ageGroup: '0-21',
-        feedType: quickDocFeed,
-        gramsUsed: g1,
-        containerNote: containerLabel,
-        notes: 'Pakan fleksibel DOC 0-21 hari',
-      });
-      if (quickDocMixEnabled) {
-        const g2 = Number(quickDocMixGrams);
-        if (!Number.isFinite(g2) || g2 <= 0) {
-          setFeedError('Takaran gram campuran DOC harus lebih dari 0.');
-          return;
-        }
-        entries.push({
-          date: feedDate,
-          session,
-          coopId: targetCoopId,
-          ageGroup: '0-21',
-          feedType: quickDocMixFeed,
-          gramsUsed: g2,
-          containerNote: `Campuran DOC (${g2} g)`,
-          notes: 'Pakan campuran fleksibel DOC 0-21 hari',
-        });
-      }
-    } else if (group === '21-45') {
-      targetCoopId = effectiveQuickGrowCoopId;
-      if (!targetCoopId) {
-        setFeedError('Tambahkan kandang pembesaran/umbaran terlebih dahulu.');
-        return;
-      }
-      const g1 = Number(quickGrowGrams);
-      if (!Number.isFinite(g1) || g1 <= 0) {
-        setFeedError('Takaran gram pakan Pembesaran harus lebih dari 0.');
-        return;
-      }
-      const containerLabel =
-        quickGrowFeed === 'New Hope 811' && (g1 === 220 || g1 === 440)
-          ? `${g1 / 220} cepuk sedang (${g1} g)`
-          : `Takaran fleksibel Pembesaran (${g1} g)`;
-      entries.push({
-        date: feedDate,
-        session,
-        coopId: targetCoopId,
-        ageGroup: '21-45',
-        feedType: quickGrowFeed,
-        gramsUsed: g1,
-        containerNote: containerLabel,
-        notes: 'Pakan fleksibel Pembesaran 21-45 hari',
-      });
-      if (quickGrowMixEnabled) {
-        const g2 = Number(quickGrowMixGrams);
-        if (!Number.isFinite(g2) || g2 <= 0) {
-          setFeedError('Takaran gram campuran Pembesaran harus lebih dari 0.');
-          return;
-        }
-        entries.push({
-          date: feedDate,
-          session,
-          coopId: targetCoopId,
-          ageGroup: '21-45',
-          feedType: quickGrowMixFeed,
-          gramsUsed: g2,
-          containerNote: `Campuran Pembesaran (${g2} g)`,
-          notes: 'Pakan campuran fleksibel Pembesaran 21-45 hari',
-        });
-      }
-    } else if (group === '46-90') {
-      targetCoopId = effectiveQuickFinisherCoopId;
-      if (!targetCoopId) {
-        setFeedError('Tambahkan kandang umbaran/panen terlebih dahulu.');
-        return;
-      }
-      const gNh = Number(quickFinisherNh623Grams) || 0;
-      const gDedak = Number(quickFinisherDedakGrams) || 0;
-      const gCorn = quickFinisherCornEnabled ? Number(quickFinisherCornGrams) || 0 : 0;
+    if (isFinisher) {
+      const gNh = Number(draft.nh623Grams) || 0;
+      const gDedak = Number(draft.dedakGrams) || 0;
+      const gCorn = draft.cornEnabled ? Number(draft.cornGrams) || 0 : 0;
       if (gNh < 0 || gDedak < 0 || gCorn < 0 || gNh + gDedak + gCorn <= 0) {
-        setFeedError('Minimal salah satu takaran pakan usia 46–90 hari harus lebih dari 0 g.');
+        setFeedError(`Minimal salah satu takaran pakan untuk ${analysis.coop.name} harus > 0 g.`);
         return;
       }
+      const stdNote = `Standar usia ${analysis.avgAgeDays} hr (${analysis.totalBirds} ekor)`;
       if (gNh > 0) {
         entries.push({
           date: feedDate,
           session,
-          coopId: targetCoopId,
+          coopId: analysis.coop.id,
           ageGroup: '46-90',
           feedType: 'New Hope 623',
           gramsUsed: gNh,
-          containerNote:
-            gNh === 645 ? '1 ember kecil (645 g)' : `Takaran NH 623 (${gNh} g)`,
-          notes: 'Pakan 46-90 hari',
+          containerNote: `NH 623 (${gNh} g)`,
+          notes: stdNote,
         });
       }
       if (gDedak > 0) {
         entries.push({
           date: feedDate,
           session,
-          coopId: targetCoopId,
+          coopId: analysis.coop.id,
           ageGroup: '46-90',
           feedType: 'Dedak Padi',
           gramsUsed: gDedak,
-          containerNote:
-            gDedak === 600 ? '1 ember sedang (600 g)' : `Takaran Dedak (${gDedak} g)`,
-          notes: 'Pakan 46-90 hari',
+          containerNote: `Dedak Padi (${gDedak} g)`,
+          notes: stdNote,
         });
       }
       if (gCorn > 0) {
         entries.push({
           date: feedDate,
           session,
-          coopId: targetCoopId,
+          coopId: analysis.coop.id,
           ageGroup: '46-90',
           feedType: 'Jagung Giling',
           gramsUsed: gCorn,
-          containerNote: `Campuran Jagung Giling (${gCorn} g)`,
-          notes: 'Tambahan jagung giling usia 46-90 hari',
+          containerNote: `Jagung Giling (${gCorn} g)`,
+          notes: stdNote,
         });
       }
-    } else if (group === 'Indukan') {
-      targetCoopId = effectiveIndukanCoopId;
-      if (!targetCoopId) {
-        setFeedError('Tambahkan Kandang Indukan terlebih dahulu.');
+    } else {
+      const g1 = Number(draft.primaryGrams);
+      if (!Number.isFinite(g1) || g1 <= 0) {
+        setFeedError(`Takaran gram pakan untuk ${analysis.coop.name} harus lebih dari 0.`);
         return;
       }
-      const modeNote = indukanRec.isStockTight
-        ? 'Seluruh koloni indukan (mode hemat 1x/hari)'
-        : 'Seluruh koloni indukan (2x/hari)';
-      entries.push(
-        {
-          date: feedDate,
-          session,
-          coopId: targetCoopId,
-          ageGroup: 'Indukan',
-          feedType: 'New Hope 623',
-          gramsUsed: 1290,
-          containerNote: '2 ember kecil (645 g × 2)',
-          notes: modeNote,
-        },
-        {
-          date: feedDate,
-          session,
-          coopId: targetCoopId,
-          ageGroup: 'Indukan',
-          feedType: 'Dedak Padi',
-          gramsUsed: 1200,
-          containerNote: '2 ember sedang (600 g × 2)',
-          notes: modeNote,
+      const stdNote =
+        analysis.totalBirds > 0
+          ? `Standar ${analysis.sessionStandardGrams} g (${analysis.totalBirds} ekor)`
+          : `Pakan ${analysis.coop.name}`;
+      entries.push({
+        date: feedDate,
+        session,
+        coopId: analysis.coop.id,
+        ageGroup: analysis.recommendedAgeGroup,
+        feedType: draft.primaryFeed,
+        gramsUsed: g1,
+        containerNote: `Takaran ${analysis.coop.name} (${g1} g)`,
+        notes: stdNote,
+      });
+      if (draft.mixEnabled) {
+        const g2 = Number(draft.mixGrams);
+        if (!Number.isFinite(g2) || g2 <= 0) {
+          setFeedError(`Takaran gram campuran untuk ${analysis.coop.name} harus lebih dari 0.`);
+          return;
         }
-      );
+        entries.push({
+          date: feedDate,
+          session,
+          coopId: analysis.coop.id,
+          ageGroup: analysis.recommendedAgeGroup,
+          feedType: draft.mixFeed,
+          gramsUsed: g2,
+          containerNote: `Campuran ${analysis.coop.name} (${g2} g)`,
+          notes: stdNote,
+        });
+      }
     }
 
-    const targetCoopName = coops.find((c) => c.id === targetCoopId)?.name ?? 'Kandang';
     setBusy(true);
     try {
       await onLogFeedings(entries);
       const summary = entries.map((e) => `${e.feedType} ${e.gramsUsed} g`).join(' + ');
       setFeedSuccess(
-        `Tercatat (${session}, ${feedDate}) untuk ${
-          group === 'Indukan' ? 'Seluruh Koloni Indukan' : targetCoopName
-        }: ${summary}.`
+        `Tercatat (${session}, ${feedDate}) untuk ${analysis.coop.name}: ${summary}.`
+      );
+    } catch (err) {
+      setFeedError(extractReadableError(err, 'Gagal mencatat pemberian pakan.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleBatchStandardGrowerFeed = async () => {
+    setFeedError(null);
+    setFeedSuccess(null);
+    const pendingCoops = growerAnalyses.filter((a) => {
+      if (a.totalBirds <= 0 || a.sessionStandardGrams <= 0) return false;
+      const loggedSession = session === 'Pagi' ? a.loggedMorningGrams : a.loggedAfternoonGrams;
+      return loggedSession === 0;
+    });
+    if (pendingCoops.length === 0) {
+      setFeedError(`Semua kandang anakan aktif sudah tercatat pada sesi ${session} (${feedDate}).`);
+      return;
+    }
+
+    const entries = pendingCoops.flatMap((a) =>
+      a.sessionFeedBreakdown.map((part) => ({
+        date: feedDate,
+        session,
+        coopId: a.coop.id,
+        ageGroup: a.recommendedAgeGroup,
+        feedType: part.feedType,
+        gramsUsed: part.grams,
+        containerNote: `Standar otomatis ${a.coop.name} (${part.grams} g)`,
+        notes: `Standar usia & jumlah (${a.totalBirds} ekor · ${a.sessionStandardGrams} g/sesi)`,
+      }))
+    );
+
+    setBusy(true);
+    try {
+      await onLogFeedings(entries);
+      setFeedSuccess(
+        `Tercatat sekaligus (${session}, ${feedDate}) untuk ${pendingCoops.length} kandang anakan sesuai standar (${pendingCoops
+          .reduce((s, a) => s + a.sessionStandardGrams, 0)} g total).`
+      );
+    } catch (err) {
+      setFeedError(extractReadableError(err, 'Gagal mencatat pakan standar massal.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleIndukanFeedAction = async () => {
+    setFeedError(null);
+    setFeedSuccess(null);
+    if (!effectiveIndukanCoopId) {
+      setFeedError('Tambahkan Kandang Indukan terlebih dahulu.');
+      return;
+    }
+    const modeNote = indukanRec.isStockTight
+      ? 'Seluruh koloni indukan (mode hemat 1x/hari)'
+      : 'Seluruh koloni indukan (2x/hari)';
+    const entries = [
+      {
+        date: feedDate,
+        session,
+        coopId: effectiveIndukanCoopId,
+        ageGroup: 'Indukan' as FeedAgeGroup,
+        feedType: 'New Hope 623' as FeedType,
+        gramsUsed: 1290,
+        containerNote: '2 ember kecil (645 g × 2)',
+        notes: modeNote,
+      },
+      {
+        date: feedDate,
+        session,
+        coopId: effectiveIndukanCoopId,
+        ageGroup: 'Indukan' as FeedAgeGroup,
+        feedType: 'Dedak Padi' as FeedType,
+        gramsUsed: 1200,
+        containerNote: '2 ember sedang (600 g × 2)',
+        notes: modeNote,
+      },
+    ];
+
+    setBusy(true);
+    try {
+      await onLogFeedings(entries);
+      setFeedSuccess(
+        `Tercatat (${session}, ${feedDate}) untuk Seluruh Koloni Indukan: New Hope 623 1290 g + Dedak Padi 1200 g.`
       );
     } catch (err) {
       setFeedError(extractReadableError(err, 'Gagal mencatat pemberian pakan.'));
@@ -730,444 +781,451 @@ export const FeedingAndWarehouseSection: React.FC<FeedingAndWarehouseSectionProp
           </div>
         )}
 
-        {/* 4 Kartu Input (DOC & Pembesaran Fleksibel, 46-90 & Indukan Standar) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {/* 1. Anakan DOC 0-21 Hari (Fleksibel) */}
-          <div className="bg-white border border-stone-200 rounded-xl p-4 flex flex-col justify-between gap-3">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-bold text-stone-900">1. Anakan DOC 0–21 Hari</div>
-                <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
-                  Fleksibel
-                </span>
+        {/* Analisa Standar Pemberian Pakan Anakan (Berdasarkan Usia & Jumlah Ekor) */}
+        <div className="bg-white border border-stone-200 rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-sm font-bold text-stone-900">
+                <Calculator className="w-4 h-4 text-emerald-700 shrink-0" />
+                Analisa Standar Pakan Anakan (DOC s/d Umbaran)
               </div>
-              <div className="text-[11px] text-stone-500">
-                Acuan: NH 811 · 150 g (1 cepuk kecil), 2x/hari
-              </div>
-              <div>
-                <label htmlFor="qk-doc" className="block text-[11px] font-medium text-stone-600 mb-0.5">
-                  Kandang DOC
-                </label>
-                <select
-                  id="qk-doc"
-                  value={effectiveQuickDocCoopId}
-                  onChange={(e) => setQuickDocCoopId(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
-                >
-                  {coops.length === 0 ? (
-                    <option value="">-- Belum ada kandang --</option>
-                  ) : (
-                    (docCoops.length > 0 ? docCoops : coops).map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))
-                  )}
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                <div>
-                  <label htmlFor="qk-doc-feed" className="block text-[11px] font-medium text-stone-600 mb-0.5">
-                    Jenis Pakan
-                  </label>
-                  <select
-                    id="qk-doc-feed"
-                    value={quickDocFeed}
-                    onChange={(e) => setQuickDocFeed(e.target.value as FeedType)}
-                    className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
-                  >
-                    <option value="New Hope 811">New Hope 811</option>
-                    <option value="New Hope 623">New Hope 623</option>
-                    <option value="Dedak Padi">Dedak Padi</option>
-                    <option value="Jagung Giling">Jagung Giling</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="qk-doc-grams" className="block text-[11px] font-medium text-stone-600 mb-0.5">
-                    Takaran (gram)
-                  </label>
-                  <input
-                    id="qk-doc-grams"
-                    type="number"
-                    min={1}
-                    step="any"
-                    value={quickDocGrams}
-                    onChange={(e) => setQuickDocGrams(e.target.value)}
-                    className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-4 gap-1">
-                {[100, 150, 200, 300].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setQuickDocGrams(String(preset))}
-                    className={`py-1 text-[10px] rounded border font-medium font-mono-tabular ${
-                      Number(quickDocGrams) === preset
-                        ? 'bg-stone-900 text-white border-stone-900'
-                        : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50'
-                    }`}
-                  >
-                    {preset}g
-                  </button>
-                ))}
-              </div>
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-stone-700 cursor-pointer pt-0.5">
-                <input
-                  type="checkbox"
-                  checked={quickDocMixEnabled}
-                  onChange={(e) => setQuickDocMixEnabled(e.target.checked)}
-                  className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
-                />
-                Campur pakan kedua
-              </label>
-              {quickDocMixEnabled && (
-                <div className="grid grid-cols-2 gap-1.5 p-2 bg-stone-50 border border-stone-200 rounded-lg">
-                  <select
-                    aria-label="Jenis pakan campuran DOC"
-                    value={quickDocMixFeed}
-                    onChange={(e) => setQuickDocMixFeed(e.target.value as FeedType)}
-                    className="w-full px-1.5 py-1 text-[11px] border border-stone-300 rounded bg-white"
-                  >
-                    <option value="Dedak Padi">Dedak Padi</option>
-                    <option value="Jagung Giling">Jagung Giling</option>
-                    <option value="New Hope 811">New Hope 811</option>
-                    <option value="New Hope 623">New Hope 623</option>
-                  </select>
-                  <input
-                    type="number"
-                    aria-label="Takaran gram campuran DOC"
-                    min={1}
-                    step="any"
-                    value={quickDocMixGrams}
-                    onChange={(e) => setQuickDocMixGrams(e.target.value)}
-                    placeholder="gram"
-                    className="w-full px-1.5 py-1 text-[11px] border border-stone-300 rounded bg-white font-mono-tabular"
-                  />
-                </div>
-              )}
+              <p className="text-xs text-stone-500">
+                Dihitung otomatis dari jumlah ekor dan usia hari setiap kelompok ayam (1–7 hr: 10g,
+                8–14 hr: 18g, 15–21 hr: 26g, 22–28 hr: 35g, 29–35 hr: 45g, 36–45 hr: 55g, 46–60 hr:
+                68g, 61–90 hr: 82g per ekor/hari dibagi 2 sesi).
+              </p>
             </div>
-            <button
-              type="button"
-              disabled={busy || coops.length === 0}
-              onClick={() => handleQuickFeedAction('0-21')}
-              className="w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40"
-            >
-              Catat {session} ({Number(quickDocGrams) || 0} g
-              {quickDocMixEnabled && Number(quickDocMixGrams) > 0
-                ? ` + ${Number(quickDocMixGrams)} g`
-                : ''}
-              )
-            </button>
+            {growerSummary.activeCoopsCount > 0 && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleBatchStandardGrowerFeed}
+                className="px-3.5 py-2 text-xs font-medium bg-stone-900 text-white rounded-lg hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
+              >
+                Catat Semua Anakan Sesuai Standar ({session})
+              </button>
+            )}
           </div>
 
-          {/* 2. Pembesaran 21-45 Hari (Fleksibel) */}
-          <div className="bg-white border border-stone-200 rounded-xl p-4 flex flex-col justify-between gap-3">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-bold text-stone-900">2. Pembesaran 21–45 Hari</div>
-                <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
-                  Fleksibel
-                </span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+            <div className="bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5">
+              <div className="text-[11px] text-stone-500">Populasi Anakan</div>
+              <div className="font-mono-tabular text-base font-bold text-stone-900">
+                {growerSummary.totalGrowerBirds} ekor
               </div>
               <div className="text-[11px] text-stone-500">
-                Acuan: NH 811 · 220–440 g (1–2 cepuk sedang), 2x/hari
+                di {growerSummary.activeCoopsCount} kandang aktif
               </div>
-              <div>
-                <label htmlFor="qk-grow" className="block text-[11px] font-medium text-stone-600 mb-0.5">
-                  Kandang Pembesaran
-                </label>
-                <select
-                  id="qk-grow"
-                  aria-label="Pilih Kandang Anakan 21-45 Hari"
-                  value={effectiveQuickGrowCoopId}
-                  onChange={(e) => setQuickGrowCoopId(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
-                >
-                  {coops.length === 0 ? (
-                    <option value="">-- Belum ada kandang --</option>
-                  ) : (
-                    (growCoops.length > 0 ? growCoops : coops).map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))
-                  )}
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                <div>
-                  <label htmlFor="qk-grow-feed" className="block text-[11px] font-medium text-stone-600 mb-0.5">
-                    Jenis Pakan
-                  </label>
-                  <select
-                    id="qk-grow-feed"
-                    value={quickGrowFeed}
-                    onChange={(e) => setQuickGrowFeed(e.target.value as FeedType)}
-                    className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
-                  >
-                    <option value="New Hope 811">New Hope 811</option>
-                    <option value="New Hope 623">New Hope 623</option>
-                    <option value="Dedak Padi">Dedak Padi</option>
-                    <option value="Jagung Giling">Jagung Giling</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="qk-grow-grams" className="block text-[11px] font-medium text-stone-600 mb-0.5">
-                    Takaran (gram)
-                  </label>
-                  <input
-                    id="qk-grow-grams"
-                    type="number"
-                    min={1}
-                    step="any"
-                    value={quickGrowGrams}
-                    onChange={(e) => setQuickGrowGrams(e.target.value)}
-                    className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-4 gap-1">
-                {[
-                  { g: 220, label: '220g' },
-                  { g: 440, label: '440g' },
-                  { g: 300, label: '300g' },
-                  { g: 600, label: '600g' },
-                ].map((preset) => (
-                  <button
-                    key={preset.g}
-                    type="button"
-                    onClick={() => setQuickGrowGrams(String(preset.g))}
-                    className={`py-1 text-[10px] rounded border font-medium font-mono-tabular ${
-                      Number(quickGrowGrams) === preset.g
-                        ? 'bg-stone-900 text-white border-stone-900'
-                        : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-stone-700 cursor-pointer pt-0.5">
-                <input
-                  type="checkbox"
-                  checked={quickGrowMixEnabled}
-                  onChange={(e) => setQuickGrowMixEnabled(e.target.checked)}
-                  className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
-                />
-                Campur pakan kedua
-              </label>
-              {quickGrowMixEnabled && (
-                <div className="grid grid-cols-2 gap-1.5 p-2 bg-stone-50 border border-stone-200 rounded-lg">
-                  <select
-                    aria-label="Jenis pakan campuran Pembesaran"
-                    value={quickGrowMixFeed}
-                    onChange={(e) => setQuickGrowMixFeed(e.target.value as FeedType)}
-                    className="w-full px-1.5 py-1 text-[11px] border border-stone-300 rounded bg-white"
-                  >
-                    <option value="Dedak Padi">Dedak Padi</option>
-                    <option value="Jagung Giling">Jagung Giling</option>
-                    <option value="New Hope 623">New Hope 623</option>
-                    <option value="New Hope 811">New Hope 811</option>
-                  </select>
-                  <input
-                    type="number"
-                    aria-label="Takaran gram campuran Pembesaran"
-                    min={1}
-                    step="any"
-                    value={quickGrowMixGrams}
-                    onChange={(e) => setQuickGrowMixGrams(e.target.value)}
-                    placeholder="gram"
-                    className="w-full px-1.5 py-1 text-[11px] border border-stone-300 rounded bg-white font-mono-tabular"
-                  />
-                </div>
-              )}
             </div>
-            <button
-              type="button"
-              disabled={busy || coops.length === 0}
-              onClick={() => handleQuickFeedAction('21-45')}
-              className="w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40"
-            >
-              Catat {session} ({Number(quickGrowGrams) || 0} g
-              {quickGrowMixEnabled && Number(quickGrowMixGrams) > 0
-                ? ` + ${Number(quickGrowMixGrams)} g`
-                : ''}
-              )
-            </button>
+            <div className="bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5">
+              <div className="text-[11px] text-stone-500">Standar Harian Total</div>
+              <div className="font-mono-tabular text-base font-bold text-emerald-800">
+                {growerSummary.totalDailyGrams} g/hari
+              </div>
+              <div className="text-[11px] text-stone-500 font-mono-tabular">
+                {(growerSummary.totalDailyGrams / 1000).toFixed(2)} kg/hari
+              </div>
+            </div>
+            <div className="bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5">
+              <div className="text-[11px] text-stone-500">Standar per Sesi ({session})</div>
+              <div className="font-mono-tabular text-base font-bold text-stone-900">
+                {growerSummary.totalSessionGrams} g/sesi
+              </div>
+              <div className="text-[11px] text-stone-500 truncate">
+                {growerSummary.sessionNeedsByFeed
+                  .map((i) => `${i.feedType === 'New Hope 811' ? 'NH 811' : i.feedType} ${i.grams}g`)
+                  .join(' · ') || '-'}
+              </div>
+            </div>
+            <div className="bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-2.5">
+              <div className="text-[11px] text-stone-500">
+                Progres (<span className="font-mono-tabular whitespace-nowrap">{feedDate}</span>)
+              </div>
+              <div className="font-mono-tabular text-base font-bold text-stone-900">
+                {growerSummary.loggedTodayCoopsCount} / {growerSummary.activeCoopsCount} kandang
+              </div>
+              <div className="text-[11px] text-stone-500">Sudah tercatat pada tanggal ini</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Input Pemberian Pakan Anakan Satu per Satu (DOC -> Pembesaran -> Umbaran -> Panen) */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-bold text-stone-900">
+              Pemberian Pakan Anak Ayam per Kandang (DOC s/d Umbaran)
+            </h3>
+            <span className="text-xs text-stone-500 font-mono-tabular whitespace-nowrap shrink-0">
+              {growerAnalyses.length} kandang anakan
+            </span>
           </div>
 
-          {/* 3. Anakan 46-90 Hari (NH 623 + Dedak + Jagung Giling) */}
-          <div className="bg-white border border-stone-200 rounded-xl p-4 flex flex-col justify-between gap-3">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-bold text-stone-900">3. Anakan 46–90 Hari</div>
-                <span className="text-[11px] font-medium text-emerald-700">2x/hari</span>
-              </div>
-              <div className="text-[11px] text-stone-500">
-                Acuan: NH 623 (645 g) + Dedak (600 g) + Jagung Giling
-              </div>
-              <div>
-                <label htmlFor="qk-finisher" className="block text-[11px] font-medium text-stone-600 mb-0.5">
-                  Kandang 46–90 Hari
-                </label>
-                <select
-                  id="qk-finisher"
-                  aria-label="Pilih Kandang Anakan 46-90 Hari"
-                  value={effectiveQuickFinisherCoopId}
-                  onChange={(e) => setQuickFinisherCoopId(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
-                >
-                  {coops.length === 0 ? (
-                    <option value="">-- Belum ada kandang --</option>
-                  ) : (
-                    (finisherCoops.length > 0 ? finisherCoops : coops).map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))
-                  )}
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                <div>
-                  <label htmlFor="qk-fin-nh" className="block text-[11px] font-medium text-stone-600 mb-0.5">
-                    NH 623 (gram)
-                  </label>
-                  <input
-                    id="qk-fin-nh"
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={quickFinisherNh623Grams}
-                    onChange={(e) => setQuickFinisherNh623Grams(e.target.value)}
-                    className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="qk-fin-dedak" className="block text-[11px] font-medium text-stone-600 mb-0.5">
-                    Dedak Padi (gram)
-                  </label>
-                  <input
-                    id="qk-fin-dedak"
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={quickFinisherDedakGrams}
-                    onChange={(e) => setQuickFinisherDedakGrams(e.target.value)}
-                    className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
-                  />
-                </div>
-              </div>
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-stone-700 cursor-pointer pt-0.5">
-                <input
-                  type="checkbox"
-                  checked={quickFinisherCornEnabled}
-                  onChange={(e) => setQuickFinisherCornEnabled(e.target.checked)}
-                  className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
-                />
-                Tambah Jagung Giling
-              </label>
-              {quickFinisherCornEnabled && (
-                <div className="p-2 bg-stone-50 border border-stone-200 rounded-lg space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="qk-fin-corn"
-                      className="text-[11px] font-medium text-stone-700 whitespace-nowrap"
+          {growerAnalyses.length === 0 ? (
+            <div className="bg-white border border-stone-200 rounded-xl p-6 text-center text-sm text-stone-500">
+              Belum ada Kandang DOC, Pembesaran, atau Umbaran terdaftar.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {growerAnalyses.map((analysis) => {
+                const draft = getDraft(analysis);
+                const isCustom = Boolean(coopDrafts[analysis.coop.id]);
+                const isFinisher = analysis.recommendedAgeGroup === '46-90';
+                const currentSessionLogged =
+                  session === 'Pagi'
+                    ? analysis.loggedMorningGrams
+                    : analysis.loggedAfternoonGrams;
+
+                const statusBadgeClass =
+                  analysis.complianceStatus === 'sesuai'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : analysis.complianceStatus === 'kurang'
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : analysis.complianceStatus === 'berlebih'
+                    ? 'bg-sky-50 text-sky-800 border-sky-200'
+                    : 'bg-stone-100 text-stone-600 border-stone-200';
+
+                const finisherTotalPreview =
+                  (Number(draft.nh623Grams) || 0) +
+                  (Number(draft.dedakGrams) || 0) +
+                  (draft.cornEnabled ? Number(draft.cornGrams) || 0 : 0);
+
+                return (
+                  <div
+                    key={analysis.coop.id}
+                    data-testid={`grower-feed-card-${analysis.coop.id}`}
+                    className="bg-white border border-stone-200 rounded-xl p-4 flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="text-sm font-bold text-stone-900">
+                            {analysis.coop.name}
+                          </div>
+                          <div className="text-[11px] text-stone-500 mt-0.5">
+                            {COOP_TYPE_META[analysis.coop.type].label} ·{' '}
+                            <span className="font-mono-tabular font-semibold text-stone-700">
+                              {analysis.totalBirds} ekor
+                            </span>
+                            {analysis.totalBirds > 0 && (
+                              <span>
+                                {' '}
+                                · Usia{' '}
+                                {analysis.minAgeDays === analysis.maxAgeDays
+                                  ? `${analysis.maxAgeDays} hr`
+                                  : `${analysis.minAgeDays}–${analysis.maxAgeDays} hr`}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <span
+                          className={`text-[10px] font-semibold px-2 py-0.5 rounded border whitespace-nowrap ${statusBadgeClass}`}
+                        >
+                          {analysis.complianceStatus === 'sesuai'
+                            ? 'Sesuai Standar'
+                            : analysis.complianceStatus === 'kurang'
+                            ? `Tercatat ${analysis.loggedDateGrams}g`
+                            : analysis.complianceStatus === 'berlebih'
+                            ? `Tercatat ${analysis.loggedDateGrams}g`
+                            : analysis.complianceStatus === 'kosong'
+                            ? 'Kosong'
+                            : 'Belum Dicatat'}
+                        </span>
+                      </div>
+
+                      {/* Analisa Standar Usia & Jumlah */}
+                      <div className="bg-stone-50 border border-stone-200/80 rounded-lg p-2.5 space-y-1.5 text-[11px]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-stone-700">
+                            Analisa Standar ({analysis.dailyStandardGrams} g/hari)
+                          </span>
+                          <span className="font-mono-tabular font-bold text-emerald-800">
+                            {analysis.sessionStandardGrams} g / sesi
+                          </span>
+                        </div>
+                        {analysis.ageCohorts.length > 0 ? (
+                          <div className="space-y-0.5 text-stone-600">
+                            {analysis.ageCohorts.map((c) => (
+                              <div
+                                key={c.ageDays}
+                                className="flex items-center justify-between gap-2 font-mono-tabular"
+                              >
+                                <span>
+                                  {c.quantity} ekor ({c.ageDays} hr × {c.gramsPerBirdPerDay}g)
+                                </span>
+                                <span>
+                                  {c.dailyGrams}g/hr ({c.sessionGrams}g/sesi)
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-stone-500">
+                            Belum ada ayam di kandang ini.
+                          </div>
+                        )}
+                        {(analysis.loggedMorningGrams > 0 || analysis.loggedAfternoonGrams > 0) && (
+                          <div className="pt-1 border-t border-stone-200/70 flex items-center justify-between text-[10px] font-mono-tabular text-stone-600">
+                            <span>Pagi: {analysis.loggedMorningGrams}g</span>
+                            <span>Sore: {analysis.loggedAfternoonGrams}g</span>
+                            <span className="font-semibold text-stone-800">
+                              Total: {analysis.loggedDateGrams}/{analysis.dailyStandardGrams}g
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Form Input per Kandang */}
+                      {isFinisher ? (
+                        <div className="space-y-2">
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <div>
+                              <label
+                                htmlFor={`nh623-${analysis.coop.id}`}
+                                className="block text-[11px] font-medium text-stone-600 mb-0.5"
+                              >
+                                NH 623 (g)
+                              </label>
+                              <input
+                                id={`nh623-${analysis.coop.id}`}
+                                type="number"
+                                min={0}
+                                step="any"
+                                value={draft.nh623Grams}
+                                onChange={(e) =>
+                                  updateCoopDraft(analysis, { nh623Grams: e.target.value })
+                                }
+                                className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
+                              />
+                            </div>
+                            <div>
+                              <label
+                                htmlFor={`dedak-${analysis.coop.id}`}
+                                className="block text-[11px] font-medium text-stone-600 mb-0.5"
+                              >
+                                Dedak Padi (g)
+                              </label>
+                              <input
+                                id={`dedak-${analysis.coop.id}`}
+                                type="number"
+                                min={0}
+                                step="any"
+                                value={draft.dedakGrams}
+                                onChange={(e) =>
+                                  updateCoopDraft(analysis, { dedakGrams: e.target.value })
+                                }
+                                className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
+                              />
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <label className="inline-flex items-center gap-1.5 text-[11px] text-stone-700 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={draft.cornEnabled}
+                                onChange={(e) =>
+                                  updateCoopDraft(analysis, { cornEnabled: e.target.checked })
+                                }
+                                className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
+                              />
+                              Jagung Giling (g)
+                            </label>
+                            <div className="flex items-center gap-2">
+                              {isCustom && (
+                                <button
+                                  type="button"
+                                  onClick={() => resetCoopDraft(analysis.coop.id)}
+                                  className="text-[10px] font-medium text-stone-600 hover:text-stone-900 inline-flex items-center gap-0.5 whitespace-nowrap"
+                                >
+                                  <RotateCcw className="w-2.5 h-2.5" />
+                                  Standar ({analysis.sessionStandardGrams}g)
+                                </button>
+                              )}
+                              {draft.cornEnabled && (
+                                <input
+                                  type="number"
+                                  aria-label={`Jagung Giling ${analysis.coop.name}`}
+                                  min={0}
+                                  step="any"
+                                  value={draft.cornGrams}
+                                  onChange={(e) =>
+                                    updateCoopDraft(analysis, { cornGrams: e.target.value })
+                                  }
+                                  className="w-24 px-2 py-1 text-xs border border-stone-300 rounded-lg font-mono-tabular text-right bg-white"
+                                />
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <div>
+                              <label
+                                htmlFor={`feed-${analysis.coop.id}`}
+                                className="block text-[11px] font-medium text-stone-600 mb-0.5"
+                              >
+                                Jenis Pakan
+                              </label>
+                              <select
+                                id={`feed-${analysis.coop.id}`}
+                                value={draft.primaryFeed}
+                                onChange={(e) =>
+                                  updateCoopDraft(analysis, {
+                                    primaryFeed: e.target.value as FeedType,
+                                  })
+                                }
+                                className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
+                              >
+                                <option value="New Hope 811">New Hope 811</option>
+                                <option value="New Hope 623">New Hope 623</option>
+                                <option value="Dedak Padi">Dedak Padi</option>
+                                <option value="Jagung Giling">Jagung Giling</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label
+                                htmlFor={`gram-${analysis.coop.id}`}
+                                className="block text-[11px] font-medium text-stone-600 mb-0.5"
+                              >
+                                Takaran Sesi (g)
+                              </label>
+                              <input
+                                id={`gram-${analysis.coop.id}`}
+                                type="number"
+                                min={1}
+                                step="any"
+                                value={draft.primaryGrams}
+                                onChange={(e) =>
+                                  updateCoopDraft(analysis, { primaryGrams: e.target.value })
+                                }
+                                className="w-full px-2 py-1.5 text-xs border border-stone-300 rounded-lg font-mono-tabular bg-white"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2">
+                            <label className="inline-flex items-center gap-1.5 text-[11px] text-stone-700 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={draft.mixEnabled}
+                                onChange={(e) =>
+                                  updateCoopDraft(analysis, { mixEnabled: e.target.checked })
+                                }
+                                className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-700"
+                              />
+                              Campur pakan kedua
+                            </label>
+                            {isCustom && (
+                              <button
+                                type="button"
+                                onClick={() => resetCoopDraft(analysis.coop.id)}
+                                className="text-[10px] font-medium text-stone-600 hover:text-stone-900 inline-flex items-center gap-0.5"
+                              >
+                                <RotateCcw className="w-2.5 h-2.5" />
+                                Standar ({analysis.sessionStandardGrams}g)
+                              </button>
+                            )}
+                          </div>
+
+                          {draft.mixEnabled && (
+                            <div className="grid grid-cols-2 gap-1.5 p-2 bg-stone-50 border border-stone-200 rounded-lg">
+                              <select
+                                aria-label={`Jenis pakan campuran ${analysis.coop.name}`}
+                                value={draft.mixFeed}
+                                onChange={(e) =>
+                                  updateCoopDraft(analysis, {
+                                    mixFeed: e.target.value as FeedType,
+                                  })
+                                }
+                                className="w-full px-1.5 py-1 text-[11px] border border-stone-300 rounded bg-white"
+                              >
+                                <option value="Dedak Padi">Dedak Padi</option>
+                                <option value="Jagung Giling">Jagung Giling</option>
+                                <option value="New Hope 811">New Hope 811</option>
+                                <option value="New Hope 623">New Hope 623</option>
+                              </select>
+                              <input
+                                type="number"
+                                aria-label={`Takaran campuran ${analysis.coop.name}`}
+                                min={1}
+                                step="any"
+                                value={draft.mixGrams}
+                                onChange={(e) =>
+                                  updateCoopDraft(analysis, { mixGrams: e.target.value })
+                                }
+                                placeholder="gram"
+                                className="w-full px-1.5 py-1 text-[11px] border border-stone-300 rounded bg-white font-mono-tabular"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={busy || analysis.totalBirds === 0}
+                      onClick={() => handleGrowerCoopFeedAction(analysis)}
+                      className={`w-full py-2 px-3 text-xs font-medium rounded-lg transition-colors disabled:opacity-40 ${
+                        currentSessionLogged > 0
+                          ? 'bg-emerald-50 text-emerald-900 border border-emerald-300 hover:bg-emerald-100'
+                          : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                      }`}
                     >
-                      Jagung Giling (g)
-                    </label>
-                    <input
-                      id="qk-fin-corn"
-                      type="number"
-                      aria-label="Takaran gram Jagung Giling 46-90 hari"
-                      min={1}
-                      step="any"
-                      value={quickFinisherCornGrams}
-                      onChange={(e) => setQuickFinisherCornGrams(e.target.value)}
-                      className="w-24 px-2 py-1 text-xs border border-stone-300 rounded bg-white font-mono-tabular text-right"
-                    />
+                      {currentSessionLogged > 0
+                        ? `Tambah ${session} Lagi (`
+                        : `Catat ${session} (`}
+                      {isFinisher
+                        ? `${finisherTotalPreview} g`
+                        : `${Number(draft.primaryGrams) || 0} g${
+                            draft.mixEnabled && Number(draft.mixGrams) > 0
+                              ? ` + ${Number(draft.mixGrams)} g`
+                              : ''
+                          }`}
+                      )
+                    </button>
                   </div>
-                  <div className="grid grid-cols-4 gap-1">
-                    {[150, 300, 450, 600].map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setQuickFinisherCornGrams(String(preset))}
-                        className={`py-0.5 text-[10px] rounded border font-medium font-mono-tabular ${
-                          Number(quickFinisherCornGrams) === preset
-                            ? 'bg-stone-900 text-white border-stone-900'
-                            : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50'
-                        }`}
-                      >
-                        {preset}g
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+                );
+              })}
             </div>
-            <button
-              type="button"
-              disabled={busy || coops.length === 0}
-              onClick={() => handleQuickFeedAction('46-90')}
-              className="w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40"
-            >
-              Catat {session} (
-              {[
-                Number(quickFinisherNh623Grams) > 0 ? `${Number(quickFinisherNh623Grams)}g` : null,
-                Number(quickFinisherDedakGrams) > 0 ? `${Number(quickFinisherDedakGrams)}g` : null,
-                quickFinisherCornEnabled && Number(quickFinisherCornGrams) > 0
-                  ? `${Number(quickFinisherCornGrams)}g`
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(' + ') || '0g'}
-              )
-            </button>
-          </div>
+          )}
+        </div>
 
-          {/* 4. Seluruh Koloni Indukan (Takaran Tetap) */}
-          <div className="bg-white border border-stone-200 rounded-xl p-4 flex flex-col justify-between gap-3">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-bold text-stone-900">4. Seluruh Koloni Indukan</div>
-                <span className="text-[10px] font-semibold text-stone-700 bg-stone-100 border border-stone-200 px-1.5 py-0.5 rounded">
-                  Takaran Tetap
-                </span>
-              </div>
-              <div
+        {/* Pakan Indukan (Tetap Seperti Sekarang) */}
+        <div className="bg-white border border-stone-200 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-bold text-stone-900">
+                Pemberian Pakan Seluruh Koloni Indukan
+              </h3>
+              <span className="text-[10px] font-semibold text-stone-700 bg-stone-100 border border-stone-200 px-2 py-0.5 rounded">
+                Takaran Tetap
+              </span>
+              <span
                 className={`text-[11px] font-semibold ${
                   indukanRec.isStockTight ? 'text-amber-700' : 'text-emerald-700'
                 }`}
               >
+                ·{' '}
                 {indukanRec.isStockTight
                   ? 'Stok menipis · Saran 1x/hari (hemat pakan)'
                   : 'Stok memadai · Bisa 2x/hari'}
-              </div>
-              <div className="text-xs text-stone-600 pt-1 space-y-0.5">
-                <div>
-                  <span className="font-semibold text-stone-800">NH 623:</span> 645 g × 2 (1.290 g)
-                </div>
-                <div>
-                  <span className="font-semibold text-stone-800">Dedak:</span> 600 g × 2 (1.200 g)
-                </div>
-              </div>
-              <p className="text-[11px] text-stone-500 leading-snug pt-0.5">
-                Takaran baku gabungan untuk semua {indukanCoops.length || 1} koloni indukan per
-                pemberian.
-              </p>
+              </span>
             </div>
-            <button
-              type="button"
-              disabled={busy || coops.length === 0}
-              onClick={() => handleQuickFeedAction('Indukan')}
-              className="w-full py-2 px-3 bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40"
-            >
-              Catat Seluruh Indukan ({session})
-            </button>
+            <p className="text-xs text-stone-600">
+              <span className="font-semibold text-stone-800">NH 623:</span> 645 g × 2 (1.290 g) +{' '}
+              <span className="font-semibold text-stone-800">Dedak Padi:</span> 600 g × 2 (1.200 g)
+              — untuk seluruh {indukanCoops.length || 1} kandang indukan per pemberian.
+            </p>
           </div>
+          <button
+            type="button"
+            disabled={busy || coops.length === 0}
+            onClick={handleIndukanFeedAction}
+            className="px-4 py-2.5 bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40 whitespace-nowrap shrink-0"
+          >
+            Catat Seluruh Indukan ({session})
+          </button>
         </div>
 
         {/* Input Manual / Kustom Opsional */}
